@@ -11,6 +11,7 @@ import { syncUserStore } from './stores/userStore';
 // Chargement du Layout
 import Layout from './components/layout/Layout';
 import ScrollToTop from './components/ScrollToTop';
+import { AppLoader } from './components/ui/AppLoader';
 
 // Chargement dynamiques des pages
 const BudgetPage = lazy(() => import('./pages/BudgetPage'));
@@ -42,14 +43,7 @@ const App = () => {
 
   // Afficher un loader pendant l'initialisation
   if (!initialized || loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen bg-neutral-100 dark:bg-neutral-900">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Chargement...</p>
-        </div>
-      </div>
-    );
+    return <AppLoader />;
   }
 
   return (
@@ -57,15 +51,10 @@ const App = () => {
       {/* Les animations framer-motion respectent prefers-reduced-motion (WCAG 2.3.3) */}
       <MotionConfig reducedMotion="user">
       <div className={isDarkMode ? 'bg-theme-dark' : 'bg-theme-light'}>
-        <Suspense
-          fallback={
-            <div className="flex justify-center items-center min-h-screen">
-              <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary"></div>
-            </div>
-          }
-        >
-          <Layout>
-            <ScrollToTop />
+        <Layout>
+          <ScrollToTop />
+          {/* Seul le contenu attend le chargement d'une page : la navigation reste en place */}
+          <Suspense fallback={<AppLoader inline />}>
             <Routes>
               <Route path="/" element={user ? <Navigate to="/h" replace /> : <LandingPage />} />
               <Route path="/login" element={user ? <Navigate to="/h" /> : <LoginPage />} />
@@ -109,7 +98,8 @@ const App = () => {
                 element={user ? <GuidePage /> : <Navigate to="/login" />}
               />
             </Routes>
-          </Layout>
+          </Suspense>
+        </Layout>
           <ToastContainer
             position="bottom-right"
             autoClose={3000}
@@ -120,7 +110,6 @@ const App = () => {
             draggable={false}
             stacked
           />
-        </Suspense>
       </div>
       </MotionConfig>
     </HelmetProvider>

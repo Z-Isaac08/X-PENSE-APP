@@ -3,23 +3,46 @@ import {
   Bell,
   BookOpen,
   ChartNoAxesCombined,
+  ChevronDown,
   FolderTree,
   House,
+  LogOut,
   Receipt,
+  Settings,
   SunMoon,
   User,
 } from 'lucide-react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { toast } from 'react-toastify';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
 import Logo from '../../assets/logo.svg';
 import { useAuthStore } from '../../stores/authStore';
 import { useNotificationStore } from '../../stores/notificationStore';
 import { useThemeStore } from '../../stores/ThemeStore';
 
 const NavBar = () => {
-  const { user } = useAuthStore();
+  const { user, logout } = useAuthStore();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate('/login');
+    } catch {
+      toast.error('Déconnexion impossible. Réessayez.');
+    }
+  };
   const { toggleTheme } = useThemeStore();
   const { notifications } = useNotificationStore();
   const location = useLocation();
+  const isAccountPage = location.pathname === '/h/profile' || location.pathname === '/h/settings';
   const unreadCount = notifications.filter((n: any) => !n.read).length;
 
   const navItems = [
@@ -143,25 +166,47 @@ const NavBar = () => {
               <SunMoon className="w-4 h-4 sm:w-4.5 sm:h-4.5" aria-hidden="true" />
             </button>
 
-            {/* Profile Button */}
-            <Link
-              to="/h/profile"
-              aria-label="Mon profil"
-              aria-current={location.pathname === '/h/profile' ? 'page' : undefined}
-              className={`flex items-center gap-2 rounded-full pl-2 pr-3 py-1.5 text-xs font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                location.pathname === '/h/profile'
-                  ? 'bg-primary text-white border-transparent shadow-md shadow-blue-500/25'
-                  : 'border-border bg-neutral-100/80 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:border-neutral-300 dark:hover:border-neutral-700'
-              }`}
-              title="Mon profil"
-            >
-              <span aria-hidden="true" className="w-6 h-6 rounded-full bg-primary/20 text-primary-text flex items-center justify-center font-bold text-[11px]">
-                {user.displayName ? user.displayName.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />}
-              </span>
-              <span className="hidden sm:inline-block max-w-[100px] truncate">
-                {user.displayName?.split(' ')[0] || 'Profil'}
-              </span>
-            </Link>
+            {/* Menu du compte : profil, paramètres, déconnexion */}
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label="Menu du compte"
+                className={`flex items-center gap-2 rounded-full pl-2 pr-2.5 py-1.5 text-xs font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  isAccountPage
+                    ? 'bg-primary text-primary-foreground border-transparent shadow-md shadow-blue-500/25'
+                    : 'border-border bg-muted text-foreground hover:border-neutral-300 dark:hover:border-neutral-700'
+                }`}
+              >
+                <span aria-hidden="true" className="w-6 h-6 rounded-full bg-primary/20 text-primary-text flex items-center justify-center font-bold text-[11px]">
+                  {user.displayName ? user.displayName.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />}
+                </span>
+                <span className="hidden sm:inline-block max-w-[100px] truncate">
+                  {user.displayName?.split(' ')[0] || 'Compte'}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {user.email && (
+                  <DropdownMenuLabel className="truncate max-w-56">{user.email}</DropdownMenuLabel>
+                )}
+                <DropdownMenuItem asChild>
+                  <Link to="/h/profile" aria-current={location.pathname === '/h/profile' ? 'page' : undefined}>
+                    <User className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                    Profil
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/h/settings" aria-current={location.pathname === '/h/settings' ? 'page' : undefined}>
+                    <Settings className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                    Paramètres
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={handleLogout} className="text-danger">
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
+                  Se déconnecter
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         )}
       </div>

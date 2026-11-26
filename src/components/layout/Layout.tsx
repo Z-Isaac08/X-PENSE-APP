@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AppLoader } from '../ui/AppLoader';
 import { useLocation } from 'react-router';
 import { useBudgetStore } from '../../stores/budgetStore';
 import { useExpenseStore } from '../../stores/expenseStore';
@@ -62,7 +63,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
     user,
   ]);
 
-  if (loading) return <p className="text-center py-20">Chargement...</p>;
+  if (loading) return <AppLoader />;
 
   return (
     <section className="flex flex-col min-h-screen">
