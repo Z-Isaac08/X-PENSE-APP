@@ -1,469 +1,298 @@
-import jsPDF from "jspdf";
-import autoTable, { type Styles } from "jspdf-autotable";
-import logoImage from "../../assets/logo.png";
-import type { BudgetInterface } from "../../stores/budgetStore";
-import type { ExpenseInterface } from "../../stores/expenseStore";
-import type { FixedChargeInterface } from "../../stores/fixedChargeStore";
-import type { IncomeInterface } from "../../stores/incomeStore";
-import type { TransferInterface } from "../../stores/transferStore";
-import { formatCurrency } from "../../utils";
-import {
-  calculateLivingAllowance,
-  getNextFixedChargeDueDate,
-} from "../../utils/livingAllowanceCalculator";
-import {
-  filterByPeriod,
-  formatPeriodLabel,
-  getPeriodKey,
-  type PeriodType,
-} from "../../utils/period";
+import jsPDF from 'jspdf';
+import autoTable, { type CellHookData, type RowInput, type Styles } from 'jspdf-autotable';
+import logoImage from '../../assets/logo.png';
+import { formatCurrency } from '../../utils';
+import { formatPeriodLabel, getPeriodKey } from '../../utils/period';
+import { buildPeriodReport, type PeriodReport, type PeriodReportInput } from './buildPeriodReport';
 
-export interface PeriodReportInput {
-  period: PeriodType;
-  expenses: ExpenseInterface[];
-  incomes: IncomeInterface[];
-  transfers: TransferInterface[];
-  fixedCharges: FixedChargeInterface[];
-  budgets: BudgetInterface[];
-  initialBalance: number;
-  ledgerStartDate?: string;
-}
+export type { PeriodReportInput } from './buildPeriodReport';
 
-// Refined color palette - more sophisticated and cohesive
-const COLORS = {
-  primary: "#2563EB", // Refined blue
-  primaryDark: "#1E40AF", // Darker blue for accents
-  primaryLight: "#DBEAFE", // Light blue for backgrounds
-  success: "#059669", // Refined green
-  successLight: "#D1FAE5", // Light green
-  danger: "#DC2626", // Refined red
-  dangerLight: "#FEE2E2", // Light red
-  text: "#1F2937", // Dark gray for text
-  textMuted: "#6B7280", // Muted gray
-  border: "#E5E7EB", // Light border
-  background: "#F9FAFB", // Off-white background
-  white: "#FFFFFF",
-};
+/**
+ * Rapport PDF d'une période : un relevé du grand livre (§3.1, §9.3).
+ * Hiérarchie : le Reste à Vivre d'abord, puis le calcul qui y mène, puis le détail.
+ * Lisible imprimé en noir et blanc : le sens passe par les signes, la graisse et les filets,
+ * jamais par la couleur seule.
+ */
 
-// Load image as Base64
-const loadImage = async (src: string): Promise<string> => {
+// Valeurs des tokens de l'app (src/index.css), en hex pour jsPDF
+const INK = '#171717'; // foreground
+const MUTED = '#707070'; // muted-foreground (oklch 53 %)
+const RULE = '#e5e5e5'; // border
+const BRAND = '#3170dd'; // primary
+const SUCCESS = '#007a55'; // success (emerald-700)
+const DANGER = '#c70036'; // danger (rose-700)
+
+const PAGE_MARGIN = 18;
+const MINUS = '–'; // tiret demi-cadratin : le signe moins U+2212 n'existe pas dans les polices jsPDF
+
+const money = (value: number) => formatCurrency(Math.abs(value));
+const signed = (value: number) => (value < 0 ? `${MINUS} ${money(value)}` : `+ ${money(value)}`);
+const day = (date: Date) => date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+const fullDate = (date: Date) =>
+  date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const loadImage = async (src: string): Promise<string | null> => {
   try {
-    const response = await fetch(src);
-    const blob = await response.blob();
-    return new Promise((resolve, reject) => {
+    const blob = await (await fetch(src)).blob();
+    return await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onloadend = () => resolve(reader.result as string);
       reader.onerror = reject;
       reader.readAsDataURL(blob);
     });
-  } catch (error) {
-    console.error("Error loading image:", error);
-    throw error;
+  } catch {
+    return null;
   }
 };
 
-/**
- * Rapport PDF d'une période budgétaire (§3.2, §9.3).
- * Il reflète l'état des données au moment de la génération : un ajout rétroactif
- * ultérieur ne modifie pas un PDF déjà exporté.
- */
-export const generateMonthlyReport = async ({
-  period,
-  expenses,
-  incomes,
-  transfers,
-  fixedCharges,
-  budgets,
-  initialBalance,
-  ledgerStartDate,
-}: PeriodReportInput) => {
-  const now = new Date();
-  const monthNameCapitalized = `Période : ${formatPeriodLabel(period)}`;
+const baseTable: Partial<Styles> = {
+  font: 'helvetica',
+  fontSize: 9,
+  textColor: INK,
+  cellPadding: { top: 1.6, bottom: 1.6, left: 0, right: 0 },
+  lineWidth: 0,
+};
 
-  // Filter data
-  const currentMonthExpenses = filterByPeriod(expenses, period);
-  const currentMonthIncomes = filterByPeriod(incomes, period);
-
-  // Reste à Vivre réel en fin de période (ou à aujourd'hui pour la période en cours) :
-  // le grand livre jusqu'à cette date, avec le même moteur que le Dashboard.
-  const cutoff = period.end < now ? period.end : now;
-  const upTo = <T extends { date: string }>(items: T[]) =>
-    items.filter((item) => new Date(item.date) <= cutoff);
-  const { livingAllowance } = calculateLivingAllowance(
-    initialBalance,
-    period,
-    upTo(incomes),
-    upTo(expenses),
-    upTo(transfers),
-    fixedCharges,
-    budgets,
-    ledgerStartDate,
-  );
-  const livingAllowanceLabel =
-    period.end < now ? "Reste à Vivre (fin de période)" : "Reste à Vivre (aujourd'hui)";
-
-  // Charges fixes dues dans la période
-  const ledgerStart = ledgerStartDate ? new Date(ledgerStartDate) : null;
-  const fixedChargeRows = fixedCharges
-    .map((charge) => {
-      const anchors = [period.start, ledgerStart, charge.createdAt ? new Date(charge.createdAt) : null]
-        .filter((date): date is Date => date !== null && !Number.isNaN(date.getTime()));
-      const from = new Date(Math.max(...anchors.map((date) => date.getTime())));
-      const endedAt = charge.endedAt ? new Date(charge.endedAt) : null;
-      const until = endedAt && endedAt < period.end ? endedAt : period.end;
-      const dueDate = getNextFixedChargeDueDate(charge.dueDay, from, until);
-      return dueDate ? { charge, dueDate } : null;
-    })
-    .filter((row): row is { charge: FixedChargeInterface; dueDate: Date } => row !== null);
-  const totalFixedCharges = fixedChargeRows.reduce((sum, row) => sum + row.charge.amount, 0);
-
-  // Mouvements d'épargne de la période
-  const savingsIds = new Set(budgets.filter((b) => b.type === "savings").map((b) => b.id));
-  const periodTransfers = filterByPeriod(transfers, period).filter((t) => savingsIds.has(t.budgetId));
-  const deposits = periodTransfers
-    .filter((t) => t.direction === "pot_to_envelope")
-    .reduce((sum, t) => sum + t.amount, 0);
-  const withdrawals = periodTransfers
-    .filter((t) => t.direction === "envelope_to_pot")
-    .reduce((sum, t) => sum + t.amount, 0);
-
-  const totalExpenses = currentMonthExpenses.reduce(
-    (sum, e) => sum + e.amount,
-    0,
-  );
-  const totalIncomes = currentMonthIncomes.reduce(
-    (sum, i) => sum + i.amount,
-    0,
-  );
-  const balance = livingAllowance;
-
-  const expenseByCategory: Record<string, number> = {};
-  currentMonthExpenses.forEach((e) => {
-    const category = budgets.find((b) => b.id === e.budget)?.name || "Sans catégorie";
-    expenseByCategory[category] = (expenseByCategory[category] || 0) + e.amount;
-  });
-
-  const incomeByCategory: Record<string, number> = {};
-  currentMonthIncomes.forEach((i) => {
-    const key = i.source || "Revenu";
-    incomeByCategory[key] = (incomeByCategory[key] || 0) + i.amount;
-  });
-
-  const doc = new jsPDF({
-    orientation: "portrait",
-    unit: "mm",
-    format: "a4",
-  });
-
+/** Dessine le relevé (sans l'enregistrer) : séparé pour pouvoir le relire en test. */
+export const renderPeriodReport = (report: PeriodReport, logo: string | null): jsPDF => {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const pageWidth = doc.internal.pageSize.width;
   const pageHeight = doc.internal.pageSize.height;
-  const margin = 15;
-  const contentWidth = pageWidth - margin * 2;
+  const contentWidth = pageWidth - PAGE_MARGIN * 2;
+  const right = pageWidth - PAGE_MARGIN;
+  let y = PAGE_MARGIN;
 
-  // Refined table styles
-  const tableStyles: Partial<Styles> = {
-    font: "helvetica",
-    fontSize: 9,
-    cellPadding: 4,
-    lineColor: COLORS.border,
-    lineWidth: 0.1,
-    textColor: COLORS.text,
-    fillColor: COLORS.white,
-    halign: "left",
-    valign: "middle",
-  };
-
-  const headStyles: Partial<Styles> = {
-    fillColor: COLORS.primaryLight,
-    textColor: COLORS.primaryDark,
-    fontStyle: "bold",
-    fontSize: 9,
-    cellPadding: 4,
-    halign: "left",
-  };
-
-  // Page break check
-  const checkPageBreak = (y: number, requiredSpace: number): number => {
-    if (y + requiredSpace > pageHeight - 25) {
+  const lastY = () => (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y;
+  const ensureSpace = (needed: number) => {
+    if (y + needed > pageHeight - 24) {
       doc.addPage();
-      return 20;
+      y = PAGE_MARGIN;
     }
-    return y;
+  };
+  const text = (value: string, x: number, at: number, size: number, opts: { bold?: boolean; color?: string; align?: 'left' | 'right' } = {}) => {
+    doc.setFont('helvetica', opts.bold ? 'bold' : 'normal');
+    doc.setFontSize(size);
+    doc.setTextColor(opts.color ?? INK);
+    doc.text(value, x, at, { align: opts.align ?? 'left' });
   };
 
-  // ========== HEADER SECTION ==========
-  // Subtle gradient-like header with rounded bottom corners
-  doc.setFillColor(COLORS.primary);
-  doc.rect(0, 0, pageWidth, 38, "F");
+  // ---------------------------------------------------------------- En-tête
+  if (logo) doc.addImage(logo, 'PNG', PAGE_MARGIN, y - 1, 8, 8);
+  text('Rapport XPENSE', PAGE_MARGIN + (logo ? 11 : 0), y + 5, 11, { bold: true });
+  text(`Période du ${day(report.period.start)} au ${fullDate(report.period.end)}`, right, y + 2, 9, { align: 'right' });
+  text(
+    `Données au ${report.generatedAt.toLocaleDateString('fr-FR')} à ${report.generatedAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`,
+    right,
+    y + 6.5,
+    8,
+    { color: MUTED, align: 'right' }
+  );
+  y += 11;
+  doc.setDrawColor(BRAND);
+  doc.setLineWidth(0.8);
+  doc.line(PAGE_MARGIN, y, right, y);
+  y += 12;
 
-  // Decorative accent line
-  doc.setFillColor(COLORS.primaryDark);
-  doc.rect(0, 38, pageWidth, 2, "F");
-
-  // Logo with white background
-  try {
-    const logoDataUrl = await loadImage(logoImage);
-    doc.setFillColor(COLORS.white);
-    doc.roundedRect(margin, 10, 20, 20, 4, 4, "F");
-    doc.addImage(logoDataUrl, "PNG", margin + 2.5, 12.5, 15, 15);
-  } catch (err) {
-    console.warn("Logo non chargé :", err);
-  }
-
-  // Title
-  doc.setFontSize(22);
-  doc.setTextColor(COLORS.white);
-  doc.setFont("helvetica", "bold");
-  doc.text("Rapport Financier", margin + 26, 20);
-
-  // Month subtitle
-  doc.setFontSize(11);
-  doc.setFont("helvetica", "normal");
-  doc.text(monthNameCapitalized, margin + 26, 28);
-
-  // Generation date on the right
-  doc.setFontSize(8);
-  doc.setTextColor(COLORS.white);
-  const generatedText = `Données au ${now.toLocaleString("fr-FR", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  })}`;
-  doc.text(generatedText, pageWidth - margin, 28, { align: "right" });
-
-  // ========== SUMMARY CARDS ==========
-  let y = 50;
-
-  // Section title
-  doc.setFontSize(12);
-  doc.setTextColor(COLORS.text);
-  doc.setFont("helvetica", "bold");
-  doc.text("Résumé de la période", margin, y);
-  y += 8;
-
-  const cardWidth = (contentWidth - 8) / 3;
-  const cardHeight = 28;
-  const cardData = [
-    {
-      label: "Revenus",
-      value: totalIncomes,
-      color: COLORS.success,
-      lightColor: COLORS.successLight,
-    },
-    {
-      label: "Dépenses",
-      value: totalExpenses,
-      color: COLORS.danger,
-      lightColor: COLORS.dangerLight,
-    },
-    {
-      label: livingAllowanceLabel,
-      value: balance,
-      color: balance >= 0 ? COLORS.success : COLORS.danger,
-      lightColor: balance >= 0 ? COLORS.successLight : COLORS.dangerLight,
-    },
-  ];
-
-  cardData.forEach((card, index) => {
-    const cardX = margin + index * (cardWidth + 4);
-
-    // Card background with subtle border
-    doc.setFillColor(COLORS.white);
-    doc.setDrawColor(COLORS.border);
-    doc.setLineWidth(0.3);
-    doc.roundedRect(cardX, y, cardWidth, cardHeight, 3, 3, "FD");
-
-    // Colored accent on left side
-    doc.setFillColor(card.color);
-    doc.roundedRect(cardX, y, 3, cardHeight, 3, 0, "F");
-    doc.rect(cardX + 1.5, y, 1.5, cardHeight, "F"); // Fill the right edge of the rounded part
-
-    // Label
-    doc.setFontSize(9);
-    doc.setTextColor(COLORS.textMuted);
-    doc.setFont("helvetica", "normal");
-    doc.text(card.label, cardX + 10, y + 10);
-
-    // Value
-    doc.setFontSize(14);
-    doc.setTextColor(card.color);
-    doc.setFont("helvetica", "bold");
-    doc.text(formatCurrency(card.value), cardX + 10, y + 20);
+  // ---------------------------------------------------------------- Le chiffre
+  text(report.isCurrent ? 'Reste à Vivre aujourd’hui' : `Reste à Vivre au ${day(report.period.end)}`, PAGE_MARGIN, y, 10, { color: MUTED });
+  y += 11;
+  text(`${report.closing < 0 ? `${MINUS} ` : ''}${money(report.closing)}`, PAGE_MARGIN, y, 30, {
+    bold: true,
+    color: report.closing < 0 ? DANGER : INK,
   });
+  const facts = report.isCurrent
+    ? [
+        `Jour ${report.daysElapsed} sur ${report.period.daysTotal}`,
+        `${report.daysRemaining} jour${report.daysRemaining > 1 ? 's' : ''} restant${report.daysRemaining > 1 ? 's' : ''}, aujourd’hui compris`,
+        report.dailyAllowance > 0 ? `${money(report.dailyAllowance)} par jour au maximum` : 'Plus de marge sur cette période',
+      ]
+    : [`Période terminée, ${report.period.daysTotal} jours`, formatPeriodLabel(report.period)];
+  facts.forEach((fact, i) => text(fact, right, y - 14 + i * 5.2, 9, { align: 'right', color: i === 0 ? INK : MUTED }));
+  if (report.closing < 0) {
+    y += 6;
+    text('Le Reste à Vivre est négatif : les dépenses dépassent l’argent disponible.', PAGE_MARGIN, y, 9, { color: DANGER, bold: true });
+  }
+  y += 12;
 
-  y += cardHeight + 15;
+  // ---------------------------------------------------------------- Sections
+  const section = (title: string, note?: string) => {
+    ensureSpace(20);
+    text(title, PAGE_MARGIN, y, 12, { bold: true });
+    if (note) text(note, right, y, 8, { color: MUTED, align: 'right' });
+    y += 2.5;
+    doc.setDrawColor(RULE);
+    doc.setLineWidth(0.3);
+    doc.line(PAGE_MARGIN, y, right, y);
+    y += 1.5;
+  };
+  const empty = (message: string) => {
+    text(message, PAGE_MARGIN, y + 5, 9, { color: MUTED });
+    y += 12;
+  };
+  const table = (head: string[] | null, body: RowInput[], columnStyles: Record<number, Partial<Styles>>, hook?: (data: CellHookData) => void) => {
+    autoTable(doc, {
+      startY: y,
+      head: head ? [head] : undefined,
+      body,
+      theme: 'plain',
+      styles: baseTable,
+      headStyles: { ...baseTable, fontSize: 8, textColor: MUTED, fontStyle: 'normal' },
+      columnStyles,
+      margin: { left: PAGE_MARGIN, right: PAGE_MARGIN },
+      didParseCell: data => {
+        // les titres de colonnes suivent l'alignement de leur colonne
+        if (data.section === 'head') data.cell.styles.halign = columnStyles[data.column.index]?.halign ?? 'left';
+        hook?.(data);
+      },
+      didDrawCell: data => {
+        // filets fins entre les lignes, comme un relevé
+        if (data.section === 'body' && data.column.index === 0) {
+          doc.setDrawColor(RULE);
+          doc.setLineWidth(0.2);
+          doc.line(PAGE_MARGIN, data.cell.y + data.cell.height, right, data.cell.y + data.cell.height);
+        }
+      },
+    });
+    y = lastY() + 9;
+  };
 
-  // ========== FIXED CHARGES & SAVINGS ==========
-  y = checkPageBreak(y, 40);
-  doc.setFillColor(COLORS.primaryLight);
-  doc.roundedRect(margin, y, contentWidth, 10, 2, 2, "F");
-  doc.setFontSize(10);
-  doc.setTextColor(COLORS.primaryDark);
-  doc.setFont("helvetica", "bold");
-  doc.text("Charges fixes et épargne", margin + 4, y + 7);
-  y += 14;
-
-  const movementRows = [
-    ...fixedChargeRows.map(({ charge, dueDate }) => [
-      `Charge fixe · ${charge.name} (le ${dueDate.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })})`,
-      formatCurrency(-charge.amount),
-    ]),
-    ["Total charges fixes", formatCurrency(-totalFixedCharges)],
-    ["Versements vers l'épargne", formatCurrency(-deposits)],
-    ["Retraits de l'épargne", formatCurrency(withdrawals)],
+  // 1. Le calcul : une addition posée
+  section('Comment ce montant est calculé');
+  const { totals } = report;
+  const ledgerRows: [string, number][] = [
+    ['Reste à Vivre au début de la période', report.opening],
+    ['Revenus', totals.incomes],
+    ['Dépenses', -totals.expenses],
+    ['Charges fixes', -totals.fixedCharges],
+    ['Versements vers l’épargne', -totals.deposits],
+    ['Retraits de l’épargne', totals.withdrawals],
   ];
-
+  if (totals.adjustment !== 0) ledgerRows.push(['Ajustement (anciennes données)', totals.adjustment]);
+  const totalLabel = report.isCurrent ? 'Reste à Vivre aujourd’hui' : 'Reste à Vivre en fin de période';
   autoTable(doc, {
     startY: y,
-    head: [["Mouvement", "Effet sur le Reste à Vivre"]],
-    body: movementRows,
-    styles: tableStyles,
-    headStyles,
-    columnStyles: {
-      0: { cellWidth: contentWidth * 0.65 },
-      1: { cellWidth: contentWidth * 0.35, halign: "right" },
+    body: [
+      ...ledgerRows.map(([label, value], i) => [label, i === 0 ? `${value < 0 ? `${MINUS} ` : ''}${money(value)}` : signed(value)]),
+      [totalLabel, `${report.closing < 0 ? `${MINUS} ` : ''}${money(report.closing)}`],
+    ],
+    theme: 'plain',
+    styles: baseTable,
+    columnStyles: { 0: { cellWidth: contentWidth * 0.68 }, 1: { halign: 'right' } },
+    margin: { left: PAGE_MARGIN, right: PAGE_MARGIN },
+    didParseCell: data => {
+      const isTotal = data.row.index === ledgerRows.length;
+      if (isTotal) {
+        data.cell.styles.fontStyle = 'bold';
+        data.cell.styles.fontSize = 10.5;
+        data.cell.styles.cellPadding = { top: 4, bottom: 2, left: 0, right: 0 };
+      } else if (data.column.index === 1 && data.row.index > 0) {
+        const value = ledgerRows[data.row.index][1];
+        data.cell.styles.textColor = value < 0 ? DANGER : value > 0 ? SUCCESS : MUTED;
+      }
+      if (data.row.index === 0) data.cell.styles.textColor = MUTED;
     },
-    alternateRowStyles: { fillColor: COLORS.background },
-    margin: { left: margin, right: margin },
+    didDrawCell: data => {
+      if (data.row.index === ledgerRows.length && data.column.index === 0) {
+        // double filet au-dessus du total
+        doc.setDrawColor(INK);
+        doc.setLineWidth(0.3);
+        doc.line(PAGE_MARGIN, data.cell.y + 0.6, right, data.cell.y + 0.6);
+        doc.line(PAGE_MARGIN, data.cell.y + 1.4, right, data.cell.y + 1.4);
+      }
+    },
   });
-  y =
-    (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable
-      ?.finalY || y;
-  y += 12;
+  y = lastY() + 10;
 
-  // ========== EXPENSES TABLE ==========
-  y = checkPageBreak(y, 40);
-
-  // Section header with icon-like decoration
-  doc.setFillColor(COLORS.dangerLight);
-  doc.roundedRect(margin, y, contentWidth, 10, 2, 2, "F");
-  doc.setFontSize(10);
-  doc.setTextColor(COLORS.danger);
-  doc.setFont("helvetica", "bold");
-  doc.text("Dépenses par catégorie", margin + 4, y + 7);
-  y += 14;
-
-  if (Object.keys(expenseByCategory).length > 0) {
-    const expenseData = Object.entries(expenseByCategory)
-      .sort((a, b) => b[1] - a[1])
-      .map(([cat, val]) => [cat, formatCurrency(val)]);
-
-    autoTable(doc, {
-      startY: y,
-      head: [["Catégorie", "Montant"]],
-      body: expenseData,
-      styles: tableStyles,
-      headStyles: {
-        ...headStyles,
-        fillColor: COLORS.dangerLight,
-        textColor: COLORS.danger,
-      },
-      columnStyles: {
-        0: { cellWidth: contentWidth * 0.65 },
-        1: { cellWidth: contentWidth * 0.35, halign: "right" },
-      },
-      alternateRowStyles: { fillColor: COLORS.background },
-      margin: { left: margin, right: margin },
-      didDrawPage: (data) => {
-        y = data.cursor?.y || y + 10;
-      },
-    });
-    y =
-      (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable
-        ?.finalY || y;
+  // 2. Dépenses par catégorie, comparées aux plafonds
+  section('Dépenses par catégorie', `${money(totals.expenses)} au total`);
+  if (report.categories.length === 0) {
+    empty('Aucune dépense sur cette période.');
   } else {
-    doc.setFontSize(9);
-    doc.setTextColor(COLORS.textMuted);
-    doc.setFont("helvetica", "italic");
-    doc.text("Aucune dépense enregistrée sur cette période", margin + 4, y + 5);
-    y += 12;
+    table(
+      ['Catégorie', 'Dépensé', 'Plafond', 'Situation'],
+      report.categories.map(c => [
+        c.name,
+        money(c.spent),
+        c.cap ? money(c.cap) : '',
+        c.cap ? (c.spent > c.cap ? `Dépassé de ${money(c.spent - c.cap)}` : `Reste ${money(c.cap - c.spent)}`) : 'Suivi sans plafond',
+      ]),
+      { 0: { cellWidth: contentWidth * 0.34 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
+      data => {
+        if (data.section !== 'body' || data.column.index !== 3) return;
+        const c = report.categories[data.row.index];
+        if (c.cap && c.spent > c.cap) {
+          data.cell.styles.textColor = DANGER;
+          data.cell.styles.fontStyle = 'bold';
+        } else {
+          data.cell.styles.textColor = MUTED;
+        }
+      }
+    );
   }
 
-  y += 12;
-
-  // ========== INCOMES TABLE ==========
-  y = checkPageBreak(y, 40);
-
-  // Section header
-  doc.setFillColor(COLORS.successLight);
-  doc.roundedRect(margin, y, contentWidth, 10, 2, 2, "F");
-  doc.setFontSize(10);
-  doc.setTextColor(COLORS.success);
-  doc.setFont("helvetica", "bold");
-  doc.text("Revenus par source", margin + 4, y + 7);
-  y += 14;
-
-  if (Object.keys(incomeByCategory).length > 0) {
-    const incomeData = Object.entries(incomeByCategory)
-      .sort((a, b) => b[1] - a[1])
-      .map(([cat, val]) => [cat, formatCurrency(val)]);
-
-    autoTable(doc, {
-      startY: y,
-      head: [["Source", "Montant"]],
-      body: incomeData,
-      styles: tableStyles,
-      headStyles: {
-        ...headStyles,
-        fillColor: COLORS.successLight,
-        textColor: COLORS.success,
-      },
-      columnStyles: {
-        0: { cellWidth: contentWidth * 0.65 },
-        1: { cellWidth: contentWidth * 0.35, halign: "right" },
-      },
-      alternateRowStyles: { fillColor: COLORS.background },
-      margin: { left: margin, right: margin },
-      didDrawPage: (data) => {
-        y = data.cursor?.y || y + 10;
-      },
-    });
+  // 3. Revenus par source
+  section('Revenus par source', `${money(totals.incomes)} au total`);
+  if (report.incomeSources.length === 0) {
+    empty('Aucun revenu sur cette période.');
   } else {
-    doc.setFontSize(9);
-    doc.setTextColor(COLORS.textMuted);
-    doc.setFont("helvetica", "italic");
-    doc.text("Aucun revenu enregistré sur cette période", margin + 4, y + 5);
+    table(['Source', 'Montant'], report.incomeSources.map(s => [s.name, money(s.amount)]), {
+      0: { cellWidth: contentWidth * 0.68 },
+      1: { halign: 'right' },
+    });
   }
 
-  // ========== FOOTER ==========
+  // 4. Charges fixes
+  section('Charges fixes', 'Déduites dès le début de la période');
+  if (report.fixedChargeRows.length === 0) {
+    empty('Aucune charge fixe due sur cette période.');
+  } else {
+    table(
+      ['Charge', 'Échéance', 'Montant'],
+      report.fixedChargeRows.map(r => [r.name, day(r.dueDate), money(r.amount)]),
+      { 0: { cellWidth: contentWidth * 0.5 }, 1: { halign: 'right' }, 2: { halign: 'right' } }
+    );
+  }
+
+  // 5. Épargne
+  if (report.savings.length > 0) {
+    section('Épargne');
+    table(
+      ['Épargne', 'Versé', 'Retiré', 'Solde', 'Objectif'],
+      report.savings.map(s => [
+        s.name,
+        s.deposited ? money(s.deposited) : '',
+        s.withdrawn ? money(s.withdrawn) : '',
+        money(s.balance),
+        s.goal ? `${money(s.goal)} (${Math.min(100, Math.round((s.balance / s.goal) * 100))} %)` : '',
+      ]),
+      { 0: { cellWidth: contentWidth * 0.3 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } }
+    );
+  }
+
+  // ---------------------------------------------------------------- Pied de page
   const pageCount = doc.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
-
-    // Footer line
-    doc.setDrawColor(COLORS.border);
-    doc.setLineWidth(0.5);
-    doc.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
-
-    // Export note (§9.3): the PDF is a snapshot, not regenerated afterwards
-    doc.setFontSize(7);
-    doc.setTextColor(COLORS.textMuted);
-    doc.setFont("helvetica", "normal");
-    doc.text(
-      `Ce rapport reflète vos données au ${now.toLocaleDateString("fr-FR")}. Une transaction ajoutée ensuite n'y figure pas.`,
-      pageWidth / 2,
-      pageHeight - 18,
-      { align: "center" },
+    doc.setDrawColor(RULE);
+    doc.setLineWidth(0.3);
+    doc.line(PAGE_MARGIN, pageHeight - 16, right, pageHeight - 16);
+    text(
+      `Ce relevé reflète vos données au ${report.generatedAt.toLocaleDateString('fr-FR')}. Une transaction ajoutée ensuite n’y figure pas.`,
+      PAGE_MARGIN,
+      pageHeight - 11,
+      7.5,
+      { color: MUTED }
     );
-
-    // Copyright
-    doc.setFontSize(7);
-    doc.setTextColor(COLORS.textMuted);
-    doc.setFont("helvetica", "normal");
-    doc.text(
-      `© ${new Date().getFullYear()} Xpense - Votre gestionnaire financier`,
-      pageWidth / 2,
-      pageHeight - 10,
-      { align: "center" },
-    );
-
-    // Page number
-    doc.text(`${i} / ${pageCount}`, pageWidth - margin, pageHeight - 10, {
-      align: "right",
-    });
+    text(`Page ${i} sur ${pageCount}`, right, pageHeight - 11, 7.5, { color: MUTED, align: 'right' });
   }
 
-  doc.save(`rapport-xpense-${getPeriodKey(period)}.pdf`);
+  return doc;
 };
+
+export const generateMonthlyReport = async (input: PeriodReportInput) => {
+  const report = buildPeriodReport(input);
+  const doc = renderPeriodReport(report, await loadImage(logoImage));
+  doc.save(`rapport-xpense-${getPeriodKey(report.period)}.pdf`);
+};
+
+export type { PeriodReport };
