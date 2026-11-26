@@ -7,10 +7,17 @@ export interface PeriodType {
   start: Date;
   end: Date;
   daysTotal: number;
-  daysElapsed: number;
-  daysRemaining: number;
+  daysElapsed: number; // includes today
+  daysRemaining: number; // includes today
   startDay: number;
 }
+
+const calendarDaysBetween = (from: Date, to: Date) =>
+  Math.round(
+    (Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) -
+      Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) /
+      (1000 * 60 * 60 * 24)
+  );
 
 /**
  * Calculate the current budget period based on custom start day
@@ -21,7 +28,7 @@ export interface PeriodType {
  * Example: If startDay=5 and today is 2026-09-12:
  * - Period started on 2026-09-05
  * - Period ends on 2026-10-04
- * - 7 days elapsed, 27 days remaining
+ * - 8 days elapsed (day 8/30), 23 days remaining (today included)
  */
 export const getCurrentPeriod = (
   startDay: number,
@@ -54,14 +61,14 @@ export const getCurrentPeriod = (
   // Ensure end is at end of day
   periodEnd.setHours(23, 59, 59, 999);
 
-  // Calculate days
-  const daysTotal =
-    Math.floor((periodEnd.getTime() - periodStart.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+  // Calculate days (calendar-day difference, immune to DST hour shifts)
+  const daysTotal = calendarDaysBetween(periodStart, periodEnd) + 1;
 
-  const daysElapsed =
-    Math.floor((today.getTime() - periodStart.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+  // Today counts as an elapsed day ("Jour 8/30")...
+  const daysElapsed = calendarDaysBetween(periodStart, today) + 1;
 
-  const daysRemaining = daysTotal - daysElapsed;
+  // ...and as a remaining day: today's spending still has to come out of the allowance.
+  const daysRemaining = daysTotal - daysElapsed + 1;
 
   return {
     start: periodStart,

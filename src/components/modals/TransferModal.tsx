@@ -161,7 +161,11 @@ export const TransferModal: React.FC<TransferModalProps> = ({
       onClose();
     } catch (err) {
       console.error('Error creating transfer:', err);
-      setError('Erreur lors du transfert. Veuillez réessayer.');
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Erreur lors du transfert. Veuillez réessayer.'
+      );
     } finally {
       setIsLoading(false);
     }

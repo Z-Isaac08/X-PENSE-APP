@@ -28,6 +28,7 @@ import { useExpenseStore } from '../stores/expenseStore';
 import { useIncomeStore } from '../stores/incomeStore';
 import { useTransferStore } from '../stores/transferStore';
 import { useUserStore } from '../stores/userStore';
+import { deleteCategory, SavingsNotEmptyError } from '../services/ledgerActions';
 import { formatCurrency } from '../utils';
 
 const BudgetPage = () => {
@@ -35,10 +36,10 @@ const BudgetPage = () => {
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [transferDirection, setTransferDirection] = useState<TransferDirection>('deposit');
   const { budgetID } = useParams();
-  const { expenses, deleteExpensesByBudget } = useExpenseStore();
+  const { expenses } = useExpenseStore();
   const { incomes } = useIncomeStore();
   const { getNetTransfersForEnvelope, getEnvelopeSpent, transfers } = useTransferStore();
-  const { getBudgetById, deleteBudget } = useBudgetStore();
+  const { getBudgetById } = useBudgetStore();
   const { getBudgetUsage } = useDashboardStore();
   const { user } = useUserStore();
   const navigate = useNavigate();
@@ -66,21 +67,25 @@ const BudgetPage = () => {
       if (!budgetID || !user) return;
 
       const confirmDelete = window.confirm(
-        'Êtes-vous sûr de vouloir supprimer cette catégorie ? Toutes les transactions associées seront également supprimées.'
+        'Supprimer cette catégorie ? Ses dépenses sont conservées (sans catégorie) et continuent de compter dans votre Reste à Vivre.'
       );
 
       if (!confirmDelete) return;
 
-      // Supprimer toutes les dépenses liées à cette catégorie
-      await deleteExpensesByBudget(user.id, budgetID);
+      await deleteCategory(user.id, budgetID);
 
-      // Supprimer le budget lui-même
-      await deleteBudget(user.id, budgetID);
-
-      toast.success('Catégorie et transactions supprimées');
+      toast.success('Catégorie supprimée, dépenses conservées');
       navigate(`/h`);
     } catch (error) {
-      console.error('Erreur lors de la suppression en cascade:', error);
+      if (error instanceof SavingsNotEmptyError) {
+        toast.error(
+          `Cette épargne contient encore ${formatCurrency(error.balance)}. Retirez d'abord ce solde vers le pot.`
+        );
+        setTransferDirection('withdraw');
+        setShowTransferModal(true);
+        return;
+      }
+      console.error('Erreur lors de la suppression:', error);
       toast.error('Échec lors de la suppression');
     }
   };

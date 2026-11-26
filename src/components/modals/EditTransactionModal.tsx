@@ -5,6 +5,7 @@ import { useBudgetStore } from '../../stores/budgetStore';
 import { useExpenseStore, type ExpenseInterface } from '../../stores/expenseStore';
 import { useIncomeStore, type IncomeInterface } from '../../stores/incomeStore';
 import { useUserStore } from '../../stores/userStore';
+import { useTransferStore } from '../../stores/transferStore';
 import { cleanAmountInput } from '../../utils';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -26,8 +27,13 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
   const { updateIncome } = useIncomeStore();
   const { budgets } = useBudgetStore();
   const { user } = useUserStore();
+  const { transfers } = useTransferStore();
 
   const isExpense = type === 'expense';
+  // Une dépense payée par un retrait d'épargne (§5.2) : montant et date verrouillés,
+  // sinon le retrait et la dépense ne s'annulent plus dans le Reste à Vivre.
+  const isLinkedToSavings = isExpense && transfers.some(t => t.linkedExpenseId === transaction.id);
+  const spendingBudgets = budgets.filter(b => b.type !== 'savings' || b.id === initialBudget);
   const initialName =
     'source' in transaction && transaction.source
       ? transaction.source
@@ -51,7 +57,7 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
     e.preventDefault();
     if (!user) return;
 
-    if (!name.trim() || !amount.trim() || !date || (isExpense && !budgetId.trim())) {
+    if (!name.trim() || !amount.trim() || !date || false) {
       toast.error('Veuillez remplir tous les champs obligatoires.');
       return;
     }
@@ -60,12 +66,14 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
       setLoading(true);
 
       if (type === 'expense') {
-        const updatedData = {
-          name: name.trim(),
-          amount: cleanAmountInput(amount),
-          budget: budgetId,
-          date: new Date(date).toISOString(),
-        };
+        const updatedData = isLinkedToSavings
+          ? { name: name.trim(), budget: budgetId }
+          : {
+              name: name.trim(),
+              amount: cleanAmountInput(amount),
+              budget: budgetId,
+              date: new Date(date).toISOString(),
+            };
         await updateExpense(user.id, transaction.id, updatedData);
         toast.success('Dépense mise à jour avec succès !');
       } else {
@@ -131,25 +139,30 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
               value={amount}
               onChange={e => setAmount(e.target.value)}
               placeholder="0.00"
+              disabled={isLinkedToSavings}
+              aria-describedby={isLinkedToSavings ? 'linked-savings-hint' : undefined}
               required
             />
+            {isLinkedToSavings && (
+              <p id="linked-savings-hint" className="text-xs text-neutral-500 dark:text-neutral-400">
+                Payée par un retrait d'épargne : pour changer le montant ou la date, supprimez
+                l'opération et refaites-la.
+              </p>
+            )}
           </div>
 
           {isExpense && (
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                Catégorie *
+                Catégorie
               </label>
               <select
                 value={budgetId}
                 onChange={e => setBudgetId(e.target.value)}
                 className="w-full h-11 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm focus:border-[#3170dd] focus:ring-2 focus:ring-[#3170dd]/20 outline-none transition-all dark:text-white cursor-pointer"
-                required
               >
-                <option value="" disabled>
-                  Sélectionner une catégorie
-                </option>
-                {budgets.map(b => (
+                <option value="">Sans catégorie</option>
+                {spendingBudgets.map(b => (
                   <option key={b.id} value={b.id} className="text-[#1f1f1f]">
                     {b.name}
                   </option>
@@ -166,6 +179,7 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
               type="datetime-local"
               value={date}
               onChange={e => setDate(e.target.value)}
+              disabled={isLinkedToSavings}
               required
             />
           </div>

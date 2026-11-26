@@ -16,7 +16,7 @@ interface ExpenseStore {
   deleteExpense: (userId: string, expenseId: string) => Promise<void>;
   updateExpense: (userId: string, expenseId: string, expense: Partial<Omit<ExpenseInterface, 'id'>>) => Promise<void>;
   deleteAllExpenses: (userId: string) => Promise<void>;
-  deleteExpensesByBudget: (userId: string, budgetId: string) => Promise<void>;
+  unassignExpensesFromBudget: (userId: string, budgetId: string) => Promise<void>;
   getExpensesByBudget: (budgetId: string | undefined) => ExpenseInterface[];
   getExpenseBudget: (budgetId: string | undefined) => number;
 }
@@ -98,22 +98,25 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
     }
   },
 
-  deleteExpensesByBudget: async (userId, budgetId) => {
+  // Une dépense compte toujours dans le grand livre (§3.1.4) : supprimer une catégorie
+  // ne supprime pas ses dépenses, elles deviennent simplement « sans catégorie ».
+  unassignExpensesFromBudget: async (userId, budgetId) => {
     try {
-      const { expenses } = get();
-      const budgetExpenses = expenses.filter(exp => exp.budget === budgetId);
+      const budgetExpenses = get().expenses.filter(exp => exp.budget === budgetId);
 
-      const batchPromises = budgetExpenses.map(expense =>
-        deleteDoc(doc(db, 'users', userId, 'expenses', expense.id))
+      await Promise.all(
+        budgetExpenses.map(expense =>
+          updateDoc(doc(db, 'users', userId, 'expenses', expense.id), { budget: '' })
+        )
       );
 
-      await Promise.all(batchPromises);
-
       set(state => ({
-        expenses: state.expenses.filter(expense => expense.budget !== budgetId),
+        expenses: state.expenses.map(expense =>
+          expense.budget === budgetId ? { ...expense, budget: '' } : expense
+        ),
       }));
     } catch (error) {
-      console.error('Erreur lors de la suppression des dépenses par budget:', error);
+      console.error('Erreur lors du détachement des dépenses de la catégorie:', error);
       throw error;
     }
   },

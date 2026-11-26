@@ -2,10 +2,11 @@ import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, Calendar, Pencil, Tag, Tra
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import { useBudgetStore } from '../../stores/budgetStore';
-import { type ExpenseInterface, useExpenseStore } from '../../stores/expenseStore';
+import type { ExpenseInterface } from '../../stores/expenseStore';
 import { type IncomeInterface, useIncomeStore } from '../../stores/incomeStore';
-import { type TransferInterface, useTransferStore } from '../../stores/transferStore';
+import type { TransferInterface } from '../../stores/transferStore';
 import { useUserStore } from '../../stores/userStore';
+import { deleteExpenseWithLinks, deleteTransferWithLinks } from '../../services/ledgerActions';
 import { formatCurrency, formatDateDisplay } from '../../utils';
 import EditTransactionModal, { type TransactionType } from '../modals/EditTransactionModal';
 import { Badge, GlassCard } from '../ui';
@@ -27,9 +28,7 @@ const Table: React.FC<TableProps> = ({
   showCategory = true,
   showActions = true,
 }) => {
-  const { deleteExpense } = useExpenseStore();
   const { deleteIncome } = useIncomeStore();
-  const { deleteTransfer } = useTransferStore();
   const { getBudgetById } = useBudgetStore();
   const { user } = useUserStore();
 
@@ -53,13 +52,13 @@ const Table: React.FC<TableProps> = ({
 
     try {
       if (type === 'expense') {
-        await deleteExpense(user.id, id);
+        await deleteExpenseWithLinks(user.id, id);
         toast.success('Dépense supprimée');
       } else if (type === 'income') {
         await deleteIncome(user.id, id);
         toast.success('Revenu supprimé');
       } else {
-        await deleteTransfer(user.id, id);
+        await deleteTransferWithLinks(user.id, id);
         toast.success('Transfert supprimé');
       }
     } catch (error) {

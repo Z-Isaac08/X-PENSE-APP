@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest';
+import type { BudgetInterface } from '../stores/budgetStore';
+import type { ExpenseInterface } from '../stores/expenseStore';
+import type { FixedChargeInterface } from '../stores/fixedChargeStore';
+import type { IncomeInterface } from '../stores/incomeStore';
+import type { TransferInterface } from '../stores/transferStore';
+import {
+  calculateLivingAllowance,
+  getNextFixedChargeDueDate,
+  simulateExpenseImpact,
+} from './livingAllowanceCalculator';
+import { getCurrentPeriod } from './period';
+
+const iso = (y: number, m: number, day: number) => new Date(y, m - 1, day, 12).toISOString();
+
+// Period: 5 Sept -> 4 Oct 2026, today = 12 Sept (day 8/30, 23 days remaining)
+const period = getCurrentPeriod(5, new Date(2026, 8, 12));
+const ledgerStart = new Date(2026, 8, 6).toISOString();
+
+const budgets: BudgetInterface[] = [
+  { id: 'fun', name: 'Loisirs', type: 'capped', amount: 20000 },
+  { id: 'food', name: 'Courses', type: 'tracking' },
+  { id: 'pc', name: 'Ordinateur', type: 'savings', amount: 200000 },
+];
+
+const income = (amount: number, date = iso(2026, 9, 10)): IncomeInterface => ({
+  id: `i${amount}`,
+  source: 'Salaire',
+  amount,
+  date,
+});
+const expense = (amount: number, budget = '', date = iso(2026, 9, 10)): ExpenseInterface => ({
+  id: `e${amount}${budget}`,
+  name: 'x',
+  amount,
+  budget,
+  date,
+});
+const transfer = (
+  amount: number,
+  direction: TransferInterface['direction'],
+  budgetId = 'pc'
+): TransferInterface => ({ id: `t${amount}${direction}`, amount, direction, budgetId, date: iso(2026, 9, 10) });
+
+const run = (opts: {
+  initial?: number;
+  incomes?: IncomeInterface[];
+  expenses?: ExpenseInterface[];
+  transfers?: TransferInterface[];
+  charges?: FixedChargeInterface[];
+}) =>
+  calculateLivingAllowance(
+    opts.initial ?? 100000,
+    period,
+    opts.incomes ?? [],
+    opts.expenses ?? [],
+    opts.transfers ?? [],
+    opts.charges ?? [],
+    budgets,
+    ledgerStart
+  );
+
+describe('calculateLivingAllowance — ledger', () => {
+  it('initial + incomes − expenses, whatever the category', () => {
+    const r = run({
+      incomes: [income(50000)],
+      expenses: [expense(5000), expense(3000, 'fun'), expense(2000, 'food')],
+    });
+    expect(r.livingAllowance).toBe(140000);
+  });
+
+  it('ignores transactions before the ledger start', () => {
+    const r = run({ incomes: [income(50000, iso(2026, 9, 1))], expenses: [expense(9000, '', iso(2026, 9, 2))] });
+    expect(r.livingAllowance).toBe(100000);
+  });
+
+  it('a capped ceiling never moves money', () => {
+    expect(run({}).livingAllowance).toBe(100000);
+  });
+
+  it('savings: deposit −, withdraw +, withdraw+spend = 0 net', () => {
+    expect(run({ transfers: [transfer(10000, 'pot_to_envelope')] }).livingAllowance).toBe(90000);
+    expect(
+      run({ transfers: [transfer(10000, 'pot_to_envelope'), transfer(4000, 'envelope_to_pot')] })
+        .livingAllowance
+    ).toBe(94000);
+    expect(
+      run({
+        transfers: [transfer(10000, 'pot_to_envelope'), transfer(4000, 'envelope_to_pot')],
+        expenses: [expense(4000, 'food')],
+      }).livingAllowance
+    ).toBe(90000);
+  });
+
+  it('daily allowance divides by remaining days, today included', () => {
+    const r = run({ initial: 23000 });
+    expect(r.daysRemaining).toBe(23);
+    expect(r.dailyAllowance).toBe(1000);
+  });
+});
+
+describe('calculateLivingAllowance — fixed charges', () => {
+  const charge = (dueDay: number): FixedChargeInterface => ({
+    id: `c${dueDay}`,
+    name: 'Loyer',
+    amount: 30000,
+    dueDay,
+    isPaid: false,
+    createdAt: ledgerStart,
+  });
+
+  it('deducts an upcoming due date in the period up front', () => {
+    expect(run({ charges: [charge(10)] }).livingAllowance).toBe(70000);
+    expect(run({ charges: [charge(2)] }).livingAllowance).toBe(70000); // 2 Oct
+  });
+
+  it('does not deduct a due date already passed before the ledger start', () => {
+    // Due on the 5th: 5 Sept is before ledger start, 5 Oct is after period end
+    expect(run({ charges: [charge(5)] }).livingAllowance).toBe(100000);
+  });
+});
+
+describe('getNextFixedChargeDueDate', () => {
+  it('crosses month boundaries', () => {
+    const next = getNextFixedChargeDueDate(2, new Date(2026, 8, 29), new Date(2026, 9, 4));
+    expect(next).toEqual(new Date(2026, 9, 2));
+  });
+  it('returns null when nothing is due before the period end', () => {
+    expect(getNextFixedChargeDueDate(5, new Date(2026, 8, 12), new Date(2026, 9, 4))).toBeNull();
+  });
+});
+
+describe('simulateExpenseImpact', () => {
+  it('never mutates and computes the new daily rate', () => {
+    const r = simulateExpenseImpact(4000, 24000, 10);
+    expect(r.newRemaining).toBe(20000);
+    expect(r.newDailyRate).toBe(2000);
+    expect(r.isSafe).toBe(true);
+  });
+});

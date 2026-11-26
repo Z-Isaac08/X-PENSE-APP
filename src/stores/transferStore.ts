@@ -147,7 +147,8 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
       return createdTransfer;
     } catch (error) {
       console.error('Error adding transfer:', error);
-      throw new Error('Could not add transfer');
+      // Keep validation messages (e.g. "Le retrait dépasse le solde…") so the UI can show them
+      throw error instanceof Error ? error : new Error("Impossible d'enregistrer le transfert");
     }
   },
 

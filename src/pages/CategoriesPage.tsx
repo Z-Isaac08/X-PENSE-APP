@@ -22,10 +22,12 @@ import { useExpenseStore } from '../stores/expenseStore';
 import { useTransferStore } from '../stores/transferStore';
 import { useUserStore } from '../stores/userStore';
 import { formatCurrency } from '../utils';
+import { toast } from 'react-toastify';
+import { deleteCategory, SavingsNotEmptyError } from '../services/ledgerActions';
 
 const CategoriesPage = () => {
   const navigate = useNavigate();
-  const { budgets, deleteBudget } = useBudgetStore();
+  const { budgets } = useBudgetStore();
   const { expenses } = useExpenseStore();
   const { getNetTransfersForEnvelope, getEnvelopeSpent } = useTransferStore();
   const { getBudgetUsage } = useDashboardStore();
@@ -41,10 +43,20 @@ const CategoriesPage = () => {
     e.stopPropagation();
     if (!user) return;
     try {
-      await deleteBudget(user.id, budgetId);
+      await deleteCategory(user.id, budgetId);
       setConfirmDeleteId(null);
+      toast.success('Catégorie supprimée, dépenses conservées');
     } catch (error) {
+      setConfirmDeleteId(null);
+      if (error instanceof SavingsNotEmptyError) {
+        toast.error(
+          `Cette épargne contient encore ${formatCurrency(error.balance)}. Retirez d'abord ce solde vers le pot.`
+        );
+        navigate(`/h/budgets/${budgetId}`);
+        return;
+      }
       console.error('Erreur lors de la suppression:', error);
+      toast.error('Échec lors de la suppression');
     }
   };
 

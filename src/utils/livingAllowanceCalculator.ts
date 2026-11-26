@@ -1,9 +1,9 @@
-import { type BudgetInterface } from '../stores/budgetStore';
-import { type ExpenseInterface } from '../stores/expenseStore';
-import { type FixedChargeInterface } from '../stores/fixedChargeStore';
-import { type IncomeInterface } from '../stores/incomeStore';
-import { type TransferInterface } from '../stores/transferStore';
-import { type PeriodType } from './period';
+import type { BudgetInterface } from '../stores/budgetStore';
+import type { ExpenseInterface } from '../stores/expenseStore';
+import type { FixedChargeInterface } from '../stores/fixedChargeStore';
+import type { IncomeInterface } from '../stores/incomeStore';
+import type { TransferInterface } from '../stores/transferStore';
+import type { PeriodType } from './period';
 
 export type HealthZone = 'healthy' | 'warning' | 'critical';
 
@@ -83,7 +83,7 @@ const getFixedChargeOccurrences = (
   if (firstEligibleDate > lastEligibleDate) return 0;
 
   const dueDay = Math.max(1, Math.min(28, Number(charge.dueDay) || 1));
-  let year = firstEligibleDate.getFullYear();
+  const year = firstEligibleDate.getFullYear();
   let month = firstEligibleDate.getMonth();
   let occurrences = 0;
 
