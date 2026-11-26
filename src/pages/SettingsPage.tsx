@@ -1,16 +1,16 @@
 import {
   Bell,
+  CalendarRange,
   Check,
   Coins,
   Download,
   FileSpreadsheet,
-  Hash,
   ShieldAlert,
   Trash2,
   UserX,
 } from 'lucide-react';
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
 import PageWrapper from '../components/layout/PageWrapper';
 import SEO from '../components/SEO';
@@ -27,32 +27,26 @@ import { GlassCard } from '../components/ui/glass-card';
 import { Input } from '../components/ui/input';
 import { AccountApiError, deleteAccount, resetAllData } from '../services/accountService';
 import { saveProfilePreferences } from '../services/profileService';
+import { cleanAmountInput, formatAmountInput } from '../utils';
+import { formatPeriodLabel, getCurrentPeriod } from '../utils/period';
 import { useBudgetStore } from '../stores/budgetStore';
 import { useCurrencyStore } from '../stores/currencyStore';
 import { useExpenseStore } from '../stores/expenseStore';
 import { useFixedChargeStore } from '../stores/fixedChargeStore';
 import { useIncomeStore } from '../stores/incomeStore';
 import { useTransferStore } from '../stores/transferStore';
-import {
-  usePreferencesStore,
-  type DateFormatType,
-  type NumberFormatType,
-} from '../stores/preferencesStore';
+import { usePreferencesStore } from '../stores/preferencesStore';
 
 const SettingsPage = () => {
   const { currency } = useCurrencyStore();
-  const {
-    numberFormat,
-    setNumberFormat,
-    dateFormat,
-    setDateFormat,
-    fiscalMonthStart,
-    setFiscalMonthStart,
-    notificationsEnabled,
-    setNotificationsEnabled,
-    initialBalance,
-    setInitialBalance,
-  } = usePreferencesStore();
+  const { fiscalMonthStart, notificationsEnabled, setNotificationsEnabled, initialBalance } =
+    usePreferencesStore();
+
+  // Saisie du solde au format de l'app (1.000.000), enregistrée à la sortie du champ
+  const [balanceDraft, setBalanceDraft] = useState(() => formatAmountInput(String(initialBalance || 0)));
+  useEffect(() => {
+    setBalanceDraft(formatAmountInput(String(initialBalance || 0)));
+  }, [initialBalance]);
 
   const { budgets } = useBudgetStore();
   const { expenses } = useExpenseStore();
@@ -308,94 +302,80 @@ const SettingsPage = () => {
             </div>
           </GlassCard>
 
-          {/* Carte Format et Affichage */}
+          {/* Carte Période et solde de départ : les deux réglages qui pilotent le calcul */}
           <GlassCard glow="none" className="p-6 sm:p-7">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-primary/10 rounded-2xl flex items-center justify-center text-primary-text">
-                <Hash size={20} />
+            <div className="flex items-center gap-3">
+              <div aria-hidden="true" className="w-10 h-10 bg-primary/10 rounded-2xl flex items-center justify-center text-primary-text">
+                <CalendarRange size={20} />
               </div>
               <div>
-                <h2 className="text-lg font-bold">Format et affichage</h2>
+                <h2 className="text-lg font-bold">Période et solde de départ</h2>
                 <p className="text-xs text-muted-foreground">
-                  Personnalisez l'affichage des nombres et des dates selon vos habitudes.
+                  Les deux réglages qui servent au calcul de votre Reste à Vivre.{' '}
+                  <Link to="/h/guide#periode" className="font-semibold text-primary-text underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
+                    En savoir plus
+                  </Link>
                 </p>
               </div>
             </div>
 
-            <div className="space-y-4 max-w-xl mt-6">
-              <div className="space-y-1.5">
-                <label htmlFor="settingspage-format-des-nombres" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                  Format des Nombres
-                </label>
-                <select
-                  id="settingspage-format-des-nombres"
-                  value={numberFormat}
-                  onChange={e => setNumberFormat(e.target.value as NumberFormatType)}
-                  className="w-full h-11 rounded-xl border border-input bg-white/60 dark:bg-neutral-800/60 px-3.5 text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-neutral-100 cursor-pointer"
-                >
-                  <option value="space">Avec Espace (1 000,00)</option>
-                  <option value="comma">Avec Virgule (1,000.00)</option>
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="settingspage-format-des-dates" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                  Format des Dates
-                </label>
-                <select
-                  id="settingspage-format-des-dates"
-                  value={dateFormat}
-                  onChange={e => setDateFormat(e.target.value as DateFormatType)}
-                  className="w-full h-11 rounded-xl border border-input bg-white/60 dark:bg-neutral-800/60 px-3.5 text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-neutral-100 cursor-pointer"
-                >
-                  <option value="DD/MM/YYYY">Jour/Mois/Année (JJ/MM/AAAA)</option>
-                  <option value="MM/DD/YYYY">Mois/Jour/Année (MM/JJ/AAAA)</option>
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="settingspage-debut-du-mois-financier" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+              <div className="space-y-2">
+                <label htmlFor="settings-period-start" className="block text-sm font-medium text-foreground">
                   Jour de début de la période
                 </label>
-                <Input
-                  id="settingspage-debut-du-mois-financier"
-                  type="number"
-                  min={1}
-                  max={28}
+                <select
+                  id="settings-period-start"
                   value={fiscalMonthStart}
-                  onChange={e => setFiscalMonthStart(Number(e.target.value))}
-                  onBlur={e => {
-                    const day = Math.min(28, Math.max(1, Math.round(Number(e.target.value)) || 1));
+                  aria-describedby="settings-period-start-aide"
+                  onChange={e => {
+                    const day = Number(e.target.value);
                     saveProfilePreferences({ fiscalMonthStart: day }).catch(() =>
                       toast.error('Jour de début non enregistré. Réessayez.')
                     );
                   }}
-                  className="h-11"
-                />
-                <p className="text-[11px] text-muted-foreground mt-1">
-                  Entre 1 et 28. Il sert à calculer votre budget par jour ; votre Reste à Vivre ne
-                  repart pas à zéro.
+                  className="w-full h-11 rounded-xl border border-input bg-card/80 px-3.5 text-sm text-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
+                    <option key={day} value={day}>
+                      {day === 1 ? 'Le 1er du mois' : `Le ${day} du mois`}
+                    </option>
+                  ))}
+                </select>
+                <p id="settings-period-start-aide" className="text-xs text-muted-foreground leading-relaxed">
+                  Période actuelle : {formatPeriodLabel(getCurrentPeriod(fiscalMonthStart || 1))}. Votre
+                  Reste à Vivre ne repart pas à zéro.
                 </p>
               </div>
 
-              <div className="space-y-1.5">
-                <label htmlFor="settingspage-solde-de-depart-du" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+              <div className="space-y-2">
+                <label htmlFor="settings-initial-balance" className="block text-sm font-medium text-foreground">
                   Solde de départ
                 </label>
-                <Input
-                  id="settingspage-solde-de-depart-du"
-                  type="number"
-                  value={initialBalance}
-                  onChange={e => setInitialBalance(parseFloat(e.target.value) || 0)}
-                  onBlur={e =>
-                    saveProfilePreferences({ initialBalance: parseFloat(e.target.value) || 0 }).catch(() =>
-                      toast.error('Solde de départ non enregistré. Réessayez.')
-                    )
-                  }
-                  className="h-11 font-bold"
-                />
-                <p className="text-[11px] text-muted-foreground mt-1">
-                  L'argent dont vous disposiez le jour de votre inscription. Le corriger change votre
+                <div className="relative">
+                  <Input
+                    id="settings-initial-balance"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    aria-describedby="settings-initial-balance-aide"
+                    value={balanceDraft}
+                    onChange={e => setBalanceDraft(formatAmountInput(e.target.value))}
+                    onBlur={() => {
+                      const amount = cleanAmountInput(balanceDraft);
+                      setBalanceDraft(formatAmountInput(String(amount)));
+                      if (amount === initialBalance) return;
+                      saveProfilePreferences({ initialBalance: amount })
+                        .then(() => toast.success('Solde de départ enregistré'))
+                        .catch(() => toast.error('Solde de départ non enregistré. Réessayez.'));
+                    }}
+                    className="pr-16 tabular-nums"
+                  />
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground">
+                    {currency === 'EUR' ? '€' : 'FCFA'}
+                  </span>
+                </div>
+                <p id="settings-initial-balance-aide" className="text-xs text-muted-foreground leading-relaxed">
+                  L’argent dont vous disposiez le jour de votre inscription. Le corriger change votre
                   Reste à Vivre du même écart.
                 </p>
               </div>
