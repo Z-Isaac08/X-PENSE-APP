@@ -33,7 +33,7 @@ const ForgotPasswordPage = () => {
   };
 
   return (
-    <main className="relative min-h-screen flex items-center justify-center bg-neutral-950 overflow-hidden px-4 py-12">
+    <div data-theme="dark" className="relative min-h-screen flex items-center justify-center bg-neutral-950 overflow-hidden px-4 py-12">
       {/* Ambient glows */}
       <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-blue-600/15 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-5%] w-[400px] h-[400px] bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none" />
@@ -48,7 +48,7 @@ const ForgotPasswordPage = () => {
         <div className="flex items-center justify-center gap-3 mb-10">
           <img src={Logo} alt="Xpense Logo" className="h-8" />
           <span className="text-2xl font-black tracking-tight text-white">
-            <span className="text-[#3170dd]">X</span>pense
+            <span className="text-primary-text">X</span>pense
           </span>
         </div>
 
@@ -57,7 +57,7 @@ const ForgotPasswordPage = () => {
           {/* Back link */}
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 text-xs text-neutral-400 hover:text-[#3170dd] transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-primary-text transition-colors mb-6"
           >
             <ArrowLeft size={14} />
             <span>Retour à la connexion</span>
@@ -67,11 +67,11 @@ const ForgotPasswordPage = () => {
             <>
               <h1 className="text-3xl font-black text-white leading-tight mb-2">
                 Mot de passe{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3170dd] via-blue-400 to-indigo-400">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-blue-400 to-indigo-400">
                   oublié ?
                 </span>
               </h1>
-              <p className="text-neutral-400 text-sm mb-8 leading-relaxed">
+              <p className="text-muted-foreground text-sm mb-8 leading-relaxed">
                 Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.
               </p>
 
@@ -86,14 +86,14 @@ const ForgotPasswordPage = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     aria-label="Email"
-                    className="w-full h-12 rounded-xl bg-white/8 border border-white/10 text-white placeholder-neutral-500 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#3170dd]/60 focus:border-transparent transition-all"
+                    className="w-full h-12 rounded-xl bg-white/8 border border-white/10 text-white placeholder-neutral-500 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="mt-2 w-full h-12 flex items-center justify-center gap-2 rounded-xl bg-[#3170dd] hover:bg-blue-600 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100"
+                  className="mt-2 w-full h-12 flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-blue-600 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100"
                 >
                   {loading ? (
                     <><Loader2 className="animate-spin" size={18} /><span>Envoi...</span></>
@@ -115,14 +115,14 @@ const ForgotPasswordPage = () => {
                   envoyé !
                 </span>
               </h1>
-              <p className="text-neutral-400 text-sm mb-8 leading-relaxed">
+              <p className="text-muted-foreground text-sm mb-8 leading-relaxed">
                 Un email de réinitialisation a été envoyé à{" "}
-                <span className="font-semibold text-[#3170dd]">{email}</span>.{" "}
+                <span className="font-semibold text-primary-text">{email}</span>.{" "}
                 Vérifiez votre boîte de réception et suivez les instructions.
               </p>
 
-              <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-5 flex items-start gap-4 mb-6">
-                <div className="w-10 h-10 bg-emerald-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+              <div className="bg-success/10 border border-success/20 rounded-2xl p-5 flex items-start gap-4 mb-6">
+                <div className="w-10 h-10 bg-success/20 rounded-full flex items-center justify-center flex-shrink-0">
                   <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                 </div>
                 <div>
@@ -135,22 +135,22 @@ const ForgotPasswordPage = () => {
 
               <button
                 onClick={() => { setEmailSent(false); setEmail(""); }}
-                className="text-xs text-neutral-500 hover:text-[#3170dd] transition-colors"
+                className="text-xs text-muted-foreground hover:text-primary-text transition-colors"
               >
                 Renvoyer l'email
               </button>
             </motion.div>
           )}
 
-          <p className="mt-6 text-center text-xs text-neutral-500">
+          <p className="mt-6 text-center text-xs text-muted-foreground">
             Vous vous souvenez de votre mot de passe ?{" "}
-            <Link to="/login" className="text-[#3170dd] hover:underline font-semibold">
+            <Link to="/login" className="text-primary-text hover:underline font-semibold">
               Se connecter
             </Link>
           </p>
         </div>
       </motion.div>
-    </main>
+    </div>
   );
 };
 

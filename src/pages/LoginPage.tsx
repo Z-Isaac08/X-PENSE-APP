@@ -55,7 +55,7 @@ const LoginPage = () => {
   };
 
   return (
-    <main className="relative min-h-screen flex items-center justify-center bg-neutral-950 overflow-hidden px-4 py-12">
+    <div data-theme="dark" className="relative min-h-screen flex items-center justify-center bg-neutral-950 overflow-hidden px-4 py-12">
       <SEO
         title="Connexion - Xpense"
         description="Connectez-vous à votre espace Xpense pour gérer votre budget."
@@ -76,7 +76,7 @@ const LoginPage = () => {
         <div className="flex items-center justify-center gap-3 mb-10">
           <img src={Logo} alt="Xpense Logo" className="h-8" />
           <span className="text-2xl font-black tracking-tight text-white">
-            <span className="text-[#3170dd]">X</span>pense
+            <span className="text-primary-text">X</span>pense
           </span>
         </div>
 
@@ -84,11 +84,11 @@ const LoginPage = () => {
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl shadow-black/40">
           <h1 className="text-3xl font-black text-white leading-tight mb-2">
             Bon retour sur{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3170dd] via-blue-400 to-indigo-400">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-blue-400 to-indigo-400">
               Xpense
             </span>
           </h1>
-          <p className="text-neutral-400 text-sm mb-8 leading-relaxed">
+          <p className="text-muted-foreground text-sm mb-8 leading-relaxed">
             Connectez-vous pour accéder à vos données financières depuis n'importe quel appareil.
           </p>
 
@@ -107,7 +107,7 @@ const LoginPage = () => {
                 aria-label="Email"
                 aria-invalid={emailError ? "true" : "false"}
                 aria-describedby={emailError ? "email-error" : undefined}
-                className={`w-full h-12 rounded-xl bg-white/8 border ${emailError ? "border-red-500/70" : "border-white/10"} text-white placeholder-neutral-500 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#3170dd]/60 focus:border-transparent transition-all`}
+                className={`w-full h-12 rounded-xl bg-white/8 border ${emailError ? "border-danger/70" : "border-white/10"} text-white placeholder-neutral-500 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all`}
               />
               <div role="alert" aria-live="polite">
                 {emailError && <p id="email-error" className="text-red-400 text-xs mt-1.5 ml-1">{emailError}</p>}
@@ -130,12 +130,12 @@ const LoginPage = () => {
                   aria-label="Mot de passe"
                   aria-invalid={passwordError ? "true" : "false"}
                   aria-describedby={passwordError ? "password-error" : undefined}
-                  className={`w-full h-12 rounded-xl bg-white/8 border ${passwordError ? "border-red-500/70" : "border-white/10"} text-white placeholder-neutral-500 px-4 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-[#3170dd]/60 focus:border-transparent transition-all`}
+                  className={`w-full h-12 rounded-xl bg-white/8 border ${passwordError ? "border-danger/70" : "border-white/10"} text-white placeholder-neutral-500 px-4 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-[#3170dd] transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary-text transition-colors"
                   aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -148,7 +148,7 @@ const LoginPage = () => {
 
             {/* Forgot password */}
             <div className="flex justify-end -mt-1">
-              <Link to="/forgot-password" className="text-xs text-[#3170dd] hover:underline">
+              <Link to="/forgot-password" className="text-xs text-primary-text hover:underline">
                 Mot de passe oublié ?
               </Link>
             </div>
@@ -157,7 +157,7 @@ const LoginPage = () => {
             <button
               type="submit"
               disabled={loading || !!emailError || !!passwordError}
-              className="mt-2 w-full h-12 flex items-center justify-center gap-2 rounded-xl bg-[#3170dd] hover:bg-blue-600 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100"
+              className="mt-2 w-full h-12 flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-blue-600 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100"
             >
               {loading ? (
                 <><Loader2 className="animate-spin" size={18} /><span>Connexion...</span></>
@@ -167,15 +167,15 @@ const LoginPage = () => {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-neutral-500">
+          <p className="mt-6 text-center text-xs text-muted-foreground">
             Pas encore de compte ?{" "}
-            <Link to="/register" className="text-[#3170dd] hover:underline font-semibold">
+            <Link to="/register" className="text-primary-text hover:underline font-semibold">
               Créer un compte
             </Link>
           </p>
         </div>
       </motion.div>
-    </main>
+    </div>
   );
 };
 

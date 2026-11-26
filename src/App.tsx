@@ -56,7 +56,7 @@ const App = () => {
     <HelmetProvider>
       {/* Les animations framer-motion respectent prefers-reduced-motion (WCAG 2.3.3) */}
       <MotionConfig reducedMotion="user">
-      <main className={isDarkMode ? 'bg-theme-dark' : 'bg-theme-light'}>
+      <div className={isDarkMode ? 'bg-theme-dark' : 'bg-theme-light'}>
         <Suspense
           fallback={
             <div className="flex justify-center items-center min-h-screen">
@@ -121,7 +121,7 @@ const App = () => {
             stacked
           />
         </Suspense>
-      </main>
+      </div>
       </MotionConfig>
     </HelmetProvider>
   );

@@ -66,8 +66,18 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <section className="flex flex-col min-h-screen">
+      {!isNoLayout && (
+        <a
+          href="#contenu"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+        >
+          Aller au contenu
+        </a>
+      )}
       {!isNoLayout && <NavBar />}
-      <main className="flex-grow h-full">{children}</main>
+      <main id="contenu" tabIndex={-1} className="flex-grow h-full focus:outline-none">
+        {children}
+      </main>
       {!isNoLayout && <OnboardingGate />}
       {!isNoLayout && <Footer />}
     </section>
