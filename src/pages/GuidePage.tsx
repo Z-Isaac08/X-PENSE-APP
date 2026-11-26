@@ -21,7 +21,7 @@ const SECTIONS = [
   { id: 'notifications', title: 'Les notifications' },
   { id: 'suppressions', title: 'Supprimer sans fausser vos comptes' },
   { id: 'donnees', title: 'Rapports et données' },
-  { id: 'ancienne-version', title: 'Vous utilisiez l’ancienne version ?' },
+  { id: 'ancienne-version', title: 'Vous utilisiez l’ancienne version ?' },
 ] as const;
 
 type SectionId = (typeof SECTIONS)[number]['id'];
@@ -119,23 +119,19 @@ const GuidePage = () => {
   }, [hash]);
 
   return (
-    <PageWrapper>
+    <PageWrapper
+      title="Guide"
+      description="Ce qui n’est pas évident dans Xpense, avec des exemples chiffrés en FCFA. Chaque section se lit seule."
+    >
       <SEO
         title="Guide – Xpense"
         description="Comment fonctionnent le Reste à Vivre, la période, les plafonds, l'épargne et les charges fixes dans Xpense, avec des exemples chiffrés."
       />
 
-      <header className="space-y-3 max-w-[68ch]">
-        <h1 className="text-3xl md:text-5xl font-black tracking-tight text-foreground">Guide</h1>
-        <p className="text-base text-muted-foreground leading-relaxed">
-          Xpense ne fonctionne pas tout à fait comme un carnet de dépenses. Cette page explique ce
-          qui n’est pas évident, avec des exemples chiffrés en FCFA. Chaque section se lit seule.
-        </p>
-      </header>
 
-      <div className="grid gap-10 lg:grid-cols-[14rem_1fr] lg:gap-12">
+      <div className="mt-2 grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-14">
         <nav aria-label="Sommaire" className="lg:sticky lg:top-24 lg:self-start">
-          <p className="text-xs font-semibold text-muted-foreground mb-2">Sommaire</p>
+          <p className="px-2 text-xs font-semibold text-muted-foreground mb-2">Sommaire</p>
           <ul className="space-y-1 text-sm">
             {SECTIONS.map(section => (
               <li key={section.id}>
@@ -160,7 +156,7 @@ const GuidePage = () => {
             <h2 className="text-lg font-bold text-foreground">L’essentiel</h2>
             <ul className="space-y-2.5 text-sm md:text-base leading-relaxed list-disc pl-5 marker:text-primary-text">
               <li>
-                Le <strong>Reste à Vivre</strong> est l’argent dont vous disposez vraiment : charges
+                Le <strong>Reste à Vivre</strong> est l’argent dont vous disposez vraiment : charges
                 fixes déduites, épargne mise de côté.
               </li>
               <li>
@@ -180,7 +176,7 @@ const GuidePage = () => {
             <ol className="space-y-3 text-sm md:text-base leading-relaxed list-decimal pl-5 marker:font-bold marker:text-primary-text">
               <li>
                 Déclarez vos <strong>charges fixes</strong> (loyer, forfait, abonnements) dans la
-                section Charges fixes de l’Accueil : votre Reste à Vivre est juste dès le premier
+                section Charges fixes de l’Accueil : votre Reste à Vivre est juste dès le premier
                 jour.
               </li>
               <li>
@@ -211,21 +207,21 @@ const GuidePage = () => {
               total={{ label: 'Reste à Vivre', amount: '108 000 FCFA' }}
             />
             <p>
-              Le mois suivant, le calcul continue à partir de 108 000 FCFA : rien n’est remis à
+              Le mois suivant, le calcul continue à partir de 108 000 FCFA : rien n’est remis à
               zéro, rien n’est à reporter à la main.
             </p>
             <Note>
               Le solde de départ n’est demandé qu’une fois. Si vous vous êtes trompé, corrigez-le
-              dans les <Link to="/h/settings" className="font-semibold text-primary-text underline underline-offset-2">Paramètres</Link> :
+              dans les <Link to="/h/settings" className="font-semibold text-primary-text underline underline-offset-2">Paramètres</Link> :
               le Reste à Vivre bouge du même écart.
             </Note>
           </Section>
 
           <Section id="periode">
             <p>
-              Votre période budgétaire commence le jour de votre choix, entre le 1er et le 28 : par
+              Votre période budgétaire commence le jour de votre choix, entre le 1er et le 28 : par
               exemple le jour où tombe votre bourse ou votre salaire. Le bandeau de l’Accueil
-              indique où vous en êtes : « Période du 5 septembre au 4 octobre, Jour 8/30 ».
+              indique où vous en êtes : « Période du 5 septembre au 4 octobre, Jour 8/30 ».
             </p>
             <p>
               Le <strong>budget par jour</strong> répartit votre Reste à Vivre sur les jours qui
@@ -241,7 +237,7 @@ const GuidePage = () => {
             />
             <p>
               Le <strong>rythme</strong> compare ce que vous dépensez en moyenne par jour depuis le
-              début de la période à ce budget : serein si vous êtes en dessous, vigilance jusqu’à
+              début de la période à ce budget : serein si vous êtes en dessous, vigilance jusqu’à
               20 % au-dessus, tension au-delà ou si le Reste à Vivre devient négatif.
             </p>
             <Note>
@@ -256,20 +252,20 @@ const GuidePage = () => {
               <div>
                 <dt className="font-semibold text-foreground">Suivi</dt>
                 <dd className="text-muted-foreground">
-                  Regroupe des dépenses pour les observer, sans limite. Exemple : Transport.
+                  Regroupe des dépenses pour les observer, sans limite. Exemple : Transport.
                 </dd>
               </div>
               <div>
                 <dt className="font-semibold text-foreground">Plafond</dt>
                 <dd className="text-muted-foreground">
-                  Une limite par période, avec des alertes. Exemple : Loisirs, 20 000 FCFA par
+                  Une limite par période, avec des alertes. Exemple : Loisirs, 20 000 FCFA par
                   période.
                 </dd>
               </div>
               <div>
                 <dt className="font-semibold text-foreground">Épargne</dt>
                 <dd className="text-muted-foreground">
-                  La seule qui met de l’argent de côté, alimentée par des versements. Exemple :
+                  La seule qui met de l’argent de côté, alimentée par des versements. Exemple :
                   Ordinateur, objectif 200 000 FCFA.
                 </dd>
               </div>
@@ -283,7 +279,7 @@ const GuidePage = () => {
 
           <Section id="plafonds">
             <p>
-              Un plafond ne met pas d’argent de côté : c’est une limite que vous vous fixez, comparée
+              Un plafond ne met pas d’argent de côté : c’est une limite que vous vous fixez, comparée
               à vos dépenses de la période en cours.
             </p>
             <Example
@@ -297,12 +293,12 @@ const GuidePage = () => {
             />
             <p>
               Vous recevez une alerte à 80 %, à 90 %, puis au dépassement, une fois chacune par
-              période. La dépense n’est jamais bloquée : elle a déjà été déduite, comme toutes les
+              période. La dépense n’est jamais bloquée : elle a déjà été déduite, comme toutes les
               autres.
             </p>
             <p>
               Relever le plafond à 30 000 FCFA efface le dépassement mais ne change pas le Reste à
-              Vivre : un plafond ne crée pas d’argent. Le nouveau plafond vaut pour la période en
+              Vivre : un plafond ne crée pas d’argent. Le nouveau plafond vaut pour la période en
               cours et les suivantes.
             </p>
           </Section>
@@ -321,19 +317,19 @@ const GuidePage = () => {
               ]}
             />
             <p>
-              Le retrait suivi d’une dépense ne change pas le Reste à Vivre : l’argent en était déjà
+              Le retrait suivi d’une dépense ne change pas le Reste à Vivre : l’argent en était déjà
               sorti au moment du versement. Vous ne pouvez pas retirer plus que le solde de
               l’épargne.
             </p>
             <Note>
               Une épargne qui contient encore de l’argent ne peut pas être supprimée. Retirez
-              d’abord son solde : cet argent revient alors visiblement dans votre Reste à Vivre.
+              d’abord son solde : cet argent revient alors visiblement dans votre Reste à Vivre.
             </Note>
           </Section>
 
           <Section id="charges-fixes">
             <p>
-              Loyer, forfait, abonnement : une charge fixe est due en entier, à une date connue. Elle
+              Loyer, forfait, abonnement : une charge fixe est due en entier, à une date connue. Elle
               est déduite de votre Reste à Vivre <strong>dès le début de la période</strong> où tombe
               son échéance, qu’elle soit déjà payée ou non. Le chiffre affiché est donc toujours ce
               qui reste une fois vos engagements réglés.
@@ -352,21 +348,21 @@ const GuidePage = () => {
               déduite. Le statut repart à zéro à la période suivante.
             </p>
             <p>
-              Modifier le montant ou le jour s’applique à partir d’aujourd’hui : les échéances
+              Modifier le montant ou le jour s’applique à partir d’aujourd’hui : les échéances
               passées gardent l’ancien montant. <strong>Arrêter</strong> une charge supprime ses
-              échéances à venir ; celles déjà passées restent comptées, car cet argent a bien été
+              échéances à venir ; celles déjà passées restent comptées, car cet argent a bien été
               dépensé.
             </p>
           </Section>
 
           <Section id="date-passee">
             <p>
-              Vous avez oublié de noter un revenu ? Saisissez-le avec sa vraie date, même si elle
+              Vous avez oublié de noter un revenu ? Saisissez-le avec sa vraie date, même si elle
               tombe dans une période terminée. Le Reste à Vivre l’intègre aussitôt, sans rien à
               recalculer. L’opération porte la mention « Ajouté à une période précédente ».
             </p>
             <Note>
-              Un rapport PDF déjà téléchargé n’est pas mis à jour : il reflète vos données au moment
+              Un rapport PDF déjà téléchargé n’est pas mis à jour : il reflète vos données au moment
               de l’export, dont la date figure en bas de page. Téléchargez-le à nouveau pour inclure
               l’ajout.
             </Note>
@@ -385,12 +381,12 @@ const GuidePage = () => {
 
           <Section id="suppressions">
             <p>
-              Ce que vous supprimez ne fait jamais « réapparaître » d’argent : une somme dépensée
+              Ce que vous supprimez ne fait jamais « réapparaître » d’argent : une somme dépensée
               reste dépensée.
             </p>
             <ul className="list-disc pl-5 space-y-1.5">
               <li>
-                Supprimer une catégorie <strong>conserve ses dépenses</strong> : elles passent sans
+                Supprimer une catégorie <strong>conserve ses dépenses</strong> : elles passent sans
                 catégorie et comptent toujours.
               </li>
               <li>
@@ -431,7 +427,7 @@ const GuidePage = () => {
             </p>
             <p>
               Si vous aviez déjà de l’argent de côté, il a été rangé dans une épargne pour ne pas
-              être compté deux fois :
+              être compté deux fois :
             </p>
             <Example
               caption="80 000 FCFA en main, dont 50 000 FCFA déjà mis de côté pour un ordinateur"
