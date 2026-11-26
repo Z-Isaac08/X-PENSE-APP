@@ -26,7 +26,7 @@ const NavBar = () => {
     { label: 'Accueil', path: '/h', icon: House },
     { label: 'Budgets', path: '/h/budgets', icon: FolderTree },
     { label: 'Opérations', path: '/h/transactions', icon: Receipt },
-    { label: 'Analytics', path: '/h/dashboard', icon: ChartNoAxesCombined },
+    { label: 'Analyses', path: '/h/dashboard', icon: ChartNoAxesCombined },
     { label: 'Guide', path: '/h/guide', icon: BookOpen },
   ];
 

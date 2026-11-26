@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import {
   AlertTriangle,
   Calendar,
@@ -140,6 +141,11 @@ export const LivingAllowanceHero: React.FC<LivingAllowanceHeroProps> = ({
             </p>
             <p className="leading-relaxed">
               Cette période ({periodLabel} inclus) sert simplement de repère pour diviser votre argent disponible et vous recommander un <strong>budget quotidien sécurisé</strong> ({formatCurrency(metrics.dailyAllowance)}/jour).
+            </p>
+            <p>
+              <Link to="/h/guide#periode" className="font-semibold text-primary-text underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
+                En savoir plus sur la période
+              </Link>
             </p>
           </div>
         )}

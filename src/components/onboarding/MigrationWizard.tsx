@@ -573,7 +573,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => handleFinish('/h/guide#nouveautes-v2')}
+                    onClick={() => handleFinish('/h/guide#ancienne-version')}
                     disabled={isSubmitting}
                     className="gap-2 text-sm"
                   >

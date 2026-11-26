@@ -26,6 +26,7 @@ import {
 import { GlassCard } from '../components/ui/glass-card';
 import { Input } from '../components/ui/input';
 import { AccountApiError, deleteAccount, resetAllData } from '../services/accountService';
+import { saveProfilePreferences } from '../services/profileService';
 import { useBudgetStore } from '../stores/budgetStore';
 import { useCurrencyStore } from '../stores/currencyStore';
 import { useExpenseStore } from '../stores/expenseStore';
@@ -39,7 +40,7 @@ import {
 } from '../stores/preferencesStore';
 
 const SettingsPage = () => {
-  const { currency, setCurrency } = useCurrencyStore();
+  const { currency } = useCurrencyStore();
   const {
     numberFormat,
     setNumberFormat,
@@ -240,8 +241,9 @@ const SettingsPage = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setCurrency('FCFA');
-                  toast.success('Devise configurée en Franc CFA (FCFA) !');
+                  saveProfilePreferences({ currency: 'FCFA' })
+                    .then(() => toast.success('Devise : franc CFA (FCFA)'))
+                    .catch(() => toast.error('Devise non enregistrée. Réessayez.'));
                 }}
                 className={`flex items-center justify-between p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
                   currency === 'FCFA'
@@ -274,8 +276,9 @@ const SettingsPage = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setCurrency('EUR');
-                  toast.success('Devise configurée en Euro (€) !');
+                  saveProfilePreferences({ currency: 'EUR' })
+                    .then(() => toast.success('Devise : euro (€)'))
+                    .catch(() => toast.error('Devise non enregistrée. Réessayez.'));
                 }}
                 className={`flex items-center justify-between p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
                   currency === 'EUR'
@@ -352,7 +355,7 @@ const SettingsPage = () => {
 
               <div className="space-y-1.5">
                 <label htmlFor="settingspage-debut-du-mois-financier" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                  Début du mois financier
+                  Jour de début de la période
                 </label>
                 <Input
                   id="settingspage-debut-du-mois-financier"
@@ -361,27 +364,39 @@ const SettingsPage = () => {
                   max={28}
                   value={fiscalMonthStart}
                   onChange={e => setFiscalMonthStart(Number(e.target.value))}
+                  onBlur={e => {
+                    const day = Math.min(28, Math.max(1, Math.round(Number(e.target.value)) || 1));
+                    saveProfilePreferences({ fiscalMonthStart: day }).catch(() =>
+                      toast.error('Jour de début non enregistré. Réessayez.')
+                    );
+                  }}
                   className="h-11"
                 />
                 <p className="text-[11px] text-muted-foreground mt-1">
-                  Le jour du mois où vos calculs de budget et de Reste à Vivre se réinitialisent.
+                  Entre 1 et 28. Il sert à calculer votre budget par jour ; votre Reste à Vivre ne
+                  repart pas à zéro.
                 </p>
               </div>
 
               <div className="space-y-1.5">
                 <label htmlFor="settingspage-solde-de-depart-du" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                  Solde de départ du Reste à Vivre (Grand Livre V2)
+                  Solde de départ
                 </label>
                 <Input
                   id="settingspage-solde-de-depart-du"
                   type="number"
                   value={initialBalance}
                   onChange={e => setInitialBalance(parseFloat(e.target.value) || 0)}
+                  onBlur={e =>
+                    saveProfilePreferences({ initialBalance: parseFloat(e.target.value) || 0 }).catch(() =>
+                      toast.error('Solde de départ non enregistré. Réessayez.')
+                    )
+                  }
                   className="h-11 font-bold"
                 />
                 <p className="text-[11px] text-muted-foreground mt-1">
-                  Point d'ancrage de votre grand livre continu. Les revenus et dépenses s'imputent
-                  sur cette base.
+                  L'argent dont vous disposiez le jour de votre inscription. Le corriger change votre
+                  Reste à Vivre du même écart.
                 </p>
               </div>
             </div>

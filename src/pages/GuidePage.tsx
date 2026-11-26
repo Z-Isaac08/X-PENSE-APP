@@ -1,548 +1,453 @@
-import {
-  ArrowLeftRight,
-  ArrowUpRight,
-  BookOpen,
-  CalendarClock,
-  ChevronDown,
-  ChevronRight,
-  CircleDollarSign,
-  FolderTree,
-  Lightbulb,
-  PiggyBank,
-  Rocket,
-  ShieldAlert,
-  Sparkles,
-  Tag,
-  Wallet,
-} from 'lucide-react';
-import { useState } from 'react';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router';
 import PageWrapper from '../components/layout/PageWrapper';
 import SEO from '../components/SEO';
 import { GlassCard } from '../components/ui/glass-card';
+import { cn } from '../lib/utils';
 
-/* ─────────────────────────────────────────────
-   Composant accordéon réutilisable
-───────────────────────────────────────────── */
-const Accordion = ({
-  icon: Icon,
-  iconColor,
-  iconBg,
-  title,
-  subtitle,
-  children,
-  defaultOpen = false,
-  id,
-}: {
-  icon: React.ElementType;
-  iconColor: string;
-  iconBg: string;
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-  defaultOpen?: boolean;
-  id?: string;
-}) => {
-  const [open, setOpen] = useState(defaultOpen);
+/*
+ * Guide (spec §13) : uniquement les mécaniques qui ne sont pas évidentes, chacune avec un
+ * exemple chiffré, lisible seule. Les écrans renvoient ici par ancre (/h/guide#periode…).
+ */
+
+const SECTIONS = [
+  { id: 'reste-a-vivre', title: 'Le Reste à Vivre' },
+  { id: 'periode', title: 'La période et le budget par jour' },
+  { id: 'categories', title: 'Suivi, plafond ou épargne' },
+  { id: 'plafonds', title: 'Plafonds et dépassements' },
+  { id: 'epargne', title: 'L’épargne' },
+  { id: 'charges-fixes', title: 'Les charges fixes' },
+  { id: 'date-passee', title: 'Une opération à une date passée' },
+  { id: 'notifications', title: 'Les notifications' },
+  { id: 'suppressions', title: 'Supprimer sans fausser vos comptes' },
+  { id: 'donnees', title: 'Rapports et données' },
+  { id: 'ancienne-version', title: 'Vous utilisiez l’ancienne version ?' },
+] as const;
+
+type SectionId = (typeof SECTIONS)[number]['id'];
+
+const Section = ({ id, children }: { id: SectionId; children: React.ReactNode }) => {
+  const title = SECTIONS.find(s => s.id === id)!.title;
   return (
-    <div
-      id={id}
-      className="rounded-2xl border border-neutral-200/80 dark:border-white/8 overflow-hidden bg-card/60 backdrop-blur-sm shadow-sm scroll-mt-24"
-    >
-      <button
-        onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center gap-4 p-5 text-left transition-colors hover:bg-neutral-50/80 dark:hover:bg-white/3 cursor-pointer"
-      >
-        <span className={`p-2.5 rounded-xl ${iconBg} ${iconColor} shrink-0`}>
-          <Icon className="w-5 h-5" />
-        </span>
-        <div className="flex-1 min-w-0">
-          <p className="font-bold text-foreground text-sm md:text-base">{title}</p>
-          <p className="text-xs text-muted-foreground mt-0.5 truncate">
-            {subtitle}
-          </p>
-        </div>
-        {open ? (
-          <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 transition-transform" />
-        ) : (
-          <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 transition-transform" />
-        )}
-      </button>
-
-      {open && (
-        <div className="border-t border-border px-5 pb-5 pt-4 space-y-3 text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-          {children}
-        </div>
-      )}
-    </div>
+    <section id={id} aria-labelledby={`${id}-titre`} className="scroll-mt-24 space-y-4">
+      <h2 id={`${id}-titre`} tabIndex={-1} className="text-xl md:text-2xl font-bold tracking-tight text-foreground focus:outline-none">
+        {title}
+      </h2>
+      <div className="space-y-4 text-sm md:text-base leading-relaxed text-foreground/90 max-w-[68ch]">
+        {children}
+      </div>
+    </section>
   );
 };
 
-/* ─────────────────────────────────────────────
-   Bloc info coloré inline
-───────────────────────────────────────────── */
-const InfoBox = ({
-  color,
-  children,
-}: {
-  color: 'blue' | 'emerald' | 'amber' | 'rose' | 'indigo';
-  children: React.ReactNode;
-}) => {
-  const cls = {
-    blue: 'bg-blue-50/70 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800/40 text-blue-900 dark:text-blue-200',
-    emerald:
-      'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/40 text-emerald-900 dark:text-emerald-200',
-    amber:
-      'bg-amber-50/70 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/40 text-amber-900 dark:text-amber-200',
-    rose: 'bg-rose-50/70 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800/40 text-rose-900 dark:text-rose-200',
-    indigo:
-      'bg-indigo-50/70 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-800/40 text-indigo-900 dark:text-indigo-200',
-  }[color];
-  return <div className={`p-3.5 rounded-xl border text-xs leading-relaxed ${cls}`}>{children}</div>;
-};
+/** Exemple chiffré présenté comme une addition, comme dans le rapport PDF. */
+type Line = { label: string; amount: string; tone?: 'plus' | 'minus' | 'muted' };
+const Example = ({ caption, lines, total }: { caption: string; lines: Line[]; total?: Line }) => (
+  <figure className="rounded-2xl border border-border bg-card/60 p-4 md:p-5 max-w-[68ch]">
+    <figcaption className="text-xs font-semibold text-muted-foreground mb-3">{caption}</figcaption>
+    <dl className="text-sm">
+      {lines.map(line => (
+        <div key={line.label} className="flex items-baseline justify-between gap-4 py-1.5 border-b border-border last:border-0">
+          <dt className={cn(line.tone === 'muted' ? 'text-muted-foreground' : 'text-foreground')}>{line.label}</dt>
+          <dd
+            className={cn(
+              'tabular-nums whitespace-nowrap',
+              line.tone === 'plus' && 'text-success',
+              line.tone === 'minus' && 'text-danger',
+              line.tone === 'muted' && 'text-muted-foreground'
+            )}
+          >
+            {line.amount}
+          </dd>
+        </div>
+      ))}
+      {total && (
+        <div className="flex items-baseline justify-between gap-4 pt-2.5 mt-1 border-t-[3px] border-double border-foreground/70 font-bold">
+          <dt>{total.label}</dt>
+          <dd className="tabular-nums whitespace-nowrap">{total.amount}</dd>
+        </div>
+      )}
+    </dl>
+  </figure>
+);
 
-/* ─────────────────────────────────────────────
-   Page principale
-───────────────────────────────────────────── */
+/** Tableau à trois colonnes : opération, effet sur le Reste à Vivre, effet sur l'épargne. */
+const EffectTable = ({ rows }: { rows: [string, string, string][] }) => (
+  <div className="overflow-x-auto rounded-2xl border border-border bg-card/60 max-w-[68ch]">
+    <table className="w-full text-sm">
+      <caption className="sr-only">Effet de chaque opération sur le Reste à Vivre et sur l’épargne</caption>
+      <thead>
+        <tr className="text-xs text-muted-foreground text-left">
+          <th scope="col" className="font-semibold p-3">Opération</th>
+          <th scope="col" className="font-semibold p-3 text-right whitespace-nowrap">Reste à Vivre</th>
+          <th scope="col" className="font-semibold p-3 text-right">Épargne</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([op, rav, savings]) => (
+          <tr key={op} className="border-t border-border">
+            <th scope="row" className="font-normal text-left p-3 text-foreground">{op}</th>
+            <td className={cn('p-3 text-right tabular-nums whitespace-nowrap', rav.startsWith('+') ? 'text-success' : rav.startsWith('–') ? 'text-danger' : 'text-muted-foreground')}>{rav}</td>
+            <td className="p-3 text-right tabular-nums whitespace-nowrap text-foreground">{savings}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
+const Note = ({ children }: { children: React.ReactNode }) => (
+  <p className="rounded-xl border-l-4 border-primary bg-primary/5 px-4 py-3 text-sm text-foreground max-w-[68ch]">
+    {children}
+  </p>
+);
+
 const GuidePage = () => {
+  const { hash } = useLocation();
+
+  // Ouverture directe d'une section depuis un lien « ? » d'un écran
+  useEffect(() => {
+    if (!hash) return;
+    const id = decodeURIComponent(hash.slice(1));
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      target.scrollIntoView({ block: 'start' });
+      document.getElementById(`${id}-titre`)?.focus({ preventScroll: true });
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [hash]);
+
   return (
     <PageWrapper>
       <SEO
         title="Guide – Xpense"
-        description="Comprenez le fonctionnement complet de Xpense V2 : Reste à Vivre, catégories, transferts et migration depuis l'ancienne version."
+        description="Comment fonctionnent le Reste à Vivre, la période, les plafonds, l'épargne et les charges fixes dans Xpense, avec des exemples chiffrés."
       />
 
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <span className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-            <BookOpen className="w-5 h-5" />
-          </span>
-          <h1 className="text-3xl md:text-5xl font-black tracking-tight text-foreground">
-            Guide <span className="text-primary-text">Xpense</span>
-          </h1>
-        </div>
-        <p className="text-sm text-muted-foreground max-w-xl mt-1 ml-[52px]">
-          La bible de votre application de gestion financière. Lisez ceci une fois et tout devient
-          limpide.
+      <header className="space-y-3 max-w-[68ch]">
+        <h1 className="text-3xl md:text-5xl font-black tracking-tight text-foreground">Guide</h1>
+        <p className="text-base text-muted-foreground leading-relaxed">
+          Xpense ne fonctionne pas tout à fait comme un carnet de dépenses. Cette page explique ce
+          qui n’est pas évident, avec des exemples chiffrés en FCFA. Chaque section se lit seule.
         </p>
-      </div>
+      </header>
 
-      {/* Hero intro card */}
-      <GlassCard glow="blue" className="p-6 mb-8 rounded-2xl space-y-3">
-        <div className="flex items-center gap-2 text-primary-text font-bold text-sm">
-          <Sparkles className="w-4 h-4" />
-          <span>La philosophie Xpense</span>
-        </div>
-        <p className="text-neutral-700 dark:text-neutral-200 text-sm md:text-base leading-relaxed">
-          Xpense repose sur un principe simple :{' '}
-          <strong>les dépenses réelles diminuent votre Reste à Vivre</strong>. Les catégories
-          regroupent ces dépenses; un plafond capped est un repère de suivi, pas une réserve
-          d'argent. Seule l'épargne reçoit des transferts depuis le pot commun.
-        </p>
-      </GlassCard>
-
-      {/* Sections */}
-      <div className="space-y-4">
-        {/* 0. Nouveautés V2 / Migration — point d'atterrissage du modal de déploiement */}
-        <Accordion
-          id="nouveautes-v2"
-          icon={Rocket}
-          iconColor="text-indigo-600 dark:text-indigo-400"
-          iconBg="bg-indigo-500/10 border border-indigo-500/20"
-          title="Nouveau en V2 — ce qui change pour vous"
-          subtitle="Pourquoi votre Reste à Vivre a l'air différent aujourd'hui, et ce qu'il est devenu"
-          defaultOpen
-        >
-          <p>
-            Xpense V2 introduit un <strong>moteur financier entièrement repensé</strong>. Si vous
-            utilisiez déjà l'application, votre historique de dépenses et revenus reste
-            intégralement consultable (rapports, export, tendances) — mais il{' '}
-            <strong>ne participe plus directement au nouveau calcul</strong>. Le nouveau Reste à
-            Vivre démarre à partir d'aujourd'hui, sur des bases saines.
-          </p>
-
-          <p className="font-semibold text-foreground">
-            Ce qui a changé concrètement :
-          </p>
-          <ul className="list-disc list-inside space-y-1 text-xs">
-            <li>
-              Le Reste à Vivre ne se remet plus à zéro chaque mois — c'est un solde continu (voir la
-              section "Le Reste à Vivre" ci-dessous).
-            </li>
-            <li>
-              Les charges fixes (loyer, abonnements) sont maintenant distinctes de vos catégories de
-              dépenses classiques.
-            </li>
-            <li>
-              Les plafonds capped ne réservent pas d'argent : seule une dépense réelle diminue le
-              Reste à Vivre. Les transferts sont réservés à l'épargne.
-            </li>
+      <div className="grid gap-10 lg:grid-cols-[14rem_1fr] lg:gap-12">
+        <nav aria-label="Sommaire" className="lg:sticky lg:top-24 lg:self-start">
+          <p className="text-xs font-semibold text-muted-foreground mb-2">Sommaire</p>
+          <ul className="space-y-1 text-sm">
+            {SECTIONS.map(section => (
+              <li key={section.id}>
+                <a
+                  href={`#${section.id}`}
+                  aria-current={hash === `#${section.id}` ? 'location' : undefined}
+                  className={cn(
+                    'block rounded-lg px-2 py-1.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    hash === `#${section.id}` ? 'text-primary-text font-semibold' : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {section.title}
+                </a>
+              </li>
+            ))}
           </ul>
+        </nav>
 
-          <p className="font-semibold text-foreground pt-1">
-            Pourquoi un court passage obligé à l'ouverture :
-          </p>
-          <p>
-            Pour que votre tout premier Reste à Vivre soit juste, on vous demande deux choses que
-            l'ancienne version ne connaissait pas : votre{' '}
-            <strong>solde réellement disponible aujourd'hui</strong>, et — si vous aviez déjà de
-            l'argent de côté dans une épargne — de confirmer qu'on le range dans la bonne enveloppe
-            plutôt que de le compter deux fois.
-          </p>
+        <div className="space-y-14 min-w-0">
+          {/* L'essentiel */}
+          <GlassCard className="p-6 md:p-7 space-y-4 max-w-[68ch]">
+            <h2 className="text-lg font-bold text-foreground">L’essentiel</h2>
+            <ul className="space-y-2.5 text-sm md:text-base leading-relaxed list-disc pl-5 marker:text-primary-text">
+              <li>
+                Le <strong>Reste à Vivre</strong> est l’argent dont vous disposez vraiment : charges
+                fixes déduites, épargne mise de côté.
+              </li>
+              <li>
+                Il ne repart jamais à zéro. La période sert seulement à calculer combien vous pouvez
+                dépenser par jour.
+              </li>
+              <li>Toute dépense baisse le Reste à Vivre, quelle que soit sa catégorie.</li>
+              <li>Seule l’épargne met de l’argent de côté. Un plafond est un repère, pas une réserve.</li>
+            </ul>
+          </GlassCard>
 
-          <div className="font-mono text-xs bg-neutral-100/80 dark:bg-neutral-800/60 p-3 rounded-xl border border-border space-y-1.5">
-            <p className="font-sans font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-              Exemple concret
+          {/* Pour bien démarrer : une vraie séquence, donc une liste numérotée */}
+          <section aria-labelledby="demarrer-titre" className="space-y-4 max-w-[68ch]">
+            <h2 id="demarrer-titre" className="text-xl md:text-2xl font-bold tracking-tight text-foreground">
+              Pour bien démarrer
+            </h2>
+            <ol className="space-y-3 text-sm md:text-base leading-relaxed list-decimal pl-5 marker:font-bold marker:text-primary-text">
+              <li>
+                Déclarez vos <strong>charges fixes</strong> (loyer, forfait, abonnements) dans la
+                section Charges fixes de l’Accueil : votre Reste à Vivre est juste dès le premier
+                jour.
+              </li>
+              <li>
+                Ajoutez chaque <strong>revenu</strong> le jour où vous le recevez. Rien n’est à
+                déclarer à l’avance.
+              </li>
+              <li>
+                Le premier mois, rangez vos dépenses dans des catégories de <strong>suivi</strong>.
+                Une fois vos habitudes connues, plafonnez celles qui dérapent.
+              </li>
+            </ol>
+          </section>
+
+          <Section id="reste-a-vivre">
+            <p>
+              C’est le chiffre principal de l’Accueil. Il part du solde que vous avez indiqué à
+              l’inscription, puis évolue avec chaque opération, sans jamais repartir à zéro.
+            </p>
+            <Example
+              caption="Exemple sur un mois"
+              lines={[
+                { label: 'Solde de départ, à l’inscription', amount: '150 000 FCFA', tone: 'muted' },
+                { label: 'Bourse reçue', amount: '+ 75 000 FCFA', tone: 'plus' },
+                { label: 'Loyer (charge fixe)', amount: '– 45 000 FCFA', tone: 'minus' },
+                { label: 'Dépenses du mois', amount: '– 62 000 FCFA', tone: 'minus' },
+                { label: 'Versement vers l’épargne « Ordinateur »', amount: '– 10 000 FCFA', tone: 'minus' },
+              ]}
+              total={{ label: 'Reste à Vivre', amount: '108 000 FCFA' }}
+            />
+            <p>
+              Le mois suivant, le calcul continue à partir de 108 000 FCFA : rien n’est remis à
+              zéro, rien n’est à reporter à la main.
+            </p>
+            <Note>
+              Le solde de départ n’est demandé qu’une fois. Si vous vous êtes trompé, corrigez-le
+              dans les <Link to="/h/settings" className="font-semibold text-primary-text underline underline-offset-2">Paramètres</Link> :
+              le Reste à Vivre bouge du même écart.
+            </Note>
+          </Section>
+
+          <Section id="periode">
+            <p>
+              Votre période budgétaire commence le jour de votre choix, entre le 1er et le 28 : par
+              exemple le jour où tombe votre bourse ou votre salaire. Le bandeau de l’Accueil
+              indique où vous en êtes : « Période du 5 septembre au 4 octobre, Jour 8/30 ».
             </p>
             <p>
-              Vous avez 80 000 FCFA en main aujourd'hui, dont 50 000 déjà mis de côté pour un
-              ordinateur.
+              Le <strong>budget par jour</strong> répartit votre Reste à Vivre sur les jours qui
+              restent, aujourd’hui compris.
             </p>
-            <p className="text-danger">
-              Sans migration : Reste à Vivre affiché 80 000 + Épargne 50 000 = 130 000 vus, alors
-              que vous n'avez que 80 000 au total.
-            </p>
-            <p className="text-success">
-              Avec la migration : on transfère les 50 000 vers l'enveloppe "Ordinateur" → Reste à
-              Vivre = 30 000, Épargne Ordinateur = 50 000. Total = 80 000. Rien n'est compté deux
-              fois.
-            </p>
-          </div>
-
-          <InfoBox color="indigo">
-            Cette étape ne prend qu'une minute et ne vous sera demandée{' '}
-            <strong>qu'une seule fois</strong>. Elle n'efface aucune donnée — elle donne juste un
-            point de départ fiable au nouveau moteur.
-          </InfoBox>
-        </Accordion>
-
-        {/* 1. Reste à Vivre */}
-        <Accordion
-          icon={CircleDollarSign}
-          iconColor="text-primary-text"
-          iconBg="bg-blue-500/10 border border-blue-500/20"
-          title="Le Reste à Vivre — votre pot commun"
-          subtitle="Un grand livre continu, pas un compteur qui repart à zéro chaque mois"
-        >
-          <p>
-            Le <strong>Reste à Vivre</strong> est la colonne vertébrale de Xpense. Contrairement à
-            beaucoup d'apps de budget, il ne repart <strong>pas à zéro</strong> à chaque nouvelle
-            période — c'est un solde continu depuis votre premier jour d'utilisation (ou depuis
-            votre migration, voir ci-dessus), calculé ainsi :
-          </p>
-          <div className="font-mono text-xs bg-neutral-100/80 dark:bg-neutral-800/60 p-3 rounded-xl border border-border space-y-1">
+            <Example
+              caption="Le 12 septembre, dans une période du 5 septembre au 4 octobre"
+              lines={[
+                { label: 'Reste à Vivre', amount: '108 000 FCFA' },
+                { label: 'Jours restants, aujourd’hui compris', amount: '23 jours', tone: 'muted' },
+              ]}
+              total={{ label: 'Budget par jour', amount: '4 696 FCFA' }}
+            />
             <p>
-              <span className="text-neutral-600 dark:text-neutral-300 font-bold">
-                Solde de départ
-              </span>{' '}
-              (renseigné une seule fois, à l'inscription ou à la migration)
+              Le <strong>rythme</strong> compare ce que vous dépensez en moyenne par jour depuis le
+              début de la période à ce budget : serein si vous êtes en dessous, vigilance jusqu’à
+              20 % au-dessus, tension au-delà ou si le Reste à Vivre devient négatif.
             </p>
-            <p>
-              <span className="text-success font-bold">+ Revenus</span>{' '}
-              (salaires, primes, dons, etc.)
-            </p>
-            <p>
-              <span className="text-danger font-bold">− Charges fixes</span> (loyer, abonnements —
-              déduites en une fois à chaque échéance)
-            </p>
-            <p>
-              <span className="text-danger font-bold">− Dépenses</span> (libres, Suivi Libre ou
-              Plafonné)
-            </p>
-            <p>
-              <span className="text-warning font-bold">
-                − Versements épargne
-              </span>{' '}
-              (seuls les transferts vers une cagnotte déplacent de l'argent)
-            </p>
-            <p>
-              <span className="text-success font-bold">
-                + Retraits d'épargne
-              </span>{' '}
-              (récupération vers le pot commun)
-            </p>
-          </div>
-          <InfoBox color="blue">
-            La <strong>période</strong> affichée en haut de l'Accueil (ex : "Du 5 septembre au 4
-            octobre") n'est qu'une <strong>fenêtre de lecture</strong> pour calculer votre rythme et
-            votre budget quotidien — ce n'est pas une frontière comptable. Rien n'est remis à zéro
-            quand une nouvelle période démarre.
-          </InfoBox>
-          <p>
-            Le widget en haut de l'Accueil montre votre Reste à Vivre en temps réel, ainsi que votre
-            budget quotidien projeté selon le nombre de jours restants dans la période courante.
-          </p>
-        </Accordion>
+            <Note>
+              Changer le jour de début (« Changer le début » dans le bandeau, ou les Paramètres)
+              recalcule le budget par jour et les statistiques. Votre argent, lui, ne change pas.
+            </Note>
+          </Section>
 
-        {/* 2. Charges Fixes */}
-        <Accordion
-          icon={CalendarClock}
-          iconColor="text-danger"
-          iconBg="bg-danger/10 border border-danger/20"
-          title="Les Charges Fixes — vos dépenses incompressibles"
-          subtitle="Loyer, abonnements : déduites en bloc, pas suivies comme un budget classique"
-        >
-          <p>
-            Une charge fixe (loyer, forfait mobile, abonnement) n'est pas une dépense "plafonnable"
-            comme une catégorie classique — vous ne la payez pas à 30%, 60%, 80% : elle est due{' '}
-            <strong>en entier</strong>, à une date connue.
-          </p>
-          <p>
-            C'est pourquoi elle est déduite <strong>en une seule fois</strong> de votre Reste à
-            Vivre dès son échéance, qu'elle ait été effectivement payée ou non au moment du calcul —
-            pas suivie avec des paliers de consommation comme un Budget Plafonné.
-          </p>
-          <InfoBox color="rose">
-            Xpense vous envoie un rappel <strong>3 jours avant l'échéance</strong> de chaque charge
-            fixe, pour vous laisser le temps de vous organiser.
-          </InfoBox>
-        </Accordion>
-
-        {/* 3. Les catégories */}
-        <Accordion
-          icon={FolderTree}
-          iconColor="text-primary-text"
-          iconBg="bg-blue-500/10 border border-blue-500/20"
-          title="Les catégories — suivi, plafonds et épargne"
-          subtitle="Plafonné, Épargne, Suivi libre — chaque type a son rôle"
-        >
-          <p>
-            Il existe <strong>3 types de catégories</strong>, chacune avec un comportement distinct
-            :
-          </p>
-
-          {/* Capped */}
-          <div className="p-4 rounded-xl bg-blue-50/40 dark:bg-blue-950/10 border border-blue-200/60 dark:border-blue-800/30 space-y-1.5">
-            <div className="flex items-center gap-2 font-bold text-primary-text text-xs">
-              <Tag className="w-3.5 h-3.5" />
-              Budget Plafonné
-            </div>
-            <p className="text-xs">
-              Définissez une limite par période (ex : Alimentation 300 €). Chaque dépense réelle
-              dans cette catégorie diminue votre Reste à Vivre et s'ajoute au suivi du plafond.
-              Modifier le plafond ne déplace aucun argent.
-            </p>
-            <InfoBox color="blue">
-              Le plafond est un <strong>repère indicatif</strong>, pas un solde disponible. Le
-              dépasser déclenche une alerte, mais ne bloque pas la dépense et ne crée aucun
-              transfert automatique.
-            </InfoBox>
-          </div>
-
-          {/* Savings */}
-          <div className="p-4 rounded-xl bg-emerald-50/40 dark:bg-emerald-950/10 border border-emerald-200/60 dark:border-emerald-800/30 space-y-1.5">
-            <div className="flex items-center gap-2 font-bold text-success text-xs">
-              <PiggyBank className="w-3.5 h-3.5" />
-              Objectif d'Épargne
-            </div>
-            <p className="text-xs">
-              Définissez une cible (ex : Vacances 1 200 €). Alimentez la cagnotte via des
-              transferts. Le solde net = fonds versés − retraits.
-            </p>
-            <InfoBox color="emerald">
-              Pour <strong>remplir une épargne</strong>, vous devez obligatoirement effectuer un{' '}
-              <strong>Transfert</strong> depuis votre Reste à Vivre. Un retrait peut soit redevenir
-              disponible dans le pot commun, soit être dépensé immédiatement dans une autre
-              catégorie — dans ce dernier cas, l'effet global sur votre Reste à Vivre est nul,
-              puisque cet argent en était déjà sorti au moment du dépôt initial.
-            </InfoBox>
-          </div>
-
-          {/* Tracking */}
-          <div className="p-4 rounded-xl bg-neutral-50/80 dark:bg-neutral-800/30 border border-neutral-200/60 dark:border-white/8 space-y-1.5">
-            <div className="flex items-center gap-2 font-bold text-muted-foreground text-xs">
-              <Wallet className="w-3.5 h-3.5" />
-              Suivi Libre
-            </div>
-            <p className="text-xs">
-              Pas de plafond, pas d'enveloppe. Parfait pour surveiller une catégorie de dépenses
-              sans contrainte (ex : Loisirs, Restaurants) — chaque dépense y touche directement
-              votre Reste à Vivre, comme une dépense libre, simplement regroupée pour l'observation.
-              Une catégorie Suivi Libre ne peut ni recevoir ni émettre de Transfert, puisqu'elle ne
-              retient jamais d'argent.
-            </p>
-          </div>
-        </Accordion>
-
-        {/* 4. Transferts */}
-        <Accordion
-          icon={ArrowLeftRight}
-          iconColor="text-warning"
-          iconBg="bg-warning/10 border border-warning/20"
-          title="Les Transferts — gérer l'épargne"
-          subtitle="Verser dans une cagnotte, retirer vers le pot, ou déplacer entre cagnottes"
-        >
-          <p>
-            Un <strong>transfert</strong> déplace de l'argent entre votre pot commun et une cagnotte
-            d'épargne, ou entre deux cagnottes. Il ne crée pas de dépense. Les plafonds et les
-            catégories de suivi ne peuvent pas recevoir de transfert.
-          </p>
-
-          <div className="space-y-2">
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-emerald-50/40 dark:bg-emerald-950/10 border border-emerald-200/40 dark:border-emerald-800/20">
-              <ArrowUpRight className="w-4 h-4 text-success mt-0.5 shrink-0" />
-              <div className="text-xs">
-                <p className="font-bold text-success">
-                  Pot → Épargne (Verser)
-                </p>
-                <p className="text-muted-foreground mt-0.5">
-                  Alimente une cagnotte d'épargne et diminue votre Reste à Vivre du montant versé.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-amber-50/40 dark:bg-amber-950/10 border border-amber-200/40 dark:border-amber-800/20">
-              <ArrowUpRight className="w-4 h-4 text-warning mt-0.5 shrink-0 rotate-180" />
-              <div className="text-xs">
-                <p className="font-bold text-warning">
-                  Épargne → Pot (Retirer)
-                </p>
-                <p className="text-muted-foreground mt-0.5">
-                  Rapatrie des fonds d'une cagnotte vers le pot et augmente votre Reste à Vivre.
-                  Vous ne pouvez pas retirer plus que le solde net disponible de l'épargne.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-indigo-50/40 dark:bg-indigo-950/10 border border-indigo-200/40 dark:border-indigo-800/20">
-              <ArrowLeftRight className="w-4 h-4 text-indigo-600 dark:text-indigo-400 mt-0.5 shrink-0" />
-              <div className="text-xs">
-                <p className="font-bold text-indigo-700 dark:text-indigo-300">
-                  Enveloppe → Enveloppe (Déplacer)
-                </p>
-                <p className="text-muted-foreground mt-0.5">
-                  Déplace des fonds entre deux cagnottes d'épargne sans impacter le pot commun.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <InfoBox color="amber">
-            Tous les transferts sont <strong>tracés dans l'historique</strong> des transactions de
-            chaque catégorie concernée. Rien n'est perdu, tout est visible.
-          </InfoBox>
-        </Accordion>
-
-        {/* 5. Dépassement */}
-        <Accordion
-          icon={ShieldAlert}
-          iconColor="text-warning"
-          iconBg="bg-warning/10 border border-warning/20"
-          title="Dépassement de plafond — un signal, pas un blocage"
-          subtitle="La dépense reste enregistrée et diminue le Reste à Vivre"
-        >
-          <p>
-            Un plafond capped n'est pas un solde. Lorsque les dépenses d'une catégorie dépassent sa
-            limite de période, Xpense vous envoie une alerte de dépassement.
-          </p>
-          <InfoBox color="amber">
-            La dépense n'est ni bloquée ni convertie en transfert : elle est enregistrée et déduite
-            du Reste à Vivre. Vous pouvez ensuite modifier le plafond si votre repère doit évoluer.
-          </InfoBox>
-        </Accordion>
-
-        {/* 6. Revenus */}
-        <Accordion
-          icon={CircleDollarSign}
-          iconColor="text-success"
-          iconBg="bg-success/10 border border-success/20"
-          title="Les Revenus — alimenter le pot"
-          subtitle="Salaires, primes, dons... ajoutés au fil de l'eau, jamais déclarés à l'avance"
-        >
-          <p>
-            Chaque revenu ajouté vient <strong>alimenter votre Reste à Vivre</strong> global, dès
-            son enregistrement. Il n'y a pas de déclaration de "revenus récurrents" à configurer à
-            l'avance : vous ajoutez chaque revenu au moment où vous le percevez réellement, comme
-            une dépense.
-          </p>
-          <InfoBox color="emerald">
-            Un revenu n'est <strong>jamais lié à une catégorie</strong> : il rejoint le pot commun.
-            Le plafond d'une catégorie se modifie séparément et n'a aucun effet sur le Reste à
-            Vivre.
-          </InfoBox>
-        </Accordion>
-
-        {/* 7. Bonnes pratiques */}
-        <Accordion
-          icon={Lightbulb}
-          iconColor="text-indigo-600 dark:text-indigo-400"
-          iconBg="bg-indigo-500/10 border border-indigo-500/20"
-          title="Bonnes pratiques — tirer le meilleur de Xpense"
-          subtitle="Conseils pour une gestion optimale"
-        >
-          <div className="space-y-3">
-            <div className="flex items-start gap-3">
-              <span className="text-lg shrink-0">1️⃣</span>
+          <Section id="categories">
+            <p>Une catégorie sert à ranger vos dépenses. Il en existe trois sortes :</p>
+            <dl className="space-y-3">
               <div>
-                <p className="font-bold text-foreground text-xs">
-                  Commencez en Suivi Libre, passez en Plafonné ensuite
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Le premier mois, observez sans plafond. Une fois vos habitudes réelles connues,
-                  transformez les catégories où vous voulez vraiment vous freiner en Budget
-                  Plafonné, avec un montant basé sur vos vrais chiffres plutôt que deviné.
-                </p>
+                <dt className="font-semibold text-foreground">Suivi</dt>
+                <dd className="text-muted-foreground">
+                  Regroupe des dépenses pour les observer, sans limite. Exemple : Transport.
+                </dd>
               </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="text-lg shrink-0">2️⃣</span>
               <div>
-                <p className="font-bold text-foreground text-xs">
-                  Transférez vers l'épargne dès réception du salaire
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  "Payez-vous en premier" — allouez votre épargne avant de dépenser le reste.
-                </p>
+                <dt className="font-semibold text-foreground">Plafond</dt>
+                <dd className="text-muted-foreground">
+                  Une limite par période, avec des alertes. Exemple : Loisirs, 20 000 FCFA par
+                  période.
+                </dd>
               </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="text-lg shrink-0">3️⃣</span>
               <div>
-                <p className="font-bold text-foreground text-xs">
-                  Enregistrez vos charges fixes dès l'inscription
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Loyer, abonnements — plus tôt elles sont déclarées, plus votre Reste à Vivre est
-                  fiable dès le premier jour.
-                </p>
+                <dt className="font-semibold text-foreground">Épargne</dt>
+                <dd className="text-muted-foreground">
+                  La seule qui met de l’argent de côté, alimentée par des versements. Exemple :
+                  Ordinateur, objectif 200 000 FCFA.
+                </dd>
               </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="text-lg shrink-0">4️⃣</span>
-              <div>
-                <p className="font-bold text-foreground text-xs">
-                  Consultez les Analytics régulièrement
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  La page Analytics vous donne une vision historique pour identifier vos tendances
-                  de dépenses et ajuster vos plafonds.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="text-lg shrink-0">5️⃣</span>
-              <div>
-                <p className="font-bold text-foreground text-xs">
-                  Acceptez les dépassements avec lucidité
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Un dépassement de catégorie n'est pas une catastrophe — c'est une information.
-                  Utilisez-le pour réévaluer vos plafonds le mois suivant.
-                </p>
-              </div>
-            </div>
-          </div>
-        </Accordion>
-      </div>
+            </dl>
+            <p>
+              Qu’elle soit sans catégorie, en suivi ou plafonnée, une dépense de 5 000 FCFA baisse
+              votre Reste à Vivre de 5 000 FCFA. Choisir une catégorie change ce que vous suivez,
+              pas ce que vous avez.
+            </p>
+          </Section>
 
-      {/* Footer note */}
-      <div className="mt-8 flex items-start gap-3 p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/60 dark:border-indigo-800/30">
-        <Sparkles className="w-4 h-4 text-indigo-500 mt-0.5 shrink-0" />
-        <p className="text-xs text-indigo-800 dark:text-indigo-300 leading-relaxed">
-          <strong>Xpense évolue en continu.</strong> Ce guide sera mis à jour à chaque nouvelle
-          fonctionnalité. En cas de doute sur un comportement de l'application, cette page est votre
-          première référence.
-        </p>
+          <Section id="plafonds">
+            <p>
+              Un plafond ne met pas d’argent de côté : c’est une limite que vous vous fixez, comparée
+              à vos dépenses de la période en cours.
+            </p>
+            <Example
+              caption="Plafond Loisirs de 20 000 FCFA, 25 000 FCFA dépensés"
+              lines={[
+                { label: 'Plafond', amount: '20 000 FCFA', tone: 'muted' },
+                { label: 'Dépensé dans Loisirs', amount: '25 000 FCFA' },
+                { label: 'Dépassement signalé', amount: '5 000 FCFA', tone: 'minus' },
+              ]}
+              total={{ label: 'Effet sur le Reste à Vivre', amount: '– 25 000 FCFA' }}
+            />
+            <p>
+              Vous recevez une alerte à 80 %, à 90 %, puis au dépassement, une fois chacune par
+              période. La dépense n’est jamais bloquée : elle a déjà été déduite, comme toutes les
+              autres.
+            </p>
+            <p>
+              Relever le plafond à 30 000 FCFA efface le dépassement mais ne change pas le Reste à
+              Vivre : un plafond ne crée pas d’argent. Le nouveau plafond vaut pour la période en
+              cours et les suivantes.
+            </p>
+          </Section>
+
+          <Section id="epargne">
+            <p>
+              Le bouton <strong>Épargne</strong> de l’Accueil sert à verser de l’argent dans une
+              épargne ou à en retirer. C’est le seul moyen de mettre de l’argent de côté.
+            </p>
+            <EffectTable
+              rows={[
+                ['Verser 10 000 FCFA dans « Ordinateur »', '– 10 000', '+ 10 000'],
+                ['Retirer 4 000 FCFA vers le Reste à Vivre', '+ 4 000', '– 4 000'],
+                ['Retirer 4 000 FCFA et les dépenser aussitôt en courses', '0', '– 4 000'],
+                ['Déplacer 3 000 FCFA vers une autre épargne', '0', '– 3 000 / + 3 000'],
+              ]}
+            />
+            <p>
+              Le retrait suivi d’une dépense ne change pas le Reste à Vivre : l’argent en était déjà
+              sorti au moment du versement. Vous ne pouvez pas retirer plus que le solde de
+              l’épargne.
+            </p>
+            <Note>
+              Une épargne qui contient encore de l’argent ne peut pas être supprimée. Retirez
+              d’abord son solde : cet argent revient alors visiblement dans votre Reste à Vivre.
+            </Note>
+          </Section>
+
+          <Section id="charges-fixes">
+            <p>
+              Loyer, forfait, abonnement : une charge fixe est due en entier, à une date connue. Elle
+              est déduite de votre Reste à Vivre <strong>dès le début de la période</strong> où tombe
+              son échéance, qu’elle soit déjà payée ou non. Le chiffre affiché est donc toujours ce
+              qui reste une fois vos engagements réglés.
+            </p>
+            <Example
+              caption="Loyer de 45 000 FCFA prélevé le 10, période du 5 septembre au 4 octobre"
+              lines={[
+                { label: 'Reste à Vivre le 4 septembre', amount: '153 000 FCFA', tone: 'muted' },
+                { label: 'Loyer, déduit dès le 5 septembre', amount: '– 45 000 FCFA', tone: 'minus' },
+              ]}
+              total={{ label: 'Reste à Vivre le 5 septembre', amount: '108 000 FCFA' }}
+            />
+            <p>
+              Un rappel arrive 3 jours avant l’échéance. <strong>Marquer payée</strong> arrête ce
+              rappel pour la période, sans changer le Reste à Vivre puisque la charge était déjà
+              déduite. Le statut repart à zéro à la période suivante.
+            </p>
+            <p>
+              Modifier le montant ou le jour s’applique à partir d’aujourd’hui : les échéances
+              passées gardent l’ancien montant. <strong>Arrêter</strong> une charge supprime ses
+              échéances à venir ; celles déjà passées restent comptées, car cet argent a bien été
+              dépensé.
+            </p>
+          </Section>
+
+          <Section id="date-passee">
+            <p>
+              Vous avez oublié de noter un revenu ? Saisissez-le avec sa vraie date, même si elle
+              tombe dans une période terminée. Le Reste à Vivre l’intègre aussitôt, sans rien à
+              recalculer. L’opération porte la mention « Ajouté à une période précédente ».
+            </p>
+            <Note>
+              Un rapport PDF déjà téléchargé n’est pas mis à jour : il reflète vos données au moment
+              de l’export, dont la date figure en bas de page. Téléchargez-le à nouveau pour inclure
+              l’ajout.
+            </Note>
+          </Section>
+
+          <Section id="notifications">
+            <p>Xpense vous prévient dans ces cas, une seule fois par période pour chacun :</p>
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li>un plafond utilisé à 80 %, puis à 90 %, puis dépassé ;</li>
+              <li>une charge fixe prélevée dans 3 jours, ou moins si vous ouvrez l’app plus tard ;</li>
+              <li>un objectif d’épargne atteint, ou un retrait sur une épargne ;</li>
+              <li>une dépense importante : la moitié d’un plafond, ou 20 % de vos revenus de la période ;</li>
+              <li>le bilan de la période, le dernier jour ouvré, avec votre Reste à Vivre.</li>
+            </ul>
+          </Section>
+
+          <Section id="suppressions">
+            <p>
+              Ce que vous supprimez ne fait jamais « réapparaître » d’argent : une somme dépensée
+              reste dépensée.
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li>
+                Supprimer une catégorie <strong>conserve ses dépenses</strong> : elles passent sans
+                catégorie et comptent toujours.
+              </li>
+              <li>
+                Supprimer une dépense payée par un retrait d’épargne supprime aussi ce retrait, et
+                inversement. Son montant ne peut pas être modifié seul.
+              </li>
+              <li>Une épargne qui contient encore de l’argent ne peut pas être supprimée.</li>
+              <li>Arrêter une charge fixe garde ses échéances passées.</li>
+            </ul>
+          </Section>
+
+          <Section id="donnees">
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li>
+                <strong>Rapport PDF</strong> (page Analyses) : le relevé d’une période, du Reste à
+                Vivre de départ à celui de fin, avec le détail par catégorie.
+              </li>
+              <li>
+                <strong>Exports</strong> (Paramètres) : toutes vos données en JSON, ou vos opérations
+                en CSV, lisible dans Excel.
+              </li>
+              <li>
+                <strong>Réinitialiser toutes mes données</strong> efface vos opérations, catégories et
+                charges fixes, puis relance la configuration. Votre compte reste actif.
+              </li>
+              <li>
+                <strong>Supprimer mon compte</strong> efface tout, définitivement. Votre mot de passe
+                est redemandé.
+              </li>
+            </ul>
+          </Section>
+
+          <Section id="ancienne-version">
+            <p>
+              La nouvelle version calcule le Reste à Vivre autrement. Votre historique reste
+              consultable (opérations, rapports, exports), mais le nouveau calcul démarre le jour de
+              votre passage, à partir du solde que vous avez indiqué.
+            </p>
+            <p>
+              Si vous aviez déjà de l’argent de côté, il a été rangé dans une épargne pour ne pas
+              être compté deux fois :
+            </p>
+            <Example
+              caption="80 000 FCFA en main, dont 50 000 FCFA déjà mis de côté pour un ordinateur"
+              lines={[
+                { label: 'Solde indiqué', amount: '80 000 FCFA', tone: 'muted' },
+                { label: 'Rangé dans l’épargne « Ordinateur »', amount: '– 50 000 FCFA', tone: 'minus' },
+              ]}
+              total={{ label: 'Reste à Vivre', amount: '30 000 FCFA' }}
+            />
+            <p>
+              Vos anciens budgets marqués « charge fixe » n’envoient plus d’alerte de rythme.
+              Recréez-les dans la section Charges fixes de l’Accueil pour qu’ils soient déduits à
+              chaque échéance.
+            </p>
+          </Section>
+        </div>
       </div>
     </PageWrapper>
   );

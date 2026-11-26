@@ -1,4 +1,5 @@
 import { ChevronDown, Info } from 'lucide-react';
+import { saveProfilePreferences } from '../../services/profileService';
 import React, { useState } from 'react';
 import { usePreferencesStore } from '../../stores/preferencesStore';
 import { useUserStore } from '../../stores/userStore';
@@ -12,7 +13,7 @@ interface PeriodSetupModalProps {
 
 export const PeriodSetupModal: React.FC<PeriodSetupModalProps> = ({ isOpen, onClose }) => {
   const { user } = useUserStore();
-  const { fiscalMonthStart, setFiscalMonthStart } = usePreferencesStore();
+  const { fiscalMonthStart } = usePreferencesStore();
 
   const [startDay, setStartDay] = useState<number>(fiscalMonthStart || 1);
   const [isLoading, setIsLoading] = useState(false);
@@ -34,7 +35,7 @@ export const PeriodSetupModal: React.FC<PeriodSetupModalProps> = ({ isOpen, onCl
         throw new Error('User not found');
       }
 
-      setFiscalMonthStart(startDay);
+      await saveProfilePreferences({ fiscalMonthStart: startDay });
       onClose();
     } catch (err) {
       console.error('Error updating period:', err);

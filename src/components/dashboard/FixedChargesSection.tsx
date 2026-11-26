@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { CalendarClock, Check, Pencil, Plus, Trash2 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -160,7 +161,10 @@ export const FixedChargesSection: React.FC = () => {
             <p className="text-xs text-muted-foreground">
               {rows.length > 0
                 ? `${formatCurrency(total)} par période, déduits dès le début de la période`
-                : 'Loyer, forfait, abonnements : déduits en bloc de votre Reste à Vivre'}
+                : 'Loyer, forfait, abonnements : déduits en bloc de votre Reste à Vivre'}{' '}
+              <Link to="/h/guide#charges-fixes" className="font-semibold text-primary-text underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
+                Comment ça marche
+              </Link>
             </p>
           </div>
         </div>

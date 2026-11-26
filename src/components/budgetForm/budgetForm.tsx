@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { CirclePlus, ShieldCheck, Target, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
@@ -104,6 +105,12 @@ const BudgetForm = ({
         <div className="space-y-3">
           <p id="budgetform-type-de-categorie-groupe" className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Type de catégorie
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Suivi, plafond ou épargne ?{' '}
+            <Link to="/h/guide#categories" className="font-semibold text-primary-text underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
+              Lequel choisir
+            </Link>
           </p>
           <div role="group" aria-labelledby="budgetform-type-de-categorie-groupe" className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {typeOptions.map(opt => {

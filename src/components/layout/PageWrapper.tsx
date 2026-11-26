@@ -30,10 +30,10 @@ export const PageWrapper: React.FC<PageWrapperProps> = ({
     >
       {/* Ambient soft glows (subtle & premium) */}
       {withGlow && (
-        <>
-          <div className="absolute top-0 left-1/4 w-[450px] h-[450px] bg-blue-500/5 dark:bg-blue-600/10 rounded-full blur-[140px] pointer-events-none -z-10" />
-          <div className="absolute top-1/3 right-10 w-[350px] h-[350px] bg-indigo-500/5 dark:bg-indigo-600/5 rounded-full blur-[130px] pointer-events-none -z-10" />
-        </>
+        <div
+          aria-hidden="true"
+          className="absolute top-0 left-1/4 w-[450px] h-[450px] bg-primary/5 dark:bg-primary/10 rounded-full blur-[140px] pointer-events-none -z-10"
+        />
       )}
 
       <div className={cn('max-w-6xl mx-auto space-y-6 md:space-y-8', containerClassName)}>

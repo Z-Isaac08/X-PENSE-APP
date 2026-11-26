@@ -33,7 +33,7 @@ const DashboardPage = () => {
 
   return (
     <PageWrapper
-      title="Tableau de bord"
+      title="Analyses"
       description="Analysez vos habitudes de dépenses, l'évolution de votre budget et vos tendances mensuelles."
       action={
         <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center w-full sm:w-auto">

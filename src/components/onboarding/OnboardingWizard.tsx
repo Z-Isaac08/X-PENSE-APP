@@ -558,7 +558,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                     variant="outline"
                     onClick={() => {
                       handleFinish();
-                      navigate('/h/guide#nouveautes-v2');
+                      navigate('/h/guide');
                     }}
                     disabled={isSubmitting}
                     className="gap-2 text-sm"
