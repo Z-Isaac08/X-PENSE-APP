@@ -11,12 +11,14 @@ Ce document régit toute génération de code UI (React/Next.js, Tailwind CSS, m
 
 > Cette section est la seule à modifier d'un projet à l'autre.
 
-- **Stack :** Next.js (App Router), TypeScript, Tailwind CSS v4, shadcn/ui, next-themes (classe `dark` sur `<html>`), next-intl, framer-motion, lucide-react.
-- **Tokens de design :** définis dans `app/globals.css` (`:root`, `.dark`, puis exposés via `@theme inline`). C'est la source de vérité des couleurs, rayons et polices.
-- **Marque :** bleu (hue ~255 en OKLCH). Couleur d'accent = `--primary`.
-- **Utilitaires de style existants :** `.glass*`, `.gradient-bg`, `.gradient-radial`, `.glow*`, `.bg-grid`, `.animate-float*`. Ils font partie du langage visuel du projet.
-- **Polices :** celles déclarées dans `@theme inline` (`--font-sans`, `--font-mono`). Ne pas en ajouter.
-- **Texte d'interface :** passe par next-intl (clés `fr`/`en`), jamais en dur dans les composants.
+- **Stack :** Vite + React 19, React Router 7, TypeScript, Tailwind CSS v4, composants maison façon shadcn/ui (`src/components/ui/`, Radix), Zustand, Firebase (Auth + Firestore), framer-motion, lucide-react, Recharts, jsPDF. Fonctions serverless Vercel dans `api/`.
+- **Thème :** attribut `data-theme="dark" | "light"` sur `<html>`, posé par `src/stores/ThemeStore.ts`. La variante Tailwind `dark:` est branchée dessus (`@custom-variant dark` dans `index.css`). Pas de classe `.dark`, pas de `prefers-color-scheme`.
+- **Tokens de design :** définis dans `src/index.css` (`:root`, `[data-theme='dark']`, puis exposés via `@theme inline`). C'est la source de vérité des couleurs, rayons et polices. Rôles disponibles : `background`, `foreground`, `card`, `card-foreground`, `muted`, `muted-foreground`, `border`, `input`, `primary`, `primary-foreground`, `primary-text`, `ring`, `success`, `danger`, `danger-solid`, `warning`, `savings`. Contrastes mesurés en commentaire à côté de chaque valeur.
+- **Marque :** bleu `#3170dd` (hue ~255 en OKLCH). Remplissage = `bg-primary` ; texte de marque (liens, actif) = `text-primary-text`, qui passe à `blue-400` en sombre pour rester lisible.
+- **Couleurs récurrentes :** revenus et victoires = `success`, dépenses et critique = `danger`, vigilance = `warning`, épargne et transferts = `savings`.
+- **Utilitaires de style existants :** `glass` (surface verre des cartes, = `GlassCard`). Les effets `glow` de `GlassCard` font partie du langage visuel du projet.
+- **Polices :** Rubik, déclarée dans `@theme inline` (`--font-sans`). Ne pas en ajouter.
+- **Texte d'interface :** aujourd'hui en dur et en français. La cible est react-i18next (clés `fr`/`en`) ; tant que la migration n'est pas faite, ne pas ajouter de nouvelle langue en dur ailleurs qu'en français.
 
 ---
 
