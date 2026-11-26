@@ -1,37 +1,62 @@
 import { create } from 'zustand';
 import { addDoc, collection, db, deleteDoc, doc, getDocs, updateDoc } from '../firebase';
 
+/**
+ * Envelope Model: Incomes flow to the "pot" (global remaining budget), never to a budget/category.
+ * source: Free text describing where money comes from (e.g., "Salary", "Uncle", "Freelance project")
+ * name & budget: kept as optional for backward compatibility
+ */
 export interface IncomeInterface {
   id: string;
-  name: string;
+  source: string; // "Salary", "Bourse", "Aid", "Job", etc. (free text)
+  name?: string; // Optional alias for backward compatibility
   amount: number;
-  budget: string;
-  date: string;
+  date: string; // ISO format
+  budget?: string; // Optional legacy field
 }
 
 interface IncomeStore {
   incomes: IncomeInterface[];
-  addIncome: (userId: string, income: Omit<IncomeInterface, 'id'>) => Promise<void>;
+  addIncome: (
+    userId: string,
+    income: { source?: string; name?: string; amount: number; date: string; budget?: string }
+  ) => Promise<IncomeInterface>;
   getAllIncomes: (userId: string) => Promise<void>;
   deleteIncome: (userId: string, incomeId: string) => Promise<void>;
-  updateIncome: (userId: string, incomeId: string, income: Partial<Omit<IncomeInterface, 'id'>>) => Promise<void>;
+  updateIncome: (
+    userId: string,
+    incomeId: string,
+    income: Partial<Omit<IncomeInterface, 'id'>>
+  ) => Promise<void>;
   deleteAllIncomes: (userId: string) => Promise<void>;
+  getTotalIncomes: (incomesArray?: IncomeInterface[]) => number;
+  getIncomeBudget: (budgetId: string) => number;
   deleteIncomesByBudget: (userId: string, budgetId: string) => Promise<void>;
-  getIncomesByBudget: (budgetId: string | undefined) => IncomeInterface[];
-  getIncomeBudget: (budgetId: string | undefined) => number;
 }
 
 export const useIncomeStore = create<IncomeStore>((set, get) => ({
   incomes: [],
 
-  addIncome: async (userId, income) => {
+  addIncome: async (userId, income): Promise<IncomeInterface> => {
     try {
+      const sourceText = income.source || income.name || 'Revenu';
       const incomesRef = collection(db, 'users', userId, 'incomes');
-      const docRef = await addDoc(incomesRef, income);
+      const dataToSave = {
+        source: sourceText,
+        name: sourceText,
+        amount: Number(income.amount),
+        date: income.date || new Date().toISOString(),
+        ...(income.budget ? { budget: income.budget } : {}),
+      };
+
+      const docRef = await addDoc(incomesRef, dataToSave);
+      const createdIncome: IncomeInterface = { ...dataToSave, id: docRef.id };
 
       set(state => ({
-        incomes: [...state.incomes, { ...income, id: docRef.id }],
+        incomes: [createdIncome, ...state.incomes],
       }));
+
+      return createdIncome;
     } catch (error) {
       console.error('Error adding income:', error);
       throw new Error('Could not add income');
@@ -41,12 +66,20 @@ export const useIncomeStore = create<IncomeStore>((set, get) => ({
   getAllIncomes: async userId => {
     try {
       const incomesSnapshot = await getDocs(collection(db, 'users', userId, 'incomes'));
-      const incomes = incomesSnapshot.docs.map(
-        doc => ({ id: doc.id, ...doc.data() }) as IncomeInterface
-      );
+      const incomes = incomesSnapshot.docs.map(docItem => {
+        const data = docItem.data();
+        const sourceText = data.source || data.name || 'Revenu';
+        return {
+          id: docItem.id,
+          ...data,
+          source: sourceText,
+          name: sourceText,
+          amount: Number(data.amount) || 0,
+        } as IncomeInterface;
+      });
       set({ incomes });
     } catch (error) {
-      console.error('Erreur lors du chargement des revenus:', error);
+      console.error('Error loading incomes:', error);
     }
   },
 
@@ -59,7 +92,7 @@ export const useIncomeStore = create<IncomeStore>((set, get) => ({
         incomes: state.incomes.filter(income => income.id !== incomeId),
       }));
     } catch (error) {
-      console.error('Erreur lors de la suppression du revenu:', error);
+      console.error('Error deleting income:', error);
       throw error;
     }
   },
@@ -67,15 +100,20 @@ export const useIncomeStore = create<IncomeStore>((set, get) => ({
   updateIncome: async (userId, incomeId, updatedIncome) => {
     try {
       const incomeRef = doc(db, 'users', userId, 'incomes', incomeId);
-      await updateDoc(incomeRef, updatedIncome);
+      const dataToUpdate = { ...updatedIncome };
+      if (dataToUpdate.source) {
+        dataToUpdate.name = dataToUpdate.source;
+      }
+
+      await updateDoc(incomeRef, dataToUpdate);
 
       set(state => ({
         incomes: state.incomes.map(income =>
-          income.id === incomeId ? { ...income, ...updatedIncome } : income
+          income.id === incomeId ? { ...income, ...dataToUpdate } : income
         ),
       }));
     } catch (error) {
-      console.error('Erreur lors de la mise à jour du revenu:', error);
+      console.error('Error updating income:', error);
       throw error;
     }
   },
@@ -90,39 +128,36 @@ export const useIncomeStore = create<IncomeStore>((set, get) => ({
       await Promise.all(batchPromises);
       set({ incomes: [] });
     } catch (error) {
-      console.error('Erreur lors de la suppression de toutes les dépenses:', error);
-      throw new Error('Erreur lors de la suppression de toutes les dépenses');
+      console.error('Error deleting all incomes:', error);
+      throw new Error('Error deleting all incomes');
     }
   },
 
-  deleteIncomesByBudget: async (userId, budgetId) => {
+  getTotalIncomes: (incomesArray?: IncomeInterface[]) => {
+    const incomes = incomesArray ?? get().incomes;
+    return incomes.reduce((sum, income) => sum + (income.amount || 0), 0);
+  },
+
+  getIncomeBudget: (budgetId: string) => {
+    const incomes = get().incomes;
+    return incomes
+      .filter(inc => inc.budget === budgetId)
+      .reduce((sum, inc) => sum + (inc.amount || 0), 0);
+  },
+
+  deleteIncomesByBudget: async (userId: string, budgetId: string) => {
     try {
-      const { incomes } = get();
-      const budgetIncomes = incomes.filter(inc => inc.budget === budgetId);
-
-      const batchPromises = budgetIncomes.map(income =>
-        deleteDoc(doc(db, 'users', userId, 'incomes', income.id))
+      const incomesToDelete = get().incomes.filter(inc => inc.budget === budgetId);
+      const deletePromises = incomesToDelete.map(inc =>
+        deleteDoc(doc(db, 'users', userId, 'incomes', inc.id))
       );
-
-      await Promise.all(batchPromises);
+      await Promise.all(deletePromises);
 
       set(state => ({
-        incomes: state.incomes.filter(income => income.budget !== budgetId),
+        incomes: state.incomes.filter(inc => inc.budget !== budgetId),
       }));
     } catch (error) {
-      console.error('Erreur lors de la suppression des revenus par budget:', error);
-      throw error;
+      console.error('Error deleting incomes by budget:', error);
     }
-  },
-
-  getIncomesByBudget: budgetId => {
-    if (!budgetId) return [];
-    return get().incomes.filter(income => income.budget === budgetId);
-  },
-
-  getIncomeBudget: budgetId => {
-    if (!budgetId) return 0;
-    const filteredIncomes = get().incomes.filter(income => income.budget === budgetId);
-    return filteredIncomes.reduce((sum, exp) => sum + (exp.amount || 0), 0);
   },
 }));

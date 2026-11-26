@@ -158,37 +158,22 @@ const addExpense = async (params: Record<string, any>, userId: string): Promise<
  * Ajoute un revenu
  */
 const addIncome = async (params: Record<string, any>, userId: string): Promise<ActionResult> => {
-  const { name, amount, budget: budgetId } = params;
+  const { name, source, amount } = params;
+  const incomeSource = source || name;
 
-  if (!name || !amount) {
+  if (!incomeSource || !amount) {
     return {
       success: false,
-      message: 'Le nom et le montant sont requis',
+      message: 'La source et le montant sont requis',
       error: 'Missing required parameters'
     };
   }
 
   const incomeStore = useIncomeStore.getState();
-  const budgetStore = useBudgetStore.getState();
-
-  // Si pas de budgetId fourni, utiliser le premier budget disponible
-  let targetBudgetId = budgetId;
-  if (!targetBudgetId) {
-    const budgets = budgetStore.budgets;
-    if (budgets.length === 0) {
-      return {
-        success: false,
-        message: 'Aucun budget disponible. Créez d\'abord un budget.',
-        error: 'No budgets available'
-      };
-    }
-    targetBudgetId = budgets[0].id;
-  }
 
   const incomeData = {
-    name,
+    source: incomeSource,
     amount: parseFloat(amount),
-    budget: targetBudgetId,
     date: new Date().toISOString()
   };
 
@@ -196,7 +181,7 @@ const addIncome = async (params: Record<string, any>, userId: string): Promise<A
     await incomeStore.addIncome(userId, incomeData);
     return {
       success: true,
-      message: `✅ Revenu "${name}" de ${formatCurrency(parseFloat(amount))} ajouté !`,
+      message: `✅ Revenu "${incomeSource}" de ${formatCurrency(parseFloat(amount))} ajouté !`,
       data: incomeData
     };
   } catch (error: any) {

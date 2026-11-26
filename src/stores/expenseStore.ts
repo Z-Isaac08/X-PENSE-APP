@@ -11,7 +11,7 @@ export interface ExpenseInterface {
 
 interface ExpenseStore {
   expenses: ExpenseInterface[];
-  addExpense: (userId: string, expense: Omit<ExpenseInterface, 'id'>) => Promise<void>;
+  addExpense: (userId: string, expense: Omit<ExpenseInterface, 'id'>) => Promise<ExpenseInterface>;
   getAllExpenses: (userId: string) => Promise<void>;
   deleteExpense: (userId: string, expenseId: string) => Promise<void>;
   updateExpense: (userId: string, expenseId: string, expense: Partial<Omit<ExpenseInterface, 'id'>>) => Promise<void>;
@@ -24,14 +24,17 @@ interface ExpenseStore {
 export const useExpenseStore = create<ExpenseStore>((set, get) => ({
   expenses: [],
 
-  addExpense: async (userId, expense) => {
+  addExpense: async (userId, expense): Promise<ExpenseInterface> => {
     try {
       const expensesRef = collection(db, 'users', userId, 'expenses');
       const docRef = await addDoc(expensesRef, expense);
+      const createdExpense: ExpenseInterface = { ...expense, id: docRef.id };
 
       set(state => ({
-        expenses: [...state.expenses, { ...expense, id: docRef.id }],
+        expenses: [...state.expenses, createdExpense],
       }));
+
+      return createdExpense;
     } catch (error) {
       console.error('Error adding expense:', error);
       throw new Error('Could not add expense');

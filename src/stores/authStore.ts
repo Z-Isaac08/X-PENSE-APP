@@ -10,13 +10,22 @@ import {
   doc,
   setDoc,
   getDoc,
+  updateDoc,
 } from "../firebase";
+import { useCurrencyStore, type CurrencyType } from "./currencyStore";
+import { usePreferencesStore, type ProfileType } from "./preferencesStore";
 
-interface UserProfile {
+export interface UserProfile {
   uid: string;
   email: string;
   name: string;
   createdAt: string;
+  hasCompletedOnboarding?: boolean;
+  currency?: CurrencyType;
+  fiscalMonthStart?: number;
+  initialBalance?: number;
+  profileType?: ProfileType;
+  ledgerStartDate?: string;
 }
 
 interface AuthStore {
@@ -28,7 +37,48 @@ interface AuthStore {
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   initializeAuth: () => void;
+  setOnboardingCompleted: (extraData?: {
+    currency?: CurrencyType;
+    fiscalMonthStart?: number;
+    initialBalance?: number;
+    profileType?: ProfileType;
+    ledgerStartDate?: string;
+  }) => Promise<void>;
 }
+
+const syncPreferencesFromProfile = (profile: UserProfile | null) => {
+  if (profile) {
+    // 1. Devise : priorité absolue au profil Firestore
+    const userCurrency = profile.currency || "FCFA";
+    useCurrencyStore.getState().setCurrency(userCurrency);
+
+    // 2. Préférences utilisateur
+    const prefs = usePreferencesStore.getState();
+    if (profile.fiscalMonthStart !== undefined) {
+      prefs.setFiscalMonthStart(profile.fiscalMonthStart);
+    }
+    if (profile.initialBalance !== undefined) {
+      prefs.setInitialBalance(profile.initialBalance);
+    }
+    if (profile.profileType !== undefined) {
+      prefs.setProfileType(profile.profileType);
+    }
+    if (profile.ledgerStartDate !== undefined) {
+      prefs.setLedgerStartDate(profile.ledgerStartDate);
+    }
+    prefs.setHasCompletedOnboarding(profile.hasCompletedOnboarding === true);
+  }
+};
+
+const resetLocalPreferencesOnLogout = () => {
+  localStorage.removeItem("pref_hasCompletedOnboarding");
+  localStorage.removeItem("currency");
+  localStorage.removeItem("pref_initialBalance");
+  localStorage.removeItem("pref_ledgerStartDate");
+  usePreferencesStore.getState().setHasCompletedOnboarding(false);
+  usePreferencesStore.getState().setInitialBalance(0);
+  useCurrencyStore.getState().setCurrency("FCFA");
+};
 
 export const useAuthStore = create<AuthStore>((set) => ({
   user: null,
@@ -38,7 +88,6 @@ export const useAuthStore = create<AuthStore>((set) => ({
 
   register: async (email: string, password: string, name: string) => {
     try {
-      // Créer le compte Firebase Auth
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         email,
@@ -46,15 +95,17 @@ export const useAuthStore = create<AuthStore>((set) => ({
       );
       const user = userCredential.user;
 
-      // Créer le profil utilisateur dans Firestore
       const userProfile: UserProfile = {
         uid: user.uid,
         email: user.email || email,
         name: name,
         createdAt: new Date().toISOString(),
+        hasCompletedOnboarding: false,
+        currency: "FCFA",
       };
 
       await setDoc(doc(db, "users", user.uid), userProfile);
+      syncPreferencesFromProfile(userProfile);
 
       set({ user, userProfile, loading: false });
     } catch (error: any) {
@@ -72,11 +123,12 @@ export const useAuthStore = create<AuthStore>((set) => ({
       );
       const user = userCredential.user;
 
-      // Récupérer le profil utilisateur depuis Firestore
       const userDoc = await getDoc(doc(db, "users", user.uid));
       const userProfile = userDoc.exists()
         ? (userDoc.data() as UserProfile)
         : null;
+
+      syncPreferencesFromProfile(userProfile);
 
       set({ user, userProfile, loading: false });
     } catch (error: any) {
@@ -88,6 +140,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
   logout: async () => {
     try {
       await signOut(auth);
+      resetLocalPreferencesOnLogout();
       set({ user: null, userProfile: null, loading: false });
     } catch (error: any) {
       console.error("Erreur lors de la déconnexion:", error);
@@ -98,12 +151,13 @@ export const useAuthStore = create<AuthStore>((set) => ({
   initializeAuth: () => {
     onAuthStateChanged(auth, async (user) => {
       if (user) {
-        // Utilisateur connecté, récupérer son profil
         try {
           const userDoc = await getDoc(doc(db, "users", user.uid));
           const userProfile = userDoc.exists()
             ? (userDoc.data() as UserProfile)
             : null;
+
+          syncPreferencesFromProfile(userProfile);
 
           set({ user, userProfile, loading: false, initialized: true });
         } catch (error) {
@@ -111,9 +165,28 @@ export const useAuthStore = create<AuthStore>((set) => ({
           set({ user, userProfile: null, loading: false, initialized: true });
         }
       } else {
-        // Utilisateur déconnecté
+        resetLocalPreferencesOnLogout();
         set({ user: null, userProfile: null, loading: false, initialized: true });
       }
     });
+  },
+
+  setOnboardingCompleted: async (extraData) => {
+    const { user, userProfile } = useAuthStore.getState();
+    if (!user) return;
+    try {
+      const updateData = {
+        hasCompletedOnboarding: true,
+        ...(extraData || {}),
+      };
+      await updateDoc(doc(db, "users", user.uid), updateData);
+      set({
+        userProfile: userProfile
+          ? { ...userProfile, ...updateData }
+          : null,
+      });
+    } catch (error) {
+      console.error("Erreur lors de la mise à jour de l'onboarding:", error);
+    }
   },
 }));

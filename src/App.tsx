@@ -24,7 +24,8 @@ const TransactionPage = lazy(() => import('./pages/TransactionPage'));
 const ChatBotPage = lazy(() => import('./pages/ChatBotPage'));
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
-// const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const GuidePage = lazy(() => import('./pages/GuidePage'));
 
 const App = () => {
   const { user, loading, initialized, initializeAuth } = useAuthStore();
@@ -79,10 +80,10 @@ const App = () => {
                 path="/h/budgets/:budgetID"
                 element={user ? <BudgetPage /> : <Navigate to="/login" />}
               />
-              {/* <Route
+              <Route
                 path="/h/settings"
                 element={user ? <SettingsPage /> : <Navigate to="/login" />}
-              /> */}
+              />
               <Route
                 path="/h/dashboard"
                 element={user ? <DashboardPage /> : <Navigate to="/login" />}
@@ -100,9 +101,22 @@ const App = () => {
                 path="/h/transactions"
                 element={user ? <TransactionPage /> : <Navigate to="/login" />}
               />
+              <Route
+                path="/h/guide"
+                element={user ? <GuidePage /> : <Navigate to="/login" />}
+              />
             </Routes>
           </Layout>
-          <ToastContainer />
+          <ToastContainer
+            position="bottom-right"
+            autoClose={3000}
+            hideProgressBar={false}
+            newestOnTop
+            closeOnClick
+            pauseOnHover
+            draggable={false}
+            stacked
+          />
         </Suspense>
       </main>
     </HelmetProvider>

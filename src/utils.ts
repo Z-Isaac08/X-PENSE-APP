@@ -48,8 +48,9 @@ export function formatCurrency(amount: number): string {
       maximumFractionDigits: 2,
     }).replace(/\u00a0/g, ' ');
   }
-  // Remplacer les espaces insécables par des points (pour fr-FR toLocaleString)
-  return `${amount.toLocaleString('fr-FR').replace(/\u00a0/g, '.')} FCFA`;
+  // En FCFA, pas de décimales : arrondi à l'entier le plus proche
+  const rounded = Math.round(amount);
+  return `${rounded.toLocaleString('fr-FR').replace(/\u00a0/g, ' ')} FCFA`;
 }
 
 /**

@@ -1,11 +1,13 @@
 import { updateEmail, updatePassword, updateProfile } from "firebase/auth";
 import { doc, updateDoc } from "firebase/firestore";
-import { Loader2, Lock, LogOut, Mail, User } from "lucide-react";
+import { Lock, LogOut, Mail, User } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { db } from "../firebase";
 import { useAuthStore } from "../stores/authStore";
+import PageWrapper from "../components/layout/PageWrapper";
+import { Button, GlassCard, Input } from "../components/ui";
 
 const ProfilePage = () => {
   const { user, userProfile, logout } = useAuthStore();
@@ -138,152 +140,138 @@ const ProfilePage = () => {
   };
 
   return (
-    <main className="min-h-screen px-6 py-8 text-[#1f1f1f] dark:text-neutral-100 md:px-16">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-bold mb-2">Profil</h1>
-        <p className="text-neutral-600 dark:text-neutral-400 mb-8">
-          Gérez vos informations personnelles et vos paramètres de sécurité
-        </p>
-
-        <div className="space-y-6">
-          {/* Carte Nom */}
-          <div className="bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-[#3170dd] opacity-20 rounded-full flex items-center justify-center">
-                <User className="w-5 h-5 text-[#3170dd]" />
-              </div>
-              <h2 className="text-xl font-semibold">Nom complet</h2>
+    <PageWrapper
+      title="Mon Profil"
+      description="Gérez vos informations personnelles et vos paramètres de sécurité."
+      containerClassName="max-w-3xl"
+    >
+      <div className="space-y-6">
+        {/* Carte Nom */}
+        <GlassCard className="p-6 md:p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10 space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-500/10 rounded-2xl flex items-center justify-center text-[#3170dd] border border-blue-500/20">
+              <User className="w-5 h-5" />
             </div>
-            <form onSubmit={handleUpdateName} className="space-y-4">
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full h-12 rounded border-[1.8px] border-neutral-400 dark:border-neutral-600 bg-transparent px-4 text-base focus:border-[#3170dd] focus:ring-2 focus:ring-[#3170dd] focus:outline-none transition-all"
-                placeholder="Votre nom complet"
-              />
-              <button
-                type="submit"
-                disabled={loadingName || name === userProfile?.name}
-                className="flex items-center gap-2 px-4 py-2 bg-[#3170dd] text-white rounded hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {loadingName ? (
-                  <>
-                    <Loader2 className="animate-spin" size={18} />
-                    <span>Mise à jour...</span>
-                  </>
-                ) : (
-                  <span>Mettre à jour le nom</span>
-                )}
-              </button>
-            </form>
+            <div>
+              <h2 className="text-lg font-black tracking-tight text-neutral-900 dark:text-white">Nom complet</h2>
+              <p className="text-xs text-neutral-500">Votre identifiant affiché sur l'application.</p>
+            </div>
           </div>
-
-          {/* Carte Email */}
-          <div className="bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-[#3170dd] opacity-20 rounded-full flex items-center justify-center">
-                <Mail className="w-5 h-5 text-[#3170dd]" />
-              </div>
-              <h2 className="text-xl font-semibold">Adresse email</h2>
-            </div>
-            <form onSubmit={handleUpdateEmail} className="space-y-4">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-12 rounded border-[1.8px] border-neutral-400 dark:border-neutral-600 bg-transparent px-4 text-base focus:border-[#3170dd] focus:ring-2 focus:ring-[#3170dd] focus:outline-none transition-all"
-                placeholder="votre@email.com"
-              />
-              <div className="bg-yellow-50 dark:bg-yellow-900 dark:bg-opacity-20 border border-yellow-200 dark:border-yellow-800 rounded p-3 text-sm text-yellow-800 dark:text-yellow-200">
-                ⚠️ Vous devrez peut-être vous reconnecter après avoir changé
-                votre email.
-              </div>
-              <button
-                type="submit"
-                disabled={loadingEmail || email === userProfile?.email}
-                className="flex items-center gap-2 px-4 py-2 bg-[#3170dd] text-white rounded hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {loadingEmail ? (
-                  <>
-                    <Loader2 className="animate-spin" size={18} />
-                    <span>Mise à jour...</span>
-                  </>
-                ) : (
-                  <span>Mettre à jour l'email</span>
-                )}
-              </button>
-            </form>
-          </div>
-
-          {/* Carte Mot de passe */}
-          <div className="bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-[#3170dd] opacity-75 rounded-full flex items-center justify-center">
-                <Lock className="w-5 h-5 text-[#3170dd]" />
-              </div>
-              <h2 className="text-xl font-semibold">Mot de passe</h2>
-            </div>
-            <form onSubmit={handleUpdatePassword} className="space-y-4">
-              <input
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full h-12 rounded border-[1.8px] border-neutral-400 dark:border-neutral-600 bg-transparent px-4 text-base focus:border-[#3170dd] focus:ring-2 focus:ring-[#3170dd] focus:outline-none transition-all"
-                placeholder="Nouveau mot de passe (min. 6 caractères)"
-                minLength={6}
-              />
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full h-12 rounded border-[1.8px] border-neutral-400 dark:border-neutral-600 bg-transparent px-4 text-base focus:border-[#3170dd] focus:ring-2 focus:ring-[#3170dd] focus:outline-none transition-all"
-                placeholder="Confirmer le nouveau mot de passe"
-                minLength={6}
-              />
-              <div className="bg-yellow-50 dark:bg-yellow-900 dark:bg-opacity-20 border border-yellow-200 dark:border-yellow-800 rounded p-3 text-sm text-yellow-800 dark:text-yellow-200">
-                ⚠️ Vous devrez peut-être vous reconnecter après avoir changé
-                votre mot de passe.
-              </div>
-              <button
-                type="submit"
-                disabled={loadingPassword || !newPassword || !confirmPassword}
-                className="flex items-center gap-2 px-4 py-2 bg-[#3170dd] text-white rounded hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {loadingPassword ? (
-                  <>
-                    <Loader2 className="animate-spin" size={18} />
-                    <span>Mise à jour...</span>
-                  </>
-                ) : (
-                  <span>Changer le mot de passe</span>
-                )}
-              </button>
-            </form>
-          </div>
-
-          {/* Carte Déconnexion */}
-          <div className="bg-white dark:bg-neutral-800 rounded-lg border border-red-200 dark:border-red-900 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-red-100 dark:bg-red-900 dark:bg-opacity-30 rounded-full flex items-center justify-center">
-                <LogOut className="w-5 h-5 text-red-600 dark:text-red-400" />
-              </div>
-              <h2 className="text-xl font-semibold">Déconnexion</h2>
-            </div>
-            <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
-              Déconnectez-vous de votre compte sur cet appareil.
-            </p>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-all"
+          <form onSubmit={handleUpdateName} className="space-y-4">
+            <Input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="h-12 text-sm"
+              placeholder="Votre nom complet"
+            />
+            <Button
+              type="submit"
+              disabled={loadingName || name === userProfile?.name}
+              isLoading={loadingName}
+              className="font-bold"
             >
-              <LogOut size={18} />
-              <span>Se déconnecter</span>
-            </button>
+              Mettre à jour le nom
+            </Button>
+          </form>
+        </GlassCard>
+
+        {/* Carte Email */}
+        <GlassCard className="p-6 md:p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10 space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-500/10 rounded-2xl flex items-center justify-center text-[#3170dd] border border-blue-500/20">
+              <Mail className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-black tracking-tight text-neutral-900 dark:text-white">Adresse email</h2>
+              <p className="text-xs text-neutral-500">Utilisée pour vous connecter à votre compte.</p>
+            </div>
           </div>
-        </div>
+          <form onSubmit={handleUpdateEmail} className="space-y-4">
+            <Input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="h-12 text-sm"
+              placeholder="votre@email.com"
+            />
+            <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3.5 text-xs text-amber-600 dark:text-amber-400 font-medium">
+              ⚠️ Vous devrez peut-être vous reconnecter après avoir modifié votre adresse email.
+            </div>
+            <Button
+              type="submit"
+              disabled={loadingEmail || email === userProfile?.email}
+              isLoading={loadingEmail}
+              className="font-bold"
+            >
+              Mettre à jour l'email
+            </Button>
+          </form>
+        </GlassCard>
+
+        {/* Carte Mot de passe */}
+        <GlassCard className="p-6 md:p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10 space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-500/10 rounded-2xl flex items-center justify-center text-[#3170dd] border border-blue-500/20">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-black tracking-tight text-neutral-900 dark:text-white">Sécurité du compte</h2>
+              <p className="text-xs text-neutral-500">Mettez à jour votre mot de passe d'accès.</p>
+            </div>
+          </div>
+          <form onSubmit={handleUpdatePassword} className="space-y-4">
+            <Input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="h-12 text-sm"
+              placeholder="Nouveau mot de passe (min. 6 caractères)"
+              minLength={6}
+            />
+            <Input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="h-12 text-sm"
+              placeholder="Confirmer le nouveau mot de passe"
+              minLength={6}
+            />
+            <Button
+              type="submit"
+              disabled={loadingPassword || !newPassword || !confirmPassword}
+              isLoading={loadingPassword}
+              className="font-bold"
+            >
+              Changer le mot de passe
+            </Button>
+          </form>
+        </GlassCard>
+
+        {/* Carte Déconnexion */}
+        <GlassCard className="p-6 md:p-8 rounded-3xl border border-rose-500/20 bg-rose-500/5 space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-rose-500/10 rounded-2xl flex items-center justify-center text-rose-500 border border-rose-500/20">
+              <LogOut className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-black tracking-tight text-neutral-900 dark:text-white">Session</h2>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                Déconnectez-vous de votre compte sur cet appareil.
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="destructive"
+            onClick={handleLogout}
+            className="gap-2 font-bold"
+          >
+            <LogOut size={16} />
+            <span>Se déconnecter</span>
+          </Button>
+        </GlassCard>
       </div>
-    </main>
+    </PageWrapper>
   );
 };
 

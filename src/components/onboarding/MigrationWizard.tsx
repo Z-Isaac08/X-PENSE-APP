@@ -1,0 +1,603 @@
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  ChevronLeft,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  Wallet,
+} from 'lucide-react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useAuthStore } from '../../stores/authStore';
+import { useCurrencyStore, type CurrencyType } from '../../stores/currencyStore';
+import { useFixedChargeStore } from '../../stores/fixedChargeStore';
+import { usePreferencesStore, type ProfileType } from '../../stores/preferencesStore';
+import { useUserStore } from '../../stores/userStore';
+import { cleanAmountInput, formatAmountInput, formatCurrency } from '../../utils';
+import {
+  calculateFixedChargeDeduction,
+  getNextFixedChargeDueDate,
+} from '../../utils/livingAllowanceCalculator';
+import { getCurrentPeriod } from '../../utils/period';
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui';
+
+interface MigrationWizardProps {
+  isOpen: boolean;
+  onComplete: () => void;
+}
+
+interface TempFixedCharge {
+  name: string;
+  amount: string;
+  dueDay: number;
+}
+
+export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComplete }) => {
+  const navigate = useNavigate();
+  const { user } = useUserStore();
+  const { setOnboardingCompleted } = useAuthStore();
+  const { currency, setCurrency } = useCurrencyStore();
+  const {
+    fiscalMonthStart,
+    setFiscalMonthStart,
+    setInitialBalance,
+    setProfileType,
+    profileType,
+    setHasCompletedOnboarding,
+    setLedgerStartDate,
+  } = usePreferencesStore();
+  const { addFixedCharge } = useFixedChargeStore();
+
+  const [step, setStep] = useState<number>(0);
+  const totalSteps = 5; // 0: Annonce, 1: Profil/Devise, 2: Période, 3: Solde, 4: Charges fixes, 5: Résumé
+
+  // Step 1: Devise & Profil (pré-remplis)
+  const [selectedCurrency, setSelectedCurrency] = useState<CurrencyType>(currency || 'FCFA');
+  const [selectedProfile, setSelectedProfile] = useState<ProfileType>(profileType || 'student');
+
+  // Step 2: Jour de période (pré-rempli)
+  const [startDay, setStartDay] = useState<number>(fiscalMonthStart || 1);
+
+  // Step 3: Solde Actuel Réel (obligatoire)
+  const [balanceInput, setBalanceInput] = useState<string>('');
+
+  // Step 4: Charges Fixes (optionnel / passable)
+  const [fixedChargesList, setFixedChargesList] = useState<TempFixedCharge[]>([
+    { name: 'Loyer / Logement', amount: '', dueDay: 5 },
+  ]);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Helper période calculée
+  const period = getCurrentPeriod(startDay);
+  const periodLabel = `Du ${period.start.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} au ${period.end.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`;
+
+  // Calculs bilan
+  const initialBalanceNum = cleanAmountInput(balanceInput) || 0;
+  const today = new Date();
+  const totalFixedCharges = calculateFixedChargeDeduction(
+    fixedChargesList.map(fc => ({ amount: cleanAmountInput(fc.amount) || 0, dueDay: fc.dueDay })),
+    today,
+    period.end
+  );
+  const firstLivingAllowance = Math.max(0, initialBalanceNum - totalFixedCharges);
+  const startingDailyRate =
+    period.daysRemaining > 0 ? firstLivingAllowance / period.daysRemaining : 0;
+
+  const handleNext = () => {
+    if (step < totalSteps) {
+      setStep(s => s + 1);
+    }
+  };
+
+  const handlePrev = () => {
+    if (step > 0) {
+      setStep(s => s - 1);
+    }
+  };
+
+  const handleFinish = async (targetRoute: string = '/h') => {
+    if (!user) return;
+    setIsSubmitting(true);
+
+    try {
+      const nowIso = new Date().toISOString();
+
+      // 1. Sauvegarder les préférences dans le store et le cache local
+      setCurrency(selectedCurrency);
+      setProfileType(selectedProfile);
+      setFiscalMonthStart(startDay);
+      setInitialBalance(initialBalanceNum);
+      if (setLedgerStartDate) {
+        setLedgerStartDate(nowIso);
+      }
+
+      // 2. Enregistrer les charges fixes saisies
+      for (const fc of fixedChargesList) {
+        const amt = cleanAmountInput(fc.amount);
+        if (fc.name.trim() && amt > 0) {
+          await addFixedCharge(user.id, {
+            name: fc.name.trim(),
+            amount: amt,
+            dueDay: fc.dueDay || 1,
+            isPaid: false,
+          });
+        }
+      }
+
+      // 3. Marquer l'onboarding/migration comme terminé dans Firestore
+      await setOnboardingCompleted({
+        currency: selectedCurrency,
+        profileType: selectedProfile,
+        fiscalMonthStart: startDay,
+        initialBalance: initialBalanceNum,
+        ledgerStartDate: nowIso,
+      });
+      setHasCompletedOnboarding(true);
+
+      onComplete();
+      navigate(targetRoute);
+    } catch (err) {
+      console.error('Erreur lors de la finalisation de la migration V2 :', err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Step 3 (Solde) est obligatoire : impossible de continuer si vide ou <= 0
+  const isBalanceValid = initialBalanceNum > 0;
+  const canProceed = step !== 3 || isBalanceValid;
+  const isStepSkippable = step === 4;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={() => {}}>
+      <DialogContent
+        hideClose
+        className="w-full max-w-xl p-6 md:p-10 bg-white dark:bg-neutral-900 rounded-3xl shadow-2xl border border-neutral-200 dark:border-white/10 max-h-[96vh] overflow-y-auto"
+      >
+        {/* Header avec Stepper */}
+        <DialogHeader className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-blue-500/10 text-[#3170dd] border border-blue-500/20">
+                <Sparkles className="w-3 h-3" />
+                Mise à niveau Xpense V2
+              </span>
+              <span className="text-xs text-neutral-400 font-medium">
+                • Étape {step + 1} / {totalSteps + 1}
+              </span>
+            </div>
+            {/* Progress dots */}
+            <div className="flex gap-1.5">
+              {Array.from({ length: totalSteps + 1 }).map((_, i) => (
+                <div
+                  key={i}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    i === step
+                      ? 'w-6 bg-[#3170dd]'
+                      : i < step
+                        ? 'w-2 bg-emerald-500'
+                        : 'w-2 bg-neutral-200 dark:bg-neutral-800'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          <DialogTitle className="text-xl font-bold text-neutral-900 dark:text-white">
+            {step === 0 && 'Bienvenue sur le nouveau moteur V2 !'}
+            {step === 1 && 'Confirmation de votre profil & devise'}
+            {step === 2 && 'Confirmation de votre période budgétaire'}
+            {step === 3 && 'Solde actuel de départ (Obligatoire)'}
+            {step === 4 && 'Vos charges fixes mensuelles'}
+            {step === 5 && 'Votre transition V2 est prête !'}
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="pt-2 space-y-4">
+          {/* ÉTAPE 0 : Annonce & Présentation V2 */}
+          {step === 0 && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/20 space-y-2.5">
+                <div className="flex items-center gap-2 text-[#3170dd] font-bold text-sm">
+                  <ShieldCheck className="w-5 h-5 flex-shrink-0" />
+                  <span>Votre historique est 100% préservé</span>
+                </div>
+                <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
+                  Toutes vos transactions passées, catégories et rapports restent intacts et
+                  consultables dans l’application.
+                </p>
+              </div>
+
+              <div className="space-y-3 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/60 dark:border-white/5">
+                  <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
+                    <RefreshCw className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <strong className="text-neutral-900 dark:text-white block font-semibold mb-0.5">
+                      Nouveau Grand Livre Continu
+                    </strong>
+                    Votre <strong>Reste à Vivre Réel</strong> se calcule désormais en direct à
+                    partir de votre solde réel actuel, sans distorsion par le passé.
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/60 dark:border-white/5">
+                  <div className="p-2 rounded-lg bg-[#3170dd]/10 text-[#3170dd] font-bold">
+                    <Wallet className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <strong className="text-neutral-900 dark:text-white block font-semibold mb-0.5">
+                      Validation rapide de calibrage
+                    </strong>
+                    Nous allons simplement valider votre devise, votre jour de période, votre solde
+                    bancaire aujourd'hui et vos charges fixes récurrentes.
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ÉTAPE 1 : Confirmation Profil & Devise */}
+          {step === 1 && (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2">
+                  Devise principale
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['FCFA', 'EUR'] as CurrencyType[]).map(curr => (
+                    <button
+                      key={curr}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCurrency(curr);
+                        setCurrency(curr);
+                      }}
+                      className={`p-3 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
+                        selectedCurrency === curr
+                          ? 'border-[#3170dd] bg-blue-500/10 text-[#3170dd]'
+                          : 'border-neutral-200 dark:border-white/10 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
+                      }`}
+                    >
+                      {curr === 'FCFA' ? 'FCFA (XOF/XAF)' : 'Euro (€)'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2">
+                  Profil utilisateur
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div
+                    onClick={() => setSelectedProfile('student')}
+                    className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
+                      selectedProfile === 'student'
+                        ? 'border-[#3170dd] bg-blue-500/10 text-[#3170dd]'
+                        : 'border-neutral-200 dark:border-white/10 hover:bg-neutral-50 dark:hover:bg-neutral-800'
+                    }`}
+                  >
+                    <p className="font-bold text-sm text-neutral-900 dark:text-white">
+                      Étudiant(e)
+                    </p>
+                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-snug">
+                      Bourses, petits jobs, gestion fine du quotidien.
+                    </p>
+                  </div>
+
+                  <div
+                    onClick={() => setSelectedProfile('young_pro')}
+                    className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
+                      selectedProfile === 'young_pro'
+                        ? 'border-[#3170dd] bg-blue-500/10 text-[#3170dd]'
+                        : 'border-neutral-200 dark:border-white/10 hover:bg-neutral-50 dark:hover:bg-neutral-800'
+                    }`}
+                  >
+                    <p className="font-bold text-sm text-neutral-900 dark:text-white">Jeune Pro</p>
+                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-snug">
+                      Salaire régulier, charges fixes, projets d'épargne.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ÉTAPE 2 : Confirmation Période */}
+          {step === 2 && (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2">
+                  Jour où débute votre mois budgétaire (ex: jour de paie / bourse)
+                </label>
+                <select
+                  value={startDay}
+                  onChange={e => setStartDay(Number(e.target.value))}
+                  className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white font-bold cursor-pointer"
+                >
+                  {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
+                    <option
+                      key={day}
+                      value={day}
+                      className="text-neutral-900 dark:text-white bg-white dark:bg-neutral-900"
+                    >
+                      {day === 1 ? '1er du mois (classique)' : `${day} du mois`}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="p-3 bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 rounded-xl text-xs space-y-1">
+                <span className="font-semibold text-neutral-700 dark:text-neutral-300">
+                  Fenêtre de calcul active :
+                </span>
+                <p className="font-bold text-[#3170dd] text-sm">{periodLabel}</p>
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-relaxed">
+                  Toutes vos statistiques (rythme journalier, bilans) se basent sur cette fenêtre
+                  glissante.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* ÉTAPE 3 : Solde Actuel Réel (Obligatoire) */}
+          {step === 3 && (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2">
+                  Argent total réellement disponible aujourd'hui (comptes + liquide)
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    value={balanceInput}
+                    onChange={e => setBalanceInput(formatAmountInput(e.target.value))}
+                    className="w-full h-14 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-lg font-bold text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#3170dd]/60"
+                  />
+                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-neutral-400">
+                    {selectedCurrency}
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3 bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 rounded-xl text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed space-y-1.5">
+                <p>
+                  <strong>Pourquoi cette saisie ?</strong> C'est le point d'ancrage de votre grand
+                  livre continu V2 à compter d'aujourd'hui.
+                </p>
+                <p className="text-[11px] text-neutral-500">
+                  Vos futures dépenses et revenus s'imputeront automatiquement sur ce montant en
+                  direct.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* ÉTAPE 4 : Charges Fixes */}
+          {step === 4 && (
+            <div className="space-y-3">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
+                Indiquez le jour mensuel du prélèvement (loyer, abonnements, factures). Seules les
+                échéances encore à venir dans cette période seront déduites; une échéance passée
+                n'est pas retirée du solde saisi.
+              </p>
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
+                <strong>Vérifiez le jour saisi :</strong> une date erronée peut réserver la charge
+                trop tôt, trop tard ou pas dans cette période. Votre Reste à Vivre et votre budget
+                quotidien seraient alors inexacts.
+              </div>
+
+              {fixedChargesList.map((fc, index) => (
+                <div key={index} className="grid grid-cols-12 gap-2 items-center">
+                  <input
+                    type="text"
+                    placeholder="Nom (ex: Loyer, Netflix)"
+                    value={fc.name}
+                    onChange={e => {
+                      const updated = [...fixedChargesList];
+                      updated[index].name = e.target.value;
+                      setFixedChargesList(updated);
+                    }}
+                    className="col-span-5 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-xs text-neutral-900 dark:text-white"
+                  />
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="Montant"
+                    value={fc.amount}
+                    onChange={e => {
+                      const updated = [...fixedChargesList];
+                      updated[index].amount = formatAmountInput(e.target.value);
+                      setFixedChargesList(updated);
+                    }}
+                    className="col-span-3 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-xs text-neutral-900 dark:text-white font-bold"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    max={28}
+                    placeholder="Jour"
+                    value={fc.dueDay}
+                    aria-label={`Jour du prélèvement mensuel pour ${fc.name || 'la charge'}`}
+                    onChange={e => {
+                      const updated = [...fixedChargesList];
+                      updated[index].dueDay = Number(e.target.value);
+                      setFixedChargesList(updated);
+                    }}
+                    className="col-span-2 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-2 text-xs text-neutral-900 dark:text-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setFixedChargesList(list => list.filter((_, i) => i !== index))}
+                    className="col-span-2 text-xs text-rose-500 hover:underline cursor-pointer"
+                  >
+                    Retirer
+                  </button>
+                </div>
+              ))}
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setFixedChargesList(l => [...l, { name: '', amount: '', dueDay: 5 }])
+                }
+                className="w-full text-xs"
+              >
+                + Ajouter une autre charge fixe
+              </Button>
+            </div>
+          )}
+
+          {/* ÉTAPE 5 : Résumé & Entrée */}
+          {step === 5 && (
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-neutral-950/40 divide-y divide-neutral-200/60 dark:divide-white/5 text-xs">
+                <div className="flex justify-between items-center p-3">
+                  <span className="text-neutral-500">Solde de départ V2 déclaré</span>
+                  <span className="font-semibold text-neutral-900 dark:text-white">
+                    {formatCurrency(initialBalanceNum)}
+                  </span>
+                </div>
+                {fixedChargesList
+                  .filter(fc => cleanAmountInput(fc.amount) > 0)
+                  .map((fc, index) => {
+                    const dueDate = getNextFixedChargeDueDate(fc.dueDay, today, period.end);
+                    return (
+                      <div
+                        key={`${fc.name}-${index}`}
+                        className="flex justify-between items-center p-3"
+                      >
+                        <span className="text-neutral-500">
+                          {fc.name || 'Charge fixe'} ·{' '}
+                          {dueDate
+                            ? `prochain prélèvement le ${dueDate.toLocaleDateString('fr-FR')}`
+                            : 'aucune échéance restante cette période'}
+                        </span>
+                        <span className="font-semibold text-rose-600 dark:text-rose-400">
+                          {dueDate
+                            ? `- ${formatCurrency(cleanAmountInput(fc.amount))}`
+                            : 'Non déduit'}
+                        </span>
+                      </div>
+                    );
+                  })}
+                {totalFixedCharges > 0 && (
+                  <div className="flex justify-between items-center p-3">
+                    <span className="text-neutral-500">Total des charges à venir</span>
+                    <span className="font-semibold text-rose-600 dark:text-rose-400">
+                      - {formatCurrency(totalFixedCharges)}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between items-center p-3">
+                  <span className="text-neutral-500">Période budgétaire active</span>
+                  <span className="font-semibold text-neutral-900 dark:text-white">
+                    {period.daysRemaining} jours restants
+                  </span>
+                </div>
+                <div className="flex justify-between items-center p-3.5 bg-blue-500/5 dark:bg-blue-500/10 font-bold rounded-b-2xl">
+                  <span className="text-[#3170dd] text-sm">Nouveau Reste à Vivre de départ</span>
+                  <span className="text-lg text-[#3170dd] font-black">
+                    {formatCurrency(firstLivingAllowance)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 text-center">
+                <span className="text-[10px] uppercase font-semibold text-neutral-400 block mb-0.5">
+                  Rythme quotidien recommandé
+                </span>
+                <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                  {formatCurrency(startingDailyRate)} / jour
+                </span>
+                <span className="text-[10px] text-neutral-400 block mt-1">
+                  recalculé en temps réel à chaque transaction
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Navigation Buttons */}
+          <div className="pt-3 border-t border-neutral-100 dark:border-neutral-800 space-y-2">
+            {step === 3 && !isBalanceValid && (
+              <p className="text-center text-[11px] text-rose-500 font-medium">
+                Veuillez indiquer un solde valide supérieur à 0 pour continuer
+              </p>
+            )}
+
+            <div className="flex gap-3">
+              {step > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handlePrev}
+                  disabled={isSubmitting}
+                  className="gap-1.5"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Précédent</span>
+                </Button>
+              )}
+
+              {step < totalSteps ? (
+                <Button
+                  type="button"
+                  variant="default"
+                  onClick={handleNext}
+                  disabled={!canProceed}
+                  className="flex-1 font-bold gap-1.5"
+                >
+                  <span>Continuer</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleFinish('/h/guide#nouveautes-v2')}
+                    disabled={isSubmitting}
+                    className="gap-2 text-sm"
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    <span>Découvrir le guide</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="success"
+                    onClick={() => handleFinish('/h')}
+                    disabled={isSubmitting}
+                    className="flex-1 font-bold gap-2"
+                  >
+                    <Check className="w-4 h-4" />
+                    <span>{isSubmitting ? 'Mise à niveau...' : 'Entrer sur Xpense'}</span>
+                  </Button>
+                </>
+              )}
+            </div>
+
+            {/* Bouton Passer pour les charges fixes */}
+            {isStepSkippable && (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="w-full text-center text-xs text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors py-1 cursor-pointer"
+              >
+                Passer cette étape - je le ferai plus tard
+              </button>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};

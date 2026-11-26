@@ -1,6 +1,7 @@
 import { useBudgetStore } from '../../stores/budgetStore';
 import { useExpenseStore } from '../../stores/expenseStore';
 import { useIncomeStore } from '../../stores/incomeStore';
+import { useTransferStore } from '../../stores/transferStore';
 import type { Opportunity, Pattern, Prediction, TrendAnalysis } from '../../types/agent';
 import { formatCurrency } from '../../utils';
 
@@ -270,14 +271,12 @@ export const identifySavingsOpportunities = (): Opportunity[] => {
 
     // Si c'est un budget épargne en retard sur son objectif
     if (budget.type === 'savings' && budget.amount) {
-      const incomeStore = useIncomeStore.getState();
-      const totalSavedIncomes = incomeStore.incomes
-        .filter(inc => inc.budget === budget.id)
-        .reduce((sum, inc) => sum + inc.amount, 0);
+      const transferStore = useTransferStore.getState();
+      const netTransfers = transferStore.getNetTransfersForEnvelope(budget.id);
       const totalSavedExpenses = expenses
         .filter(exp => exp.budget === budget.id)
         .reduce((sum, exp) => sum + exp.amount, 0);
-      const netSaved = totalSavedIncomes - totalSavedExpenses;
+      const netSaved = netTransfers - totalSavedExpenses;
       const goal = budget.amount;
       const progress = goal > 0 ? (netSaved / goal) * 100 : 0;
 
@@ -356,21 +355,12 @@ export const predictMonthEnd = (): Prediction => {
 
     // Budget épargne : risque de ne pas atteindre l'objectif ce mois
     if (budget.type === 'savings' && budget.amount) {
-      const incomeStore = useIncomeStore.getState();
-      const savedIncomes = incomeStore.incomes
-        .filter(
-          inc =>
-            inc.budget === budget.id &&
-            (() => {
-              const d = new Date(inc.date);
-              return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-            })()
-        )
-        .reduce((sum, inc) => sum + inc.amount, 0);
+      const transferStore = useTransferStore.getState();
+      const netTransfers = transferStore.getNetTransfersForEnvelope(budget.id);
       const savedExpenses = currentMonthExpenses
         .filter(exp => exp.budget === budget.id)
         .reduce((sum, exp) => sum + exp.amount, 0);
-      const netSaved = savedIncomes - savedExpenses;
+      const netSaved = netTransfers - savedExpenses;
       const progress = (netSaved / budget.amount) * 100;
 
       // À risque si moins de 50% de l'objectif atteint et il reste peu de jours

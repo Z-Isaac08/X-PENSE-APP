@@ -4,6 +4,8 @@ import { toast } from 'react-toastify';
 import type { BudgetInterface, BudgetType } from '../../stores/budgetStore';
 import { useBudgetStore } from '../../stores/budgetStore';
 import { useUserStore } from '../../stores/userStore';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
 
 interface EditCategoryModalProps {
   budget: BudgetInterface;
@@ -17,6 +19,7 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
   const [name, setName] = useState(budget.name);
   const [type, setType] = useState<BudgetType>(budget.type);
   const [amount, setAmount] = useState(budget.amount?.toString() || '');
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,81 +31,120 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
     }
 
     if ((type === 'capped' || type === 'savings') && (!amount.trim() || isNaN(Number(amount)))) {
-      toast.error("Le montant est obligatoire et doit être un nombre pour ce type de budget.");
+      toast.error(
+        type === 'capped'
+          ? 'Le plafond doit être un nombre valide.'
+          : "L'objectif d'épargne doit être un nombre valide."
+      );
       return;
     }
 
     try {
-      await updateBudget(user.id, budget.id, {
+      setLoading(true);
+      const updatedBudget: { name: string; type: BudgetType; amount?: number } = {
         name: name.trim(),
         type,
-        amount: (type === 'capped' || type === 'savings') ? Number(amount) : undefined,
-      });
+      };
+      if (type === 'capped' || type === 'savings') updatedBudget.amount = Number(amount);
+      else if (budget.type === 'savings' || budget.type === 'capped') updatedBudget.amount = 0;
+      await updateBudget(user.id, budget.id, updatedBudget);
       toast.success('Catégorie mise à jour avec succès !');
       onClose();
     } catch (error) {
       console.error(error);
       toast.error('Erreur lors de la mise à jour de la catégorie.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-neutral-900 w-full max-w-md p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-xl relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-white dark:bg-neutral-900 w-full max-w-md p-6 sm:p-7 rounded-3xl border border-neutral-200/80 dark:border-white/10 shadow-2xl relative">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
+          className="absolute top-5 right-5 p-2 rounded-xl text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+          title="Fermer"
         >
-          <X size={20} />
+          <X size={18} />
         </button>
 
-        <h2 className="text-2xl font-bold mb-6 text-[#1f1f1f] dark:text-neutral-100">Modifier la catégorie</h2>
+        <div className="mb-6">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#3170dd]">
+            Gestion du budget
+          </span>
+          <h2 className="text-2xl font-bold tracking-tight mt-0.5 text-neutral-900 dark:text-neutral-100">
+            Modifier la catégorie
+          </h2>
+        </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div>
-            <label className="block text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">Nom</label>
-            <input
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+              Nom de la catégorie *
+            </label>
+            <Input
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
-              className="w-full h-12 rounded-lg border-[1.8px] border-neutral-300 dark:border-neutral-700 bg-transparent px-4 focus:border-[#3170dd] focus:ring-1 focus:ring-[#3170dd] outline-none transition-all dark:text-white"
+              placeholder="Ex: Alimentation"
               required
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">Type</label>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+              Type de budget *
+            </label>
             <select
               value={type}
               onChange={e => setType(e.target.value as BudgetType)}
-              className="w-full h-12 rounded-lg border-[1.8px] border-neutral-300 dark:border-neutral-700 bg-transparent px-4 focus:border-[#3170dd] focus:ring-1 focus:ring-[#3170dd] outline-none transition-all dark:text-white"
+              className="w-full h-11 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm focus:border-[#3170dd] focus:ring-2 focus:ring-[#3170dd]/20 outline-none transition-all dark:text-white cursor-pointer"
             >
-              <option value="capped">Plafonné</option>
-              <option value="tracking">Suivi</option>
-              <option value="savings">Épargne</option>
+              <option value="capped">Budget plafonné (limite de dépense)</option>
+              <option value="tracking">Suivi libre (sans plafond)</option>
+              <option value="savings">Objectif d'épargne (cagnotte)</option>
             </select>
           </div>
 
           {(type === 'capped' || type === 'savings') && (
-            <div>
-              <label className="block text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">Montant</label>
-              <input
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                {type === 'capped' ? 'Plafond de dépense *' : "Objectif d'épargne *"}
+              </label>
+              <Input
                 type="number"
                 value={amount}
                 onChange={e => setAmount(e.target.value)}
-                className="w-full h-12 rounded-lg border-[1.8px] border-neutral-300 dark:border-neutral-700 bg-transparent px-4 focus:border-[#3170dd] focus:ring-1 focus:ring-[#3170dd] outline-none transition-all dark:text-white"
+                placeholder={
+                  type === 'capped' ? 'Montant maximum (ex: 300)' : 'Montant cible (ex: 300)'
+                }
+                min="0"
+                step="any"
                 required
               />
             </div>
           )}
 
-          <button
-            type="submit"
-            className="mt-4 w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#3170dd] hover:bg-blue-600 text-white font-semibold rounded-lg transition-colors"
-          >
-            <Save size={20} />
-            Enregistrer les modifications
-          </button>
+          <div className="pt-3 flex gap-3">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={onClose}
+              className="flex-1 text-sm font-semibold"
+            >
+              Annuler
+            </Button>
+            <Button
+              type="submit"
+              variant="glow"
+              isLoading={loading}
+              className="flex-1 gap-2 text-sm font-semibold"
+            >
+              <Save size={16} />
+              Enregistrer
+            </Button>
+          </div>
         </form>
       </div>
     </div>

@@ -36,7 +36,6 @@ const MonthlyTrendsChart = () => {
       <h2 className="text-xl font-semibold mb-6">Tendances mensuelles</h2>
       {monthlyReport.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-64 text-center">
-          <div className="text-gray-400 mb-2">📊</div>
           <p className="text-gray-500 font-medium">Aucune donnée disponible</p>
           <p className="text-gray-400 text-sm">
             Ajoutez des transactions pour voir vos tendances mensuelles

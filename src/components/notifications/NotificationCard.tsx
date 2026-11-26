@@ -1,11 +1,27 @@
-import { AlertCircle, Check, TrendingDown, TrendingUp, Wallet, X } from 'lucide-react';
-import type { JSX } from 'react';
+import React from 'react';
+import { motion } from 'framer-motion';
+import {
+  AlertCircle,
+  ArrowRight,
+  Check,
+  PiggyBank,
+  TrendingDown,
+  TrendingUp,
+  Wallet,
+  X,
+  Zap,
+} from 'lucide-react';
+import { Link } from 'react-router';
+import { Badge } from '../ui/badge';
 import { formatDateDisplay } from '../../utils';
 
 interface NotificationProps {
   id: string;
   message: string;
   type: 'budget' | 'expense' | 'income' | 'alert';
+  severity?: 'critical' | 'warning' | 'success' | 'info';
+  actionLabel?: string;
+  actionUrl?: string;
   date: string;
   read: boolean;
   onMarkAsRead: (id: string) => void;
@@ -13,121 +29,164 @@ interface NotificationProps {
   priority?: 'critical' | 'important' | 'normal';
 }
 
-const typeColors: Record<string, string> = {
-  budget: 'border-blue-400 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400',
-  expense: 'border-orange-400 bg-orange-50 dark:bg-orange-900/30 dark:border-orange-400',
-  income: 'border-green-400 bg-green-50 dark:bg-green-900/30 dark:border-green-400',
-  alert: 'border-red-500 bg-red-50 dark:bg-red-900/30 dark:border-red-500',
-};
-
-const typeIcons: Record<string, JSX.Element> = {
-  budget: <Wallet size={20} className="text-blue-600 dark:text-blue-300" />,
-  expense: <TrendingDown size={20} className="text-orange-600 dark:text-orange-300" />,
-  income: <TrendingUp size={20} className="text-green-600 dark:text-green-300" />,
-  alert: <AlertCircle size={20} className="text-red-600 dark:text-red-300" />,
-};
-
-const priorityBorders: Record<string, string> = {
-  critical: 'border-l-4 border-l-red-600',
-  important: 'border-l-4 border-l-orange-500',
-  normal: 'border-l-4 border-l-gray-400',
-};
-
-const NotificationCard = ({
+const NotificationCard: React.FC<NotificationProps> = ({
   id,
   message,
   type,
+  severity,
+  actionLabel,
+  actionUrl,
   date,
   read,
   onMarkAsRead,
   onDelete,
-  priority = 'normal',
-}: NotificationProps) => {
-  const isRecent = () => {
-    const notifDate = new Date(date);
-    const now = new Date();
-    const diffHours = (now.getTime() - notifDate.getTime()) / (1000 * 60 * 60);
-    return diffHours <= 24;
+}) => {
+  // Nettoyer les tags techniques internes ex: [Pace-xxx] pour l'affichage
+  const cleanMessage = message.replace(/\[.*?\]/g, '').trim();
+
+  // Déterminer la sévérité réelle
+  const resolvedSeverity =
+    severity ||
+    (type === 'alert' ? 'warning' : type === 'income' ? 'success' : 'info');
+
+  const getVisualConfig = () => {
+    switch (resolvedSeverity) {
+      case 'critical':
+        return {
+          icon: <AlertCircle className="w-5 h-5 text-rose-500" />,
+          glowBg: 'bg-rose-500/10 border-rose-500/30 text-rose-400',
+          badgeVariant: 'critical' as const,
+          badgeLabel: 'Critique',
+          accentBorder: 'border-l-rose-500',
+        };
+      case 'warning':
+        return {
+          icon: <Zap className="w-5 h-5 text-amber-500" />,
+          glowBg: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
+          badgeVariant: 'warning' as const,
+          badgeLabel: 'Vigilance',
+          accentBorder: 'border-l-amber-500',
+        };
+      case 'success':
+        return {
+          icon: <PiggyBank className="w-5 h-5 text-emerald-500" />,
+          glowBg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
+          badgeVariant: 'success' as const,
+          badgeLabel: 'Victoire',
+          accentBorder: 'border-l-emerald-500',
+        };
+      case 'info':
+      default:
+        if (type === 'income') {
+          return {
+            icon: <TrendingUp className="w-5 h-5 text-emerald-400" />,
+            glowBg: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
+            badgeVariant: 'success' as const,
+            badgeLabel: 'Revenu',
+            accentBorder: 'border-l-emerald-400',
+          };
+        }
+        if (type === 'expense') {
+          return {
+            icon: <TrendingDown className="w-5 h-5 text-orange-400" />,
+            glowBg: 'bg-orange-500/10 border-orange-500/20 text-orange-400',
+            badgeVariant: 'neutral' as const,
+            badgeLabel: 'Dépense',
+            accentBorder: 'border-l-orange-400',
+          };
+        }
+        return {
+          icon: <Wallet className="w-5 h-5 text-[#3170dd]" />,
+          glowBg: 'bg-blue-500/10 border-blue-500/20 text-[#3170dd] dark:text-blue-400',
+          badgeVariant: 'info' as const,
+          badgeLabel: 'Bilan',
+          accentBorder: 'border-l-[#3170dd]',
+        };
+    }
   };
 
-  const getPriorityDot = () => {
-    const colors = {
-      critical: 'bg-red-500',
-      important: 'bg-orange-500',
-      normal: 'bg-gray-400',
-    };
-    return (
-      <div
-        className={`w-2 h-2 rounded-full ${colors[priority]} ${!read ? 'animate-pulse' : ''}`}
-        title={`Priorité: ${priority}`}
-      />
-    );
-  };
+  const config = getVisualConfig();
 
   return (
-    <div
-      className={`${priorityBorders[priority]} rounded-lg shadow-sm transition-all duration-300 ease-in-out hover:shadow-md group
-        ${typeColors[type]} ${read ? 'opacity-75' : ''} ${isRecent() ? 'ring-2 ring-blue-200 dark:ring-blue-800' : ''}`}
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: 0.2 }}
+      className={`relative group rounded-2xl border transition-all duration-300 ${
+        read
+          ? 'bg-white/40 dark:bg-neutral-900/40 border-neutral-200/50 dark:border-white/5 opacity-80'
+          : 'bg-white/90 dark:bg-neutral-900/80 border-neutral-200/80 dark:border-white/10 shadow-sm hover:shadow-md'
+      } border-l-4 ${config.accentBorder} p-5 backdrop-blur-xl`}
     >
-      <div className="p-4">
-        {/* Header with icon, priority and actions */}
-        <div className="flex items-start justify-between mb-2">
-          <div className="flex items-center gap-2">
-            {typeIcons[type]}
-            {getPriorityDot()}
-            {isRecent() && (
-              <span className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full">
-                Nouveau
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-            {!read && (
-              <button
-                onClick={() => onMarkAsRead(id)}
-                className="p-2 sm:p-1 text-green-600 hover:bg-green-100 dark:hover:bg-green-900 rounded"
-                title="Marquer comme lu"
-              >
-                <Check size={18} />
-              </button>
-            )}
-            {onDelete && (
-              <button
-                onClick={() => onDelete(id)}
-                className="p-2 sm:p-1 text-red-600 hover:bg-red-100 dark:hover:bg-red-900 rounded"
-                title="Supprimer"
-              >
-                <X size={18} />
-              </button>
-            )}
-          </div>
+      <div className="flex items-start gap-4">
+        {/* Badge d'icône Luminescent */}
+        <div
+          className={`p-3 rounded-2xl border shrink-0 transition-transform duration-300 group-hover:scale-105 ${config.glowBg}`}
+        >
+          {config.icon}
         </div>
 
-        {/* Message content */}
-        <div className="mb-3">
-          <p
-            className={`text-sm leading-relaxed ${read ? 'text-gray-600 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200 font-medium'}`}
-          >
-            {message}
+        {/* Contenu principal */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Badge variant={config.badgeVariant} size="sm">
+                {config.badgeLabel}
+              </Badge>
+              {!read && (
+                <span className="inline-block w-2 h-2 rounded-full bg-[#3170dd] animate-pulse" />
+              )}
+            </div>
+            <span className="text-xs text-neutral-400 dark:text-neutral-500">
+              {formatDateDisplay(date)}
+            </span>
+          </div>
+
+          <p className="text-sm font-medium text-neutral-800 dark:text-neutral-200 leading-relaxed">
+            {cleanMessage}
           </p>
-        </div>
 
-        {/* Footer with date and read status */}
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-500 dark:text-gray-400">
-            {formatDateDisplay(new Date(date))}
-          </span>
-
-          {!read && (
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-              <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">Non lu</span>
+          {/* Action contextuelle si disponible */}
+          {actionUrl && actionLabel && (
+            <div className="mt-3">
+              <Link
+                to={actionUrl}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3170dd] hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 transition-colors py-1 px-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200/50 dark:border-blue-800/50"
+              >
+                <span>{actionLabel}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           )}
         </div>
+
+        {/* Boutons d'action : Marquer comme lu / Supprimer */}
+        <div className="flex items-center gap-1 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
+          {!read && (
+            <button
+              type="button"
+              onClick={() => onMarkAsRead(id)}
+              className="p-1.5 text-neutral-400 hover:text-emerald-500 hover:bg-emerald-500/10 rounded-xl transition-all"
+              title="Marquer comme lu"
+            >
+              <Check className="w-4 h-4" />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(id)}
+              className="p-1.5 text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-all"
+              title="Supprimer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

@@ -5,6 +5,7 @@ import { useExpenseStore } from '../../stores/expenseStore';
 import { useIncomeStore } from '../../stores/incomeStore';
 import { useNotificationStore } from '../../stores/notificationStore';
 import { useUserStore } from '../../stores/userStore';
+import { OnboardingGate } from '../onboarding/OnboardingGate';
 import Footer from './Footer';
 import NavBar from './NavBar';
 
@@ -51,6 +52,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
     <section className="flex flex-col min-h-screen">
       {!isNoLayout && <NavBar />}
       <main className="flex-grow h-full">{children}</main>
+      {!isNoLayout && <OnboardingGate />}
       {!isNoLayout && <Footer />}
     </section>
   );

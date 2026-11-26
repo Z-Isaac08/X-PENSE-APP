@@ -86,13 +86,12 @@ Vercel détecte automatiquement Vite, mais vérifier:
 **Output Directory**: `dist`
 **Install Command**: `npm install`
 
-#### 2.4 Variables d'environnement (clé Groq — NE PAS exposer au frontend)
+#### 2.4 Variables d'environnement (clé Groq - NE PAS exposer au frontend)
 
 Pour des raisons de sécurité, la clé Groq doit être définie uniquement côté serveur (Vercel). Ne pas utiliser VITE_GROQ_API_KEY côté client.
 
 1. Dans Vercel (Project → Settings → Environment Variables) ajoutez:
-
-   - Name:                                          
+   - Name:
    - Value: votre_clé_groq_api
 
 2. Le frontend appelle l'endpoint serveur `/api/chat` (proxy). La clé n'est jamais incluse dans le bundle client.

@@ -1,7 +1,18 @@
-import type { FinancialContext, BudgetSummary, ExpenseSummary, IncomeSummary, HistoricalData, TrendAnalysis, Alert, MonthData } from '../../types/agent';
 import { useBudgetStore } from '../../stores/budgetStore';
+import { useDashboardStore } from '../../stores/dashboardStore';
 import { useExpenseStore } from '../../stores/expenseStore';
 import { useIncomeStore } from '../../stores/incomeStore';
+import { useTransferStore } from '../../stores/transferStore';
+import type {
+  Alert,
+  BudgetSummary,
+  ExpenseSummary,
+  FinancialContext,
+  HistoricalData,
+  IncomeSummary,
+  MonthData,
+  TrendAnalysis,
+} from '../../types/agent';
 import { formatCurrency } from '../../utils';
 
 /**
@@ -11,6 +22,8 @@ export const buildFinancialContext = async (): Promise<FinancialContext> => {
   const budgetStore = useBudgetStore.getState();
   const expenseStore = useExpenseStore.getState();
   const incomeStore = useIncomeStore.getState();
+  const transferStore = useTransferStore.getState();
+  const dashboardStore = useDashboardStore.getState();
 
   const currentDate = new Date();
   const currentMonth = currentDate.getMonth();
@@ -24,7 +37,7 @@ export const buildFinancialContext = async (): Promise<FinancialContext> => {
   const incomes = incomeStore.incomes;
 
   // Construire les résumés
-  const budgetSummaries = buildBudgetSummaries(budgets, expenses, incomes);
+  const budgetSummaries = buildBudgetSummaries(budgets, expenses, transferStore, dashboardStore);
   const expenseSummary = buildExpenseSummary(expenses, budgets, currentMonth, currentYear);
   const incomeSummary = buildIncomeSummary(incomes, budgets, currentMonth, currentYear);
   const balance = incomeSummary.total - expenseSummary.total;
@@ -42,42 +55,47 @@ export const buildFinancialContext = async (): Promise<FinancialContext> => {
     balance,
     historical,
     trends,
-    alerts
+    alerts,
   };
 };
 
 /**
  * Construit les résumés de budgets
  */
-const buildBudgetSummaries = (budgets: any[], expenses: any[], incomes: any[]): BudgetSummary[] => {
+const buildBudgetSummaries = (
+  budgets: any[],
+  expenses: any[],
+  transferStore: ReturnType<typeof useTransferStore.getState>,
+  dashboardStore: ReturnType<typeof useDashboardStore.getState>
+): BudgetSummary[] => {
   const currentMonth = new Date().getMonth();
   const currentYear = new Date().getFullYear();
 
   return budgets.map(budget => {
-    // Calculer dépenses du mois pour ce budget
-    const budgetExpenses = expenses.filter(exp => 
-      exp.budget === budget.id &&
-      new Date(exp.date).getMonth() === currentMonth &&
-      new Date(exp.date).getFullYear() === currentYear
+    // Tracking stays observational; capped limits use current-period spending.
+    const budgetExpenses = expenses.filter(
+      exp =>
+        exp.budget === budget.id &&
+        new Date(exp.date).getMonth() === currentMonth &&
+        new Date(exp.date).getFullYear() === currentYear
     );
-    const spent = budgetExpenses.reduce((sum, exp) => sum + exp.amount, 0);
-
-    // Calculer revenus ajoutés du mois pour ce budget
-    const budgetIncomes = incomes.filter(inc => 
-      inc.budget === budget.id &&
-      new Date(inc.date).getMonth() === currentMonth &&
-      new Date(inc.date).getFullYear() === currentYear
-    );
-    const added = budgetIncomes.reduce((sum, inc) => sum + inc.amount, 0);
+    const spent =
+      budget.type === 'tracking'
+        ? budgetExpenses.reduce((sum, exp) => sum + exp.amount, 0)
+        : budget.type === 'capped'
+          ? dashboardStore.getBudgetUsage(budget.id).spent
+          : transferStore.getEnvelopeSpent(budget.id, expenses);
+    const added =
+      budget.type === 'savings' ? transferStore.getNetTransfersForEnvelope(budget.id) : 0;
 
     let status: 'ok' | 'warning' | 'exceeded' = 'ok';
     let percentage = 0;
     let remaining = 0;
 
-    if (budget.type === 'capped' && budget.amount) {
-      const totalAvailable = budget.amount + added;
-      remaining = totalAvailable - spent;
-      percentage = Math.round((spent / totalAvailable) * 100);
+    if (budget.type === 'capped') {
+      const limit = Number(budget.amount) || 0;
+      remaining = limit - spent;
+      percentage = limit > 0 ? Math.round((spent / limit) * 100) : spent > 0 ? 100 : 0;
 
       if (remaining < 0) {
         status = 'exceeded';
@@ -95,7 +113,7 @@ const buildBudgetSummaries = (budgets: any[], expenses: any[], incomes: any[]): 
       added,
       remaining: budget.type === 'capped' ? remaining : undefined,
       percentage: budget.type === 'capped' ? percentage : undefined,
-      status
+      status,
     };
   });
 };
@@ -103,7 +121,12 @@ const buildBudgetSummaries = (budgets: any[], expenses: any[], incomes: any[]): 
 /**
  * Construit le résumé des dépenses
  */
-const buildExpenseSummary = (expenses: any[], budgets: any[], month: number, year: number): ExpenseSummary => {
+const buildExpenseSummary = (
+  expenses: any[],
+  budgets: any[],
+  month: number,
+  year: number
+): ExpenseSummary => {
   const monthExpenses = expenses.filter(exp => {
     const expDate = new Date(exp.date);
     return expDate.getMonth() === month && expDate.getFullYear() === year;
@@ -131,7 +154,7 @@ const buildExpenseSummary = (expenses: any[], budgets: any[], month: number, yea
         name: exp.name,
         amount: exp.amount,
         category: budget?.name || 'Autre',
-        date: new Date(exp.date)
+        date: new Date(exp.date),
       };
     });
 
@@ -143,14 +166,19 @@ const buildExpenseSummary = (expenses: any[], budgets: any[], month: number, yea
     count,
     byCategory,
     topExpenses,
-    averagePerDay
+    averagePerDay,
   };
 };
 
 /**
  * Construit le résumé des revenus
  */
-const buildIncomeSummary = (incomes: any[], budgets: any[], month: number, year: number): IncomeSummary => {
+const buildIncomeSummary = (
+  incomes: any[],
+  budgets: any[],
+  month: number,
+  year: number
+): IncomeSummary => {
   const monthIncomes = incomes.filter(inc => {
     const incDate = new Date(inc.date);
     return incDate.getMonth() === month && incDate.getFullYear() === year;
@@ -178,7 +206,7 @@ const buildIncomeSummary = (incomes: any[], budgets: any[], month: number, year:
         name: inc.name,
         amount: inc.amount,
         budgetName: budget?.name || 'Autre',
-        date: new Date(inc.date)
+        date: new Date(inc.date),
       };
     });
 
@@ -186,22 +214,41 @@ const buildIncomeSummary = (incomes: any[], budgets: any[], month: number, year:
     total,
     count,
     bySources,
-    topIncomes
+    topIncomes,
   };
 };
 
 /**
  * Construit les données historiques (3 derniers mois)
  */
-const buildHistoricalData = (expenses: any[], incomes: any[], budgets: any[], currentMonth: number, currentYear: number): HistoricalData => {
+const buildHistoricalData = (
+  expenses: any[],
+  incomes: any[],
+  budgets: any[],
+  currentMonth: number,
+  currentYear: number
+): HistoricalData => {
   const months: MonthData[] = [];
-  const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  const monthNames = [
+    'Janvier',
+    'Février',
+    'Mars',
+    'Avril',
+    'Mai',
+    'Juin',
+    'Juillet',
+    'Août',
+    'Septembre',
+    'Octobre',
+    'Novembre',
+    'Décembre',
+  ];
 
   // Récupérer les 3 derniers mois (sans le mois en cours)
   for (let i = 1; i <= 3; i++) {
     let month = currentMonth - i;
     let year = currentYear;
-    
+
     if (month < 0) {
       month += 12;
       year -= 1;
@@ -228,7 +275,8 @@ const buildHistoricalData = (expenses: any[], incomes: any[], budgets: any[], cu
       byCategory[category] = (byCategory[category] || 0) + exp.amount;
     });
 
-    const topCategory = Object.entries(byCategory).sort(([, a], [, b]) => b - a)[0]?.[0] || 'Aucune';
+    const topCategory =
+      Object.entries(byCategory).sort(([, a], [, b]) => b - a)[0]?.[0] || 'Aucune';
 
     months.unshift({
       month: monthNames[month],
@@ -236,7 +284,7 @@ const buildHistoricalData = (expenses: any[], incomes: any[], budgets: any[], cu
       expenses: totalExpenses,
       incomes: totalIncomes,
       balance: totalIncomes - totalExpenses,
-      topCategory
+      topCategory,
     });
   }
 
@@ -250,15 +298,18 @@ const buildHistoricalData = (expenses: any[], incomes: any[], budgets: any[], cu
     averages: {
       expenses: avgExpenses,
       incomes: avgIncomes,
-      balance: avgBalance
-    }
+      balance: avgBalance,
+    },
   };
 };
 
 /**
  * Construit l'analyse des tendances
  */
-const buildTrendAnalysis = (currentExpenses: ExpenseSummary, historical: HistoricalData): TrendAnalysis => {
+const buildTrendAnalysis = (
+  currentExpenses: ExpenseSummary,
+  historical: HistoricalData
+): TrendAnalysis => {
   const avgHistoricalExpenses = historical.averages.expenses;
   const currentTotal = currentExpenses.total;
 
@@ -267,7 +318,7 @@ const buildTrendAnalysis = (currentExpenses: ExpenseSummary, historical: Histori
 
   if (avgHistoricalExpenses > 0) {
     percentage = Math.round(((currentTotal - avgHistoricalExpenses) / avgHistoricalExpenses) * 100);
-    
+
     if (percentage > 10) {
       overall = 'increasing';
     } else if (percentage < -10) {
@@ -282,21 +333,26 @@ const buildTrendAnalysis = (currentExpenses: ExpenseSummary, historical: Histori
     byCategory[cat] = {
       direction: 'stable' as const,
       percentage: 0,
-      comparison: `${formatCurrency(current)} ce mois`
+      comparison: `${formatCurrency(current)} ce mois`,
     };
   });
 
   return {
     overall,
     percentage,
-    byCategory
+    byCategory,
   };
 };
 
 /**
  * Construit les alertes
  */
-const buildAlerts = (budgets: BudgetSummary[], expenses: ExpenseSummary, dayOfMonth: number, totalDaysInMonth: number): Alert[] => {
+const buildAlerts = (
+  budgets: BudgetSummary[],
+  expenses: ExpenseSummary,
+  dayOfMonth: number,
+  totalDaysInMonth: number
+): Alert[] => {
   const alerts: Alert[] = [];
 
   // Alertes pour budgets dépassés ou en warning
@@ -307,7 +363,7 @@ const buildAlerts = (budgets: BudgetSummary[], expenses: ExpenseSummary, dayOfMo
         category: budget.name,
         message: `Budget "${budget.name}" dépassé : ${formatCurrency(budget.spent)} dépensés sur ${formatCurrency(budget.amount || 0)}`,
         value: budget.spent,
-        threshold: budget.amount
+        threshold: budget.amount,
       });
     } else if (budget.status === 'warning') {
       alerts.push({
@@ -315,7 +371,7 @@ const buildAlerts = (budgets: BudgetSummary[], expenses: ExpenseSummary, dayOfMo
         category: budget.name,
         message: `Budget "${budget.name}" à ${budget.percentage}% : attention au dépassement`,
         value: budget.spent,
-        threshold: budget.amount
+        threshold: budget.amount,
       });
     }
   });
@@ -325,12 +381,12 @@ const buildAlerts = (budgets: BudgetSummary[], expenses: ExpenseSummary, dayOfMo
   const totalBudget = budgets
     .filter(b => b.type === 'capped' && b.amount)
     .reduce((sum, b) => sum + (b.amount || 0), 0);
-  
+
   if (totalBudget > 0 && expenses.total > totalBudget * monthProgress * 1.2) {
     alerts.push({
       type: 'warning',
       category: 'Général',
-      message: `Rythme de dépense élevé : vous êtes à ${Math.round(monthProgress * 100)}% du mois mais avez dépensé ${Math.round((expenses.total / totalBudget) * 100)}% de vos budgets`
+      message: `Rythme de dépense élevé : vous êtes à ${Math.round(monthProgress * 100)}% du mois mais avez dépensé ${Math.round((expenses.total / totalBudget) * 100)}% de vos budgets`,
     });
   }
 

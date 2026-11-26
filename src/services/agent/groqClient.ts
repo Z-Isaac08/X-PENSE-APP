@@ -12,7 +12,6 @@ interface GroqMessage {
 }
 
 export class GroqClient {
-
   constructor() {
     // Plus besoin d'initialiser Groq côté client
   }
@@ -23,7 +22,7 @@ export class GroqClient {
   async sendMessage(
     messages: GroqMessage[],
     temperature?: number,
-    maxTokens?: number
+    maxTokens?: number,
   ): Promise<{ content: string; tokensUsed?: number }> {
     try {
       // Appeler le backend proxy au lieu de Groq directement
@@ -65,8 +64,8 @@ export class GroqClient {
         msg.role === "system"
           ? "system"
           : msg.role === "user"
-          ? "user"
-          : "assistant",
+            ? "user"
+            : "assistant",
       content: msg.content,
     }));
   }
@@ -76,7 +75,7 @@ export class GroqClient {
    */
   createSystemMessage(
     systemPrompt: string,
-    contextPrompt: string
+    contextPrompt: string,
   ): GroqMessage {
     return {
       role: "system",
@@ -99,7 +98,7 @@ export function getGroqClient() {
   return instance;
 }
 export function initializeGroqClient() {
-  // no client-side key allowed — keep for compatibility but do nothing
+  // no client-side key allowed - keep for compatibility but do nothing
   if (!instance) instance = new GroqClient();
   return instance;
 }

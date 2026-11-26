@@ -1,9 +1,17 @@
-import { BellOff, CheckCheck, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import {
+  BellOff,
+  CheckCheck,
+  ChevronLeft,
+  ChevronRight,
+  Trash2,
+} from 'lucide-react';
 import NotificationCard from '../components/notifications/NotificationCard';
-import NotificationFilters from '../components/notifications/NotificationFilters';
-import type { NotificationInterface } from '../stores/notificationStore';
-import { useNotificationStore } from '../stores/notificationStore';
+import PageWrapper from '../components/layout/PageWrapper';
+import { Button, GlassCard, Tabs, TabsList, TabsTrigger } from '../components/ui';
+import SEO from '../components/SEO';
+import { type NotificationInterface, useNotificationStore } from '../stores/notificationStore';
 import { useUserStore } from '../stores/userStore';
 import { getMonthLabel, isSameMonthAndYear, parseIsoDate } from '../utils';
 
@@ -15,21 +23,13 @@ const NotificationsPage = () => {
     markAllAsRead,
     removeNotifications,
     clearAllNotifications,
-    getNotificationStats,
-    getFilteredNotifications,
   } = useNotificationStore();
 
+  const [activeTab, setActiveTab] = useState<string>('all');
   const [selectedDate, setSelectedDate] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
-
-  const [activeFilter, setActiveFilter] = useState<{
-    type?: string;
-    read?: boolean;
-  }>({});
-
-
 
   const handleMarkAsRead = async (id: string) => {
     if (!user) return;
@@ -48,13 +48,10 @@ const NotificationsPage = () => {
 
   const handleClearAll = async () => {
     if (!user) return;
-    if (confirm('Êtes-vous sûr de vouloir supprimer toutes les notifications ?')) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer toutes vos notifications ?')) {
       await clearAllNotifications(user.id);
     }
   };
-
-  const createdAt = user?.createdAt ? parseIsoDate(user.createdAt) : new Date();
-  const canGoPrevious = !isSameMonthAndYear(selectedDate, createdAt);
 
   const goToPreviousMonth = () => {
     setSelectedDate(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
@@ -64,148 +61,258 @@ const NotificationsPage = () => {
     setSelectedDate(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
   };
 
-  // Get filtered notifications based on month and active filters
-  const monthFilteredNotifications = notifications.filter((notif: NotificationInterface) => {
-    const notifDate = parseIsoDate(notif.date);
-    return isSameMonthAndYear(notifDate, selectedDate);
-  });
+  // Filtrer par mois sélectionné
+  const monthNotifications = useMemo(() => {
+    return notifications.filter(notif => {
+      const notifDate = parseIsoDate(notif.date);
+      return isSameMonthAndYear(notifDate, selectedDate);
+    });
+  }, [notifications, selectedDate]);
 
-  // Apply additional filters
-  const finalNotifications = getFilteredNotifications({
-    ...activeFilter,
-    dateRange: {
-      start: new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1).toISOString(),
-      end: new Date(
-        selectedDate.getFullYear(),
-        selectedDate.getMonth() + 1,
-        0,
-        23,
-        59,
-        59,
-        999
-      ).toISOString(),
-    },
-  });
+  // Filtrer selon l'onglet actif et la catégorie
+  const filteredNotifications = useMemo(() => {
+    let list = [...monthNotifications];
 
-  const sortedNotifications = finalNotifications.sort(
-    (a: NotificationInterface, b: NotificationInterface) =>
-      parseIsoDate(b.date).getTime() - parseIsoDate(a.date).getTime()
-  );
-
-  const stats = getNotificationStats();
-  const monthLabel = getMonthLabel(selectedDate);
-  const unreadCount = monthFilteredNotifications.filter(
-    (n: NotificationInterface) => !n.read
-  ).length;
-
-  const determinePriority = (
-    notification: NotificationInterface
-  ): 'critical' | 'important' | 'normal' => {
-    if (
-      notification.type === 'alert' ||
-      notification.message.includes('Budget dépassé') ||
-      notification.message.includes('Limite atteinte')
-    ) {
-      return 'critical';
-    } else if (
-      notification.type === 'expense' &&
-      (notification.message.includes('élevée') || notification.message.includes('augmentation'))
-    ) {
-      return 'important';
+    if (activeTab === 'unread') {
+      list = list.filter(n => !n.read);
+    } else if (activeTab === 'alerts') {
+      list = list.filter(
+        n =>
+          n.category === 'pace' ||
+          n.category === 'overspend' ||
+          n.category === 'high_expense' ||
+          n.category === 'fixed_charge_reminder' ||
+          n.type === 'alert' ||
+          n.severity === 'critical' ||
+          n.severity === 'warning'
+      );
+    } else if (activeTab === 'savings') {
+      list = list.filter(
+        n =>
+          n.category === 'savings_goal' ||
+          n.category === 'savings_drop' ||
+          n.type === 'income' ||
+          n.severity === 'success'
+      );
+    } else if (activeTab === 'reports') {
+      list = list.filter(
+        n =>
+          n.category === 'weekly_summary' ||
+          n.type === 'budget' ||
+          n.message.includes('Bilan') ||
+          n.message.includes('Résumé')
+      );
     }
-    return 'normal';
-  };
+
+    return list.sort(
+      (a, b) => parseIsoDate(b.date).getTime() - parseIsoDate(a.date).getTime()
+    );
+  }, [monthNotifications, activeTab]);
+
+  // Groupement temporel (Aujourd'hui, Cette semaine, Plus tôt ce mois-ci)
+  const groupedNotifications = useMemo(() => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const oneWeekAgo = today - 7 * 24 * 60 * 60 * 1000;
+
+    const groups: {
+      today: NotificationInterface[];
+      thisWeek: NotificationInterface[];
+      earlier: NotificationInterface[];
+    } = {
+      today: [],
+      thisWeek: [],
+      earlier: [],
+    };
+
+    filteredNotifications.forEach(notif => {
+      const notifTime = parseIsoDate(notif.date).getTime();
+      if (notifTime >= today) {
+        groups.today.push(notif);
+      } else if (notifTime >= oneWeekAgo) {
+        groups.thisWeek.push(notif);
+      } else {
+        groups.earlier.push(notif);
+      }
+    });
+
+    return groups;
+  }, [filteredNotifications]);
+
+  const monthLabel = getMonthLabel(selectedDate);
+  const unreadMonthCount = monthNotifications.filter(n => !n.read).length;
+
+  const tabItems = [
+    { id: 'all', label: 'Toutes', badge: monthNotifications.length },
+    { id: 'unread', label: 'Non lues', badge: unreadMonthCount },
+    { id: 'alerts', label: 'Alertes Rythme' },
+    { id: 'savings', label: 'Épargne' },
+    { id: 'reports', label: 'Bilans' },
+  ];
 
   return (
-    <main className="min-h-screen px-6 py-8 md:px-16 text-[#1f1f1f] dark:text-neutral-100 transition-colors duration-500">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 gap-4">
-        <div className="flex items-center gap-4">
-          <ChevronLeft
-            onClick={canGoPrevious ? goToPreviousMonth : undefined}
-            className={`text-2xl font-bold ${
-              canGoPrevious
-                ? 'cursor-pointer text-current hover:text-[#3170dd]'
-                : 'text-gray-400 cursor-not-allowed'
-            } transition-colors`}
-          />
-          <h1 className="text-2xl md:text-3xl font-bold capitalize">
-            Notifications - {monthLabel}
-          </h1>
-          <ChevronRight
-            onClick={goToNextMonth}
-            className="text-2xl font-bold cursor-pointer hover:text-[#3170dd] transition-colors"
-          />
-          {unreadCount > 0 && (
-            <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
-              {unreadCount} non lu{unreadCount > 1 ? 'es' : ''}
-            </span>
+    <PageWrapper
+      title="Centre d'Alertes"
+      description="Surveillance proactive de votre rythme de dépenses et notifications intelligentes."
+      action={
+        <div className="flex items-center gap-2 flex-wrap">
+          {unreadMonthCount > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleMarkAllAsRead}
+              className="gap-2 rounded-xl"
+            >
+              <CheckCheck className="w-4 h-4 text-emerald-500" />
+              <span>Tout marquer comme lu</span>
+            </Button>
+          )}
+          {monthNotifications.length > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleClearAll}
+              className="text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 gap-2 rounded-xl"
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>Vider</span>
+            </Button>
           )}
         </div>
-
-        {/* Action buttons */}
-        <div className="flex items-center gap-2 flex-wrap">
-
-          <button
-            onClick={handleMarkAllAsRead}
-            disabled={unreadCount === 0}
-            className="flex items-center gap-2 bg-green-600 text-white px-3 py-2 rounded disabled:opacity-50 disabled:cursor-not-allowed hover:bg-green-700 transition-colors"
-          >
-            <CheckCheck size={16} />
-            Tout marquer lu
-          </button>
-
-          <button
-            onClick={handleClearAll}
-            disabled={monthFilteredNotifications.length === 0}
-            className="flex items-center gap-2 bg-red-600 text-white px-3 py-2 rounded disabled:opacity-50 disabled:cursor-not-allowed hover:bg-red-700 transition-colors"
-          >
-            <Trash2 size={16} />
-            Tout supprimer
-          </button>
-        </div>
-      </div>
-
-
-
-      {/* Filters */}
-      <NotificationFilters
-        activeFilter={activeFilter}
-        onFilterChange={setActiveFilter}
-        stats={stats}
+      }
+    >
+      <SEO
+        title="Notifications & Alertes - Xpense"
+        description="Consultez vos alertes budgétaires, conseils personnalisés et bilans d'épargne en temps réel."
       />
 
-      {/* Notifications */}
-      {sortedNotifications.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
-            <BellOff className="w-6 h-6 text-neutral-400" />
+      <div className="space-y-6">
+        {/* Sélecteur de mois & Filtres Tabs */}
+        <GlassCard className="p-4 space-y-4 rounded-2xl">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+              Période : <span className="text-neutral-900 dark:text-white capitalize font-black">{monthLabel}</span>
+            </h2>
+            <div className="flex items-center gap-1 bg-neutral-100 dark:bg-white/5 rounded-xl p-1 border border-neutral-200/60 dark:border-white/5">
+              <button
+                type="button"
+                onClick={goToPreviousMonth}
+                className="p-1.5 hover:bg-white dark:hover:bg-neutral-800 rounded-lg transition-all cursor-pointer"
+                title="Mois précédent"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={goToNextMonth}
+                className="p-1.5 hover:bg-white dark:hover:bg-neutral-800 rounded-lg transition-all cursor-pointer"
+                title="Mois suivant"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-          <h3 className="text-lg font-semibold">Aucune notification</h3>
-          <p className="text-sm text-neutral-500">
-            {activeFilter.type || activeFilter.read !== undefined
-              ? 'Aucune notification ne correspond aux filtres sélectionnés.'
-              : 'Aucune notification pour ce mois.'}
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {sortedNotifications.map((notif: NotificationInterface) => (
-            <NotificationCard
-              key={notif.id}
-              id={notif.id}
-              message={notif.message}
-              type={notif.type}
-              date={notif.date}
-              read={notif.read}
-              priority={determinePriority(notif)}
-              onMarkAsRead={handleMarkAsRead}
-              onDelete={handleDeleteNotification}
-            />
-          ))}
-        </div>
-      )}
-    </main>
+
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="w-full justify-start overflow-x-auto">
+              {tabItems.map(tab => (
+                <TabsTrigger key={tab.id} value={tab.id} className="gap-2">
+                  <span>{tab.label}</span>
+                  {tab.badge !== undefined && (
+                    <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-neutral-200 dark:bg-neutral-800">
+                      {tab.badge}
+                    </span>
+                  )}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </GlassCard>
+
+        {/* Liste des Notifications groupées */}
+        {filteredNotifications.length === 0 ? (
+          <GlassCard className="p-12 text-center flex flex-col items-center justify-center space-y-3 rounded-2xl">
+            <div className="p-4 rounded-full bg-[#3170dd]/10 text-[#3170dd]">
+              <BellOff className="w-8 h-8" />
+            </div>
+            <h3 className="text-base font-bold text-neutral-900 dark:text-white">
+              Aucune notification pour cette sélection
+            </h3>
+            <p className="text-xs text-neutral-400 max-w-sm">
+              Votre copilote veille sur vos finances. Vous serez notifié dès qu'une anomalie de rythme ou une opportunité sera détectée.
+            </p>
+          </GlassCard>
+        ) : (
+          <div className="space-y-6">
+            {/* Section Aujourd'hui */}
+            {groupedNotifications.today.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                    Aujourd'hui
+                  </h3>
+                </div>
+                <AnimatePresence>
+                  {groupedNotifications.today.map(notif => (
+                    <NotificationCard
+                      key={notif.id}
+                      {...notif}
+                      onMarkAsRead={handleMarkAsRead}
+                      onDelete={handleDeleteNotification}
+                    />
+                  ))}
+                </AnimatePresence>
+              </div>
+            )}
+
+            {/* Section Cette semaine */}
+            {groupedNotifications.thisWeek.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#3170dd]" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                    Cette semaine
+                  </h3>
+                </div>
+                <AnimatePresence>
+                  {groupedNotifications.thisWeek.map(notif => (
+                    <NotificationCard
+                      key={notif.id}
+                      {...notif}
+                      onMarkAsRead={handleMarkAsRead}
+                      onDelete={handleDeleteNotification}
+                    />
+                  ))}
+                </AnimatePresence>
+              </div>
+            )}
+
+            {/* Section Plus tôt ce mois-ci */}
+            {groupedNotifications.earlier.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-neutral-400" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                    Plus tôt ce mois-ci
+                  </h3>
+                </div>
+                <AnimatePresence>
+                  {groupedNotifications.earlier.map(notif => (
+                    <NotificationCard
+                      key={notif.id}
+                      {...notif}
+                      onMarkAsRead={handleMarkAsRead}
+                      onDelete={handleDeleteNotification}
+                    />
+                  ))}
+                </AnimatePresence>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </PageWrapper>
   );
 };
 

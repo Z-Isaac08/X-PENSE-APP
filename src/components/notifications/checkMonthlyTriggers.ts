@@ -2,6 +2,7 @@ import { useBudgetStore } from '../../stores/budgetStore';
 import { type ExpenseInterface } from '../../stores/expenseStore';
 import { type IncomeInterface } from '../../stores/incomeStore';
 import { useNotificationStore } from '../../stores/notificationStore';
+import { useTransferStore } from '../../stores/transferStore';
 import { formatCurrency } from '../../utils';
 import { calculateTrackingTrend } from '../../utils/budgetTrends';
 
@@ -15,12 +16,11 @@ export const checkMonthlyTriggers = async (
   const { budgets } = useBudgetStore.getState();
 
   const now = new Date();
-  
+
   // Helper to prevent duplicates on the same day
   const isSentToday = (msgContent: string) => {
-    return notifications.some(n => 
-      n.message.includes(msgContent) && 
-      new Date(n.date).toDateString() === now.toDateString()
+    return notifications.some(
+      n => n.message.includes(msgContent) && new Date(n.date).toDateString() === now.toDateString()
     );
   };
   const month = now.getMonth();
@@ -61,7 +61,7 @@ export const checkMonthlyTriggers = async (
   if (day === 15 && (totalExpenses > 0 || totalIncomes > 0)) {
     const monthName = now.toLocaleString('fr-FR', { month: 'long' });
     const balance = totalIncomes - totalExpenses;
-    const midSummary = `📊 Résumé mi-${monthName}: ${formatCurrency(totalExpenses)} de dépenses, ${formatCurrency(totalIncomes)} de revenus. Solde: ${formatCurrency(balance)} ${balance >= 0 ? '✅' : '⚠️'}`;
+    const midSummary = `Résumé mi-${monthName}: ${formatCurrency(totalExpenses)} de dépenses, ${formatCurrency(totalIncomes)} de revenus. Solde: ${formatCurrency(balance)} ${balance >= 0 ? '✅' : '⚠️'}`;
 
     if (!isSentToday(`Résumé mi-${monthName}`)) {
       await addNotifications(userId, {
@@ -76,7 +76,7 @@ export const checkMonthlyTriggers = async (
   // Rappel d'inactivité (le 15)
   if (day === 15 && totalIncomes === 0 && totalExpenses === 0) {
     const midMonthReminder = `Aucune activité détectée ce mois-ci. N'oubliez pas de saisir vos revenus ou dépenses.`;
-    if (!isSentToday("Aucune activité détectée ce mois-ci")) {
+    if (!isSentToday('Aucune activité détectée ce mois-ci')) {
       await addNotifications(userId, {
         message: midMonthReminder,
         type: 'alert',
@@ -112,18 +112,15 @@ export const checkMonthlyTriggers = async (
     console.log({ cappedBudgets, savingsBudgets, trackingBudgets });
 
     // Résumé budgets plafonnés (basé sur mois précédent)
+    const { getNetTransfersForEnvelope } = useTransferStore.getState();
     if (cappedBudgets.length > 0) {
       const budgetSummary = cappedBudgets
         .map(budget => {
           const spent = prevMonthExpenses
             .filter(e => e.budget === budget.id)
             .reduce((sum, e) => sum + e.amount, 0);
-          const added = prevMonthIncomes
-            .filter(i => i.budget === budget.id)
-            .reduce((sum, i) => sum + i.amount, 0);
-          const netSpent = spent - added;
-          const limit = budget.amount || 0;
-          const percentage = limit > 0 ? (netSpent / limit) * 100 : 0;
+          const limit = Number(budget.amount) || 0;
+          const percentage = limit > 0 ? (spent / limit) * 100 : 0;
           const status =
             percentage > 100 ? '⚠️ Dépassé' : percentage > 80 ? '⚠️ Limite proche' : '✅ Respecté';
           return `${budget.name}: ${status} (${percentage.toFixed(0)}%)`;
@@ -141,13 +138,11 @@ export const checkMonthlyTriggers = async (
     // Résumé budgets épargne (basé sur mois précédent)
     if (savingsBudgets.length > 0) {
       for (const budget of savingsBudgets) {
-        const savedIncomes = prevMonthIncomes
-          .filter(i => i.budget === budget.id)
-          .reduce((sum, i) => sum + i.amount, 0);
+        const netTransfers = getNetTransfersForEnvelope(budget.id);
         const savedExpenses = prevMonthExpenses
           .filter(e => e.budget === budget.id)
           .reduce((sum, e) => sum + e.amount, 0);
-        const netSaved = savedIncomes - savedExpenses;
+        const netSaved = netTransfers - savedExpenses;
         const goal = budget.amount || 0;
         const percentage = goal > 0 ? Math.min((netSaved / goal) * 100, 100) : 0;
         const status =
@@ -204,7 +199,7 @@ export const checkMonthlyTriggers = async (
 
   if (day === 20 && topCategory) {
     const categoryMessage = `Vous avez principalement dépensé dans ${topCategory[0]} ce mois-ci.`;
-    if (!isSentToday("principalement dépensé dans")) {
+    if (!isSentToday('principalement dépensé dans')) {
       await addNotifications(userId, {
         message: categoryMessage,
         type: 'expense',
@@ -220,7 +215,7 @@ export const checkMonthlyTriggers = async (
       'fr-FR',
       { month: 'long' }
     )}.`;
-    if (!isSentToday("vos revenus mensuels pour")) {
+    if (!isSentToday('vos revenus mensuels pour')) {
       await addNotifications(userId, {
         message: reminderMessage,
         type: 'income',
@@ -236,7 +231,7 @@ export const checkMonthlyTriggers = async (
       'fr-FR',
       { month: 'long' }
     )}.`;
-    if (!isSentToday("vos dépenses tout au long du mois")) {
+    if (!isSentToday('vos dépenses tout au long du mois')) {
       await addNotifications(userId, {
         message: reminderMessage,
         type: 'expense',

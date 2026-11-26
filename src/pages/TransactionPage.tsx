@@ -1,11 +1,13 @@
 import { endOfMonth, format, startOfMonth, subMonths } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Calendar, ChevronLeft, Filter, Search } from 'lucide-react';
+import { Calendar, Filter, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
 import Table from '../components/table/Table';
+import PageWrapper from '../components/layout/PageWrapper';
+import { GlassCard } from '../components/ui';
 import { useExpenseStore } from '../stores/expenseStore';
 import { useIncomeStore } from '../stores/incomeStore';
+import { useTransferStore } from '../stores/transferStore';
 import { formatCurrency } from '../utils';
 
 type DateRange = {
@@ -14,12 +16,12 @@ type DateRange = {
 };
 
 const TransactionPage = () => {
-  const navigate = useNavigate();
   const { expenses } = useExpenseStore();
   const { incomes } = useIncomeStore();
+  const { transfers } = useTransferStore();
 
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<'all' | 'expense' | 'income'>('all');
+  const [filter, setFilter] = useState<'all' | 'expense' | 'income' | 'transfer'>('all');
   const [sortBy, setSortBy] = useState<'date' | 'amount'>('date');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [dateRange, setDateRange] = useState<DateRange>({
@@ -58,22 +60,34 @@ const TransactionPage = () => {
   };
 
   // Filtrer et trier les transactions
-  const { filteredExpenses, filteredIncomes, totalExpenses, totalIncomes } = useMemo(() => {
+  const { filteredExpenses, filteredIncomes, filteredTransfers, totalExpenses, totalIncomes } = useMemo(() => {
     const lowerSearch = search.toLowerCase();
 
-    const filterBySearch = <T extends { name: string; date: string }>(items: T[]) =>
-      items.filter(
-        item =>
-          item.name.toLowerCase().includes(lowerSearch) &&
+    const filterBySearch = <T extends { date: string; amount?: number }>(
+      items: T[]
+    ): T[] =>
+      items.filter(item => {
+        const title =
+          'source' in item && typeof item.source === 'string'
+            ? item.source
+            : 'name' in item && typeof item.name === 'string'
+              ? item.name
+              : 'description' in item && typeof item.description === 'string'
+                ? item.description
+                : '';
+        return (
+          title.toLowerCase().includes(lowerSearch) &&
           (!dateRange.startDate || new Date(item.date) >= dateRange.startDate) &&
           (!dateRange.endDate || new Date(item.date) <= dateRange.endDate)
-      );
+        );
+      });
 
-    let exp = filterBySearch(expenses);
-    let inc = filterBySearch(incomes);
+    const exp = filterBySearch(expenses);
+    const inc = filterBySearch(incomes);
+    const trf = filterBySearch(transfers);
 
     // Trier les transactions
-    const sorter = <T extends { date: string; amount: number }>(a: T, b: T) => {
+    const sorter = <T extends { date: string; amount?: number }>(a: T, b: T) => {
       if (sortBy === 'date') {
         const dateA = new Date(a.date).getTime();
         const dateB = new Date(b.date).getTime();
@@ -88,98 +102,87 @@ const TransactionPage = () => {
 
     exp.sort(sorter);
     inc.sort(sorter);
+    trf.sort(sorter);
 
     // Calculer les totaux
-    const totalExp = exp.reduce((sum, e) => sum + e.amount, 0);
-    const totalInc = inc.reduce((sum, i) => sum + i.amount, 0);
+    const totalExp = exp.reduce((sum, e) => sum + (e.amount || 0), 0);
+    const totalInc = inc.reduce((sum, i) => sum + (i.amount || 0), 0);
 
     return {
       filteredExpenses: exp,
       filteredIncomes: inc,
+      filteredTransfers: trf,
       totalExpenses: totalExp,
       totalIncomes: totalInc,
     };
-  }, [search, expenses, incomes, dateRange, sortBy, sortOrder]);
+  }, [search, expenses, incomes, transfers, dateRange, sortBy, sortOrder]);
 
   const displayedExpenses = filter === 'all' || filter === 'expense' ? filteredExpenses : [];
   const displayedIncomes = filter === 'all' || filter === 'income' ? filteredIncomes : [];
+  const displayedTransfers = filter === 'all' || filter === 'transfer' ? filteredTransfers : [];
   const balance = totalIncomes - totalExpenses;
 
   return (
-    <main className="min-h-screen px-4 py-6 space-y-6 md:px-8 lg:px-12 text-[#1f1f1f] dark:text-neutral-100 transition-colors duration-500">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-        <div className="flex items-center gap-4">
-          <button
-            onClick={() => navigate(-1)}
-            className="p-2.5 bg-neutral-100 dark:bg-neutral-800 rounded-full hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors"
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold">Transactions</h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              Gérez et suivez toutes vos transactions
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Filtres de période - Restored for better UX */}
+    <PageWrapper
+      title="Journal des Opérations"
+      description="Consultez et filtrez l'historique complet de vos dépenses et revenus."
+    >
+      {/* Filtres de période */}
       <div className="flex flex-wrap gap-2 mb-6">
         <button
           onClick={() => handlePeriodChange('thisMonth')}
-          className={`px-4 py-2 text-xs font-bold rounded-full transition-all ${
+          className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
             selectedPeriod === 'thisMonth'
               ? 'bg-[#3170dd] text-white shadow-md shadow-blue-500/20'
-              : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800'
+              : 'bg-white/80 dark:bg-white/5 text-neutral-600 dark:text-neutral-400 border border-neutral-200/80 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-white/10'
           }`}
         >
-          CE MOIS
+          Ce mois-ci
         </button>
         <button
           onClick={() => handlePeriodChange('lastMonth')}
-          className={`px-4 py-2 text-xs font-bold rounded-full transition-all ${
+          className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
             selectedPeriod === 'lastMonth'
               ? 'bg-[#3170dd] text-white shadow-md shadow-blue-500/20'
-              : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800'
+              : 'bg-white/80 dark:bg-white/5 text-neutral-600 dark:text-neutral-400 border border-neutral-200/80 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-white/10'
           }`}
         >
-          MOIS DERNIER
+          Mois dernier
         </button>
       </div>
 
       {/* Cartes de résumé */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white dark:bg-neutral-900 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm">
-          <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">
-            Dépenses
+        <GlassCard className="p-5 rounded-2xl border border-neutral-200/80 dark:border-white/10">
+          <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">
+            Total Dépenses
           </div>
-          <div className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">
+          <div className="text-2xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
             {formatCurrency(totalExpenses)}
           </div>
-        </div>
-        <div className="bg-white dark:bg-neutral-900 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm">
-          <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">
-            Revenus
+        </GlassCard>
+        <GlassCard className="p-5 rounded-2xl border border-neutral-200/80 dark:border-white/10">
+          <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">
+            Total Revenus
           </div>
-          <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+          <div className="text-2xl font-bold text-[#3170dd] dark:text-blue-400 tracking-tight">
             {formatCurrency(totalIncomes)}
           </div>
-        </div>
-        <div className="bg-white dark:bg-neutral-900 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm">
-          <div className="text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">
-            Solde
+        </GlassCard>
+        <GlassCard className="p-5 rounded-2xl border border-neutral-200/80 dark:border-white/10">
+          <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">
+            Solde Net
           </div>
           <div
-            className={`text-2xl font-bold ${balance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}
+            className={`text-2xl font-bold tracking-tight ${balance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}
           >
             {formatCurrency(balance)}
           </div>
-        </div>
+        </GlassCard>
       </div>
 
       {/* Barre de contrôle */}
-      <div className="bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-4">
+      <GlassCard className="p-5 rounded-2xl border border-neutral-200/80 dark:border-white/10 shadow-sm space-y-4 mb-6">
         <div className="flex flex-col lg:flex-row lg:items-center gap-4">
           <div className="relative flex-1">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -322,21 +325,28 @@ const TransactionPage = () => {
           >
             REVENUS
           </button>
+          <button
+            onClick={() => setFilter('transfer')}
+            className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all ${
+              filter === 'transfer'
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+                : 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/30'
+            }`}
+          >
+            TRANSFERTS
+          </button>
         </div>
-      </div>
+      </GlassCard>
 
       {/* Tableau des transactions */}
-      <div className="bg-white dark:bg-neutral-800 rounded-lg shadow overflow-hidden">
-        <div className="overflow-x-auto">
-          <Table
-            expenses={displayedExpenses}
-            incomes={displayedIncomes}
-            showCategory={true}
-            showActions={true}
-          />
-        </div>
-      </div>
-    </main>
+      <Table
+        expenses={displayedExpenses}
+        incomes={displayedIncomes}
+        transfers={displayedTransfers}
+        showCategory={true}
+        showActions={true}
+      />
+    </PageWrapper>
   );
 };
 

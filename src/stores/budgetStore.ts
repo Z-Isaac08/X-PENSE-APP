@@ -7,8 +7,13 @@ export interface BudgetInterface {
   id: string;
   name: string;
   type: BudgetType;
-  amount?: number; // Optionnel - requis seulement si type = 'capped' ou 'savings'
+  amount?: number; // Plafond de dépense ou cible d'épargne
   createdAt?: string;
+  isFixedCharge?: boolean;
+  isMonthlyGoal?: boolean;
+  iconName?: string;
+  colorId?: string;
+  colorHex?: string;
 }
 
 interface BudgetStore {
@@ -16,7 +21,11 @@ interface BudgetStore {
   addBudget: (userId: string, budget: Omit<BudgetInterface, 'id'>) => Promise<void>;
   getAllBudgets: (userId: string) => Promise<void>;
   deleteBudget: (userId: string, budgetId: string) => Promise<void>;
-  updateBudget: (userId: string, budgetId: string, budget: Partial<Omit<BudgetInterface, 'id' | 'createdAt'>>) => Promise<void>;
+  updateBudget: (
+    userId: string,
+    budgetId: string,
+    budget: Partial<Omit<BudgetInterface, 'id' | 'createdAt'>>
+  ) => Promise<void>;
   deleteAllBudgets: (userId: string) => Promise<void>;
   getBudgetById: (budgetId: string | undefined) => BudgetInterface | null;
   verifyBudgetName: () => string[];
@@ -27,12 +36,11 @@ export const useBudgetStore = create<BudgetStore>((set, get) => ({
 
   addBudget: async (userId, budget) => {
     try {
-      // Validation : si type = 'capped' ou 'savings', amount doit être fourni
       if (
         (budget.type === 'capped' || budget.type === 'savings') &&
         (budget.amount === undefined || budget.amount === null)
       ) {
-        throw new Error("Le montant est obligatoire pour un budget plafonné ou d'épargne");
+        throw new Error('Un montant est obligatoire pour ce type de catégorie');
       }
 
       const budgetsRef = collection(db, 'users', userId, 'budgets');
@@ -107,11 +115,11 @@ export const useBudgetStore = create<BudgetStore>((set, get) => ({
         (updatedBudget.type === 'capped' || updatedBudget.type === 'savings') &&
         (updatedBudget.amount === undefined || updatedBudget.amount === null)
       ) {
-        throw new Error("Le montant est obligatoire pour un budget plafonné ou d'épargne");
+        throw new Error('Un montant est obligatoire pour ce type de catégorie');
       }
 
       const docRef = doc(db, 'users', userId, 'budgets', budgetId);
-      
+
       const budgetData: any = { ...updatedBudget };
       if (budgetData.amount !== undefined && budgetData.amount !== null) {
         budgetData.amount = Number(budgetData.amount);

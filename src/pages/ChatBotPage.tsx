@@ -1,10 +1,11 @@
-import { Check, X } from "lucide-react";
+import { Bot, Check, Sparkles, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 import MessageInput from "../components/chat/MessageInput";
 import { useChatStore } from "../stores/chatStore";
 import { useUserStore } from "../stores/userStore";
 import { useCurrencyStore } from "../stores/currencyStore";
+import SEO from "../components/SEO";
 
 const ChatBotPage = () => {
   const { user } = useUserStore();
@@ -37,73 +38,63 @@ const ChatBotPage = () => {
   }, [messages]);
 
   return (
-    <div className="flex flex-col h-screen dark:bg-neutral-900 transition-colors duration-500">
-      <header className="flex-shrink-0 px-6 py-6 md:px-8 border-b border-neutral-200 dark:border-neutral-700">
-        <h1 className="text-3xl md:text-4xl font-bold text-[#1f1f1f] dark:text-neutral-100">
-          Bot – Assistant Financier
-        </h1>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-2">
-          Posez vos questions sur vos finances personnelles
-        </p>
+    <div className="flex flex-col h-[calc(100vh-4.5rem)] bg-neutral-50/50 dark:bg-neutral-950 transition-colors duration-500 relative overflow-hidden">
+      <SEO
+        title="Assistant IA - Xpense"
+        description="Posez vos questions sur vos finances personnelles à votre assistant IA."
+      />
+
+      {/* Ambient background glow */}
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#3170dd]/10 dark:bg-[#3170dd]/15 rounded-full blur-3xl pointer-events-none -z-10" />
+
+      <header className="flex-shrink-0 px-6 py-5 md:px-8 border-b border-neutral-200/80 dark:border-white/10 bg-white/70 dark:bg-neutral-900/70 backdrop-blur-xl flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#3170dd] to-[#1e5bbf] flex items-center justify-center text-white shadow-lg shadow-[#3170dd]/20">
+            <Bot size={20} />
+          </div>
+          <div>
+            <h1 className="text-xl md:text-2xl font-extrabold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+              Assistant Financier
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#3170dd]/10 text-[#3170dd] border border-[#3170dd]/20">
+                <Sparkles size={10} /> IA
+              </span>
+            </h1>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              Analyses, conseils budgétaires et suivi intelligent
+            </p>
+          </div>
+        </div>
       </header>
 
-      <div className="flex-1 overflow-hidden">
-        <div className="h-full overflow-y-auto px-6 py-4 md:px-8">
+      <div className="flex-1 overflow-hidden relative">
+        <div className="h-full overflow-y-auto px-6 py-6 md:px-8 max-w-4xl mx-auto">
           {messages.length === 0 ? (
-            <div className="flex items-center justify-center h-full">
-              <div className="text-center">
-                <div className="w-16 h-16 mx-auto mb-4 bg-[#3170dd] rounded-full flex items-center justify-center">
-                  <svg
-                    className="w-8 h-8 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                    />
-                  </svg>
+            <div className="flex items-center justify-center h-full min-h-[400px]">
+              <div className="text-center max-w-md">
+                <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-tr from-[#3170dd] to-blue-400 rounded-3xl flex items-center justify-center shadow-xl shadow-[#3170dd]/25">
+                  <Bot size={32} className="text-white" />
                 </div>
-                <h3 className="text-lg font-semibold text-neutral-800 dark:text-neutral-200 mb-2">
-                  Commencez une conversation
+                <h3 className="text-xl font-bold text-neutral-800 dark:text-neutral-100 mb-2">
+                  Comment puis-je vous aider aujourd'hui ?
                 </h3>
-                <p className="text-neutral-600 dark:text-neutral-400 max-w-md mx-auto">
-                  Posez des questions sur vos finances, demandez des analyses ou
-                  des conseils personnalisés.
+                <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-6 leading-relaxed">
+                  Posez vos questions sur vos dépenses récentes, obtenez des conseils pour économiser ou analysez la répartition de vos charges.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-2 justify-center">
-                  <button
-                    onClick={() =>
-                      handleSuggestion("Combien j'ai dépensé ce mois ?")
-                    }
-                    disabled={isLoading}
-                    className="px-4 py-2 bg-neutral-100 dark:bg-neutral-800 rounded-lg text-sm hover:bg-neutral-200 dark:hover:bg-neutral-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Combien j'ai dépensé ce mois ?
-                  </button>
-                  <button
-                    onClick={() => handleSuggestion("Analyse mes finances")}
-                    disabled={isLoading}
-                    className="px-4 py-2 bg-neutral-100 dark:bg-neutral-800 rounded-lg text-sm hover:bg-neutral-200 dark:hover:bg-neutral-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Analyse mes finances
-                  </button>
-                  <button
-                    onClick={() =>
-                      handleSuggestion(
-                        currency === "EUR"
-                          ? "Comment économiser 200 € ?"
-                          : "Comment économiser 200 FCFA ?"
-                      )
-                    }
-                    disabled={isLoading}
-                    className="px-4 py-2 bg-neutral-100 dark:bg-neutral-800 rounded-lg text-sm hover:bg-neutral-200 dark:hover:bg-neutral-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Comment économiser {currency === "EUR" ? "200 €" : "200 FCFA"} ?
-                  </button>
+                <div className="flex flex-wrap gap-2 justify-center">
+                  {[
+                    "Combien j'ai dépensé ce mois ?",
+                    "Analyse mes finances",
+                    currency === "EUR" ? "Comment économiser 200 € ?" : "Comment économiser 200 FCFA ?",
+                  ].map((sug, i) => (
+                    <button
+                      key={i}
+                      onClick={() => handleSuggestion(sug)}
+                      disabled={isLoading}
+                      className="px-4 py-2.5 bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-white/10 rounded-2xl text-xs font-semibold hover:border-[#3170dd] hover:text-[#3170dd] dark:hover:border-[#3170dd] transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed text-neutral-700 dark:text-neutral-300"
+                    >
+                      {sug}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
@@ -117,10 +108,10 @@ const ChatBotPage = () => {
                   }`}
                 >
                   <div
-                    className={`max-w-[70%] md:max-w-[60%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${
+                    className={`max-w-[80%] md:max-w-[70%] px-5 py-3.5 rounded-3xl text-sm leading-relaxed shadow-sm ${
                       msg.role === "user"
-                        ? "bg-[#3170dd] text-white rounded-br-md"
-                        : "bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 rounded-bl-md"
+                        ? "bg-[#3170dd] text-white rounded-br-sm shadow-[#3170dd]/20"
+                        : "bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-white/10 text-neutral-800 dark:text-neutral-200 rounded-bl-sm"
                     }`}
                   >
                     <div className="prose prose-sm dark:prose-invert max-w-none">
@@ -131,7 +122,7 @@ const ChatBotPage = () => {
 
                     {/* Boutons d'action si présents */}
                     {msg.actions && msg.actions.length > 0 && (
-                      <div className="mt-3 space-y-2">
+                      <div className="mt-3 pt-3 border-t border-neutral-200/60 dark:border-white/10 space-y-2">
                         {msg.actions.map((action) => (
                           <div
                             key={action.id}
@@ -142,7 +133,7 @@ const ChatBotPage = () => {
                                 user && confirmAction(action.id, user.id)
                               }
                               disabled={isLoading}
-                              className="flex items-center gap-2 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded text-xs font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition disabled:opacity-50 cursor-pointer shadow-sm"
                             >
                               <Check size={14} />
                               Confirmer
@@ -150,7 +141,7 @@ const ChatBotPage = () => {
                             <button
                               onClick={() => cancelAction(action.id)}
                               disabled={isLoading}
-                              className="flex items-center gap-2 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold transition disabled:opacity-50 cursor-pointer shadow-sm"
                             >
                               <X size={14} />
                               Annuler
@@ -164,10 +155,10 @@ const ChatBotPage = () => {
                     )}
 
                     <div
-                      className={`text-xs mt-2 opacity-70 ${
+                      className={`text-[10px] font-medium mt-2 opacity-70 ${
                         msg.role === "user"
-                          ? "text-blue-100"
-                          : "text-neutral-500 dark:text-neutral-400"
+                          ? "text-blue-100 text-right"
+                          : "text-neutral-400"
                       }`}
                     >
                       {new Date(msg.date).toLocaleTimeString("fr-FR", {
@@ -184,8 +175,8 @@ const ChatBotPage = () => {
         </div>
       </div>
 
-      <div className="flex-shrink-0 border-t border-neutral-200 dark:border-neutral-700 dark:bg-neutral-900">
-        <div className="px-6 py-4 md:px-8">
+      <div className="flex-shrink-0 border-t border-neutral-200/80 dark:border-white/10 bg-white/70 dark:bg-neutral-900/70 backdrop-blur-xl">
+        <div className="px-6 py-4 md:px-8 max-w-4xl mx-auto">
           <MessageInput />
         </div>
       </div>

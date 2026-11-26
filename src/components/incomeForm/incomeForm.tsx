@@ -3,55 +3,60 @@ import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { useBudgetStore, type BudgetInterface } from '../../stores/budgetStore';
 import { useExpenseStore } from '../../stores/expenseStore';
+import { useFixedChargeStore } from '../../stores/fixedChargeStore';
 import { useIncomeStore } from '../../stores/incomeStore';
+import { useTransferStore } from '../../stores/transferStore';
 import { useUserStore } from '../../stores/userStore';
 import { cleanAmountInput, formatAmountInput } from '../../utils';
-import { checkSavingsMilestones } from '../notifications/checkSavingsMilestones';
-import HeaderForm from '../ui/HeaderForm';
+import { runNotificationEngine } from '../notifications/notificationEngine';
+import { Button, Card } from '../ui';
 
-const IncomeForm = ({ budget }: { budget: BudgetInterface | null }) => {
+const IncomeForm = ({
+  bare = false,
+}: {
+  budget?: BudgetInterface | null;
+  bare?: boolean;
+}) => {
   const [newIncome, setNewIncome] = useState({
     name: '',
     amount: '',
-    budgetId: budget ? budget.id : '',
   });
   const { addIncome } = useIncomeStore();
-  const { budgets } = useBudgetStore();
   const { user } = useUserStore();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (
-      newIncome.name.trim() === '' ||
-      newIncome.amount.trim() === '' ||
-      newIncome.budgetId.trim() === ''
-    ) {
-      toast.error('Veuillez entrer le nom, le montant et la catégorie du revenu.');
+    if (newIncome.name.trim() === '' || newIncome.amount.trim() === '') {
+      toast.error('Veuillez entrer la source et le montant du revenu.');
       return;
     }
 
     try {
-      const income = {
-        name: newIncome.name,
+      const incomeData = {
+        source: newIncome.name.trim(),
         amount: cleanAmountInput(newIncome.amount),
-        budget: newIncome.budgetId,
         date: new Date().toISOString(),
       };
-      await addIncome(user!.id, income);
-      toast.success('Revenu ajouté avec succès !');
+      await addIncome(user!.id, incomeData);
 
-      // Check milestones for savings budget
-      // Get the target budget
-      const targetBudget = budget || budgets.find(b => b.id === newIncome.budgetId);
-      if (targetBudget && targetBudget.type === 'savings') {
-        // Fetch fresh data
-        const currentIncomes = useIncomeStore.getState().incomes;
-        const currentExpenses = useExpenseStore.getState().expenses;
-        await checkSavingsMilestones(user!.id, targetBudget, currentExpenses, currentIncomes);
-      }
+      // Moteur unifié de notification
+      const currentBudgets = useBudgetStore.getState().budgets;
+      const currentIncomes = useIncomeStore.getState().incomes;
+      const currentExpenses = useExpenseStore.getState().expenses;
+      const currentTransfers = useTransferStore.getState().transfers;
+      const currentFixed = useFixedChargeStore.getState().fixedCharges;
 
-      // Réinitialiser le formulaire ou mettre à jour l'interface utilisateur si nécessaire
-      setNewIncome({ name: '', amount: '', budgetId: '' });
+      await runNotificationEngine(
+        user!.id,
+        currentExpenses,
+        currentIncomes,
+        currentBudgets,
+        currentTransfers,
+        currentFixed
+      );
+
+      toast.success('Revenu ajouté avec succès au Pot Commun !');
+      setNewIncome({ name: '', amount: '' });
     } catch (error) {
       console.error(error);
       toast.error("Erreur lors de l'ajout du revenu.");
@@ -59,51 +64,61 @@ const IncomeForm = ({ budget }: { budget: BudgetInterface | null }) => {
   };
 
   return (
-    <div className="mt-8 p-6 border-2 border-dashed text-[#1f1f1f] dark:text-neutral-100 border-neutral-700 rounded-lg relative w-full">
+      <Card
+        className={
+          bare
+            ? 'w-full h-full flex flex-col justify-between bg-white/40 dark:bg-white/5 backdrop-blur-md border border-neutral-200/60 dark:border-white/10 p-6 md:p-7 rounded-3xl shadow-sm'
+            : 'w-full h-full flex flex-col justify-between p-6 md:p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-xl'
+        }
+      >
       <form className="flex flex-col h-full justify-between gap-5" onSubmit={handleSubmit}>
-        <HeaderForm title="Nouveau revenu" />
-        <input
-          type="text"
-          className="w-full h-12 sm:h-14 text-center placeholder-neutral-400 sm:text-left rounded border-[1.8px] border-neutral-400 bg-transparent px-4 text-base md:text-lg focus:border-none focus:ring-2 focus:ring-[#3170dd] focus:outline-none transition-all"
-          value={newIncome.name}
-          placeholder="Source du revenu"
-          onChange={e => setNewIncome({ ...newIncome, name: e.target.value })}
-          required
-        />
-        <input
-          type="text"
-          className="w-full h-12 sm:h-14 text-center placeholder-neutral-400 sm:text-left rounded border-[1.8px] border-neutral-400 bg-transparent px-4 text-base md:text-lg focus:border-none focus:ring-2 focus:ring-[#3170dd] focus:outline-none transition-all"
-          value={newIncome.amount}
-          placeholder="Montant"
-          onChange={e => setNewIncome({ ...newIncome, amount: formatAmountInput(e.target.value) })}
-          required
-        />
-        {!budget && (
-          <select
-            className="w-full h-12 sm:h-14 text-center placeholder-neutral-400 sm:text-left rounded border-[1.8px] border-neutral-400 bg-transparent px-4 text-base md:text-lg focus:border-none focus:ring-2 focus:ring-[#3170dd] focus:outline-none transition-all"
-            value={newIncome.budgetId}
-            onChange={e => setNewIncome({ ...newIncome, budgetId: e.target.value })}
-          >
-            <option value="" disabled>
-              Sélectionner un budget
-            </option>
-            {budgets.map(budget => (
-              <option key={budget.id} value={budget.id} className="text-[#1f1f1f]">
-                {budget.name}
-              </option>
-            ))}
-          </select>
-        )}
+        <div>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-500 block mb-1">
+            Entrée d’argent • Pot Commun
+          </span>
+          <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">
+            Nouveau revenu
+          </h2>
+        </div>
 
-        <button
-          className="flex items-center justify-center gap-2 px-4 py-3 bg-[#1f1f1f] hover:opacity-90 text-white rounded cursor-pointer transition-colors"
-          type="submit"
-        >
-          <CirclePlus />
-          <span className="text">Ajouter revenu</span>
-        </button>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5 ml-1">
+              Source du revenu
+            </label>
+            <input
+              type="text"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-transparent transition-all"
+              value={newIncome.name}
+              placeholder="Ex : Salaire, Bourse, Freelance, Cadeau..."
+              onChange={e => setNewIncome({ ...newIncome, name: e.target.value })}
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5 ml-1">
+              Montant
+            </label>
+            <input
+              type="text"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-transparent transition-all"
+              value={newIncome.amount}
+              placeholder="0,00"
+              onChange={e =>
+                setNewIncome({ ...newIncome, amount: formatAmountInput(e.target.value) })
+              }
+              required
+            />
+          </div>
+        </div>
+
+        <Button variant="success" className="w-full h-12 mt-2 font-bold" type="submit">
+          <CirclePlus className="w-5 h-5" />
+          <span>Ajouter au Reste à Vivre</span>
+        </Button>
       </form>
-    </div>
+    </Card>
   );
 };
 

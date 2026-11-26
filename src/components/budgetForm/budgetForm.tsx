@@ -1,10 +1,12 @@
-import { CirclePlus } from 'lucide-react';
+import { CirclePlus, ShieldCheck, Target, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { useBudgetStore, type BudgetType } from '../../stores/budgetStore';
 import { useUserStore } from '../../stores/userStore';
 import { cleanAmountInput, formatAmountInput } from '../../utils';
+import { Button } from '../ui/button';
 import HeaderForm from '../ui/HeaderForm';
+import { Input } from '../ui/input';
 
 const BudgetForm = ({
   standalone = true,
@@ -15,6 +17,7 @@ const BudgetForm = ({
 }) => {
   const [newBudget, setNewBudget] = useState({ name: '', amount: '' });
   const [budgetType, setBudgetType] = useState<BudgetType>('capped');
+  const [loading, setLoading] = useState(false);
   const { verifyBudgetName, addBudget } = useBudgetStore();
   const { user } = useUserStore();
 
@@ -26,30 +29,29 @@ const BudgetForm = ({
       return;
     }
 
-    // Validation : si type = 'capped' ou 'savings', amount est obligatoire
     if ((budgetType === 'capped' || budgetType === 'savings') && newBudget.amount.trim() === '') {
       toast.error(
         budgetType === 'capped'
-          ? 'Veuillez entrer le montant du budget plafonné.'
+          ? 'Veuillez définir le plafond de dépense.'
           : "Veuillez entrer le montant de l'objectif d'épargne."
       );
       return;
     }
 
     try {
+      setLoading(true);
       const names = verifyBudgetName();
 
-      if (names.includes(newBudget.name)) {
+      if (names.some(n => n.toLowerCase() === newBudget.name.trim().toLowerCase())) {
         toast.error('Catégorie existante');
         return;
       }
 
       const budget: any = {
-        name: newBudget.name,
+        name: newBudget.name.trim(),
         type: budgetType,
       };
 
-      // Ajouter amount seulement si type = 'capped' ou 'savings'
       if (budgetType === 'capped' || budgetType === 'savings') {
         budget.amount = cleanAmountInput(newBudget.amount);
       }
@@ -61,99 +63,132 @@ const BudgetForm = ({
       if (onSuccess) onSuccess();
     } catch (error) {
       toast.error("Erreur lors de l'ajout du budget.");
+    } finally {
+      setLoading(false);
     }
   };
 
+  const typeOptions: { id: BudgetType; label: string; desc: string; icon: any }[] = [
+    {
+      id: 'capped',
+      label: 'Budget plafonné',
+      desc: 'Fixez une limite de dépenses, sans réserver d’argent',
+      icon: ShieldCheck,
+    },
+    {
+      id: 'tracking',
+      label: 'Suivi libre',
+      desc: 'Suivez vos dépenses sans contrainte',
+      icon: TrendingUp,
+    },
+    {
+      id: 'savings',
+      label: 'Objectif d’épargne',
+      desc: 'Cagnotte avec montant cible à atteindre',
+      icon: Target,
+    },
+  ];
+
   return (
     <div
-      className={`${standalone ? 'mt-8 p-6 border-2 border-dashed border-neutral-700 rounded-lg' : ''} text-[#1f1f1f] dark:text-neutral-100 relative w-full`}
+      className={`${
+        standalone
+          ? 'mt-8 p-6 bg-white/70 dark:bg-neutral-900/70 backdrop-blur-xl border border-neutral-200/80 dark:border-white/10 rounded-3xl shadow-sm'
+          : ''
+      } text-[#1f1f1f] dark:text-neutral-100 relative w-full`}
     >
-      <form className="flex flex-col h-full justify-between gap-5" onSubmit={handleSubmit}>
+      <form className="flex flex-col h-full justify-between gap-6" onSubmit={handleSubmit}>
         {standalone && <HeaderForm title="Nouvelle catégorie" />}
 
-        {/* Sélecteur de type */}
-        <div className="space-y-4">
-          <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+        {/* Sélecteur de type sous forme de cartes élégantes */}
+        <div className="space-y-3">
+          <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
             Type de catégorie
           </label>
-          <div className="flex flex-col gap-2">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="budgetType"
-                value="capped"
-                checked={budgetType === 'capped'}
-                onChange={e => setBudgetType(e.target.value as BudgetType)}
-                className="w-4 h-4 text-[#3170dd] focus:ring-[#3170dd]"
-              />
-              <span className="text-sm font-medium">Budget plafonné</span>
-            </label>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 pl-6 mb-2">
-              Vous serez alerté lorsque vous approcherez ou dépasserez ce montant.
-            </p>
-
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="budgetType"
-                value="tracking"
-                checked={budgetType === 'tracking'}
-                onChange={e => setBudgetType(e.target.value as BudgetType)}
-                className="w-4 h-4 text-[#3170dd] focus:ring-[#3170dd]"
-              />
-              <span className="text-sm font-medium">Catégorie de suivi</span>
-            </label>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 pl-6 mb-2">
-              Aucune limite. Suivez simplement vos dépenses.
-            </p>
-
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="budgetType"
-                value="savings"
-                checked={budgetType === 'savings'}
-                onChange={e => setBudgetType(e.target.value as BudgetType)}
-                className="w-4 h-4 text-[#3170dd] focus:ring-[#3170dd]"
-              />
-              <span className="text-sm font-medium">Objectif d'épargne</span>
-            </label>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 pl-6">
-              Définissez un montant cible à atteindre.
-            </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {typeOptions.map(opt => {
+              const Icon = opt.icon;
+              const isSelected = budgetType === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setBudgetType(opt.id)}
+                  className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                    isSelected
+                      ? 'border-[#3170dd] bg-[#3170dd]/10 dark:bg-[#3170dd]/15 shadow-sm ring-1 ring-[#3170dd]/30'
+                      : 'border-neutral-200/80 dark:border-white/10 bg-white/50 dark:bg-white/[0.02] hover:border-neutral-300 dark:hover:border-white/20'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <Icon
+                      size={16}
+                      className={isSelected ? 'text-[#3170dd]' : 'text-neutral-400'}
+                    />
+                    <span
+                      className={`text-xs font-bold ${
+                        isSelected
+                          ? 'text-[#3170dd] dark:text-white'
+                          : 'text-neutral-700 dark:text-neutral-300'
+                      }`}
+                    >
+                      {opt.label}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-tight">
+                    {opt.desc}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <input
-          type="text"
-          value={newBudget.name}
-          placeholder="Nom de catégorie"
-          onChange={e => setNewBudget({ ...newBudget, name: e.target.value })}
-          required
-          className="w-full h-12 sm:h-14 text-center placeholder-neutral-400 sm:text-left rounded border-[1.8px] border-neutral-400 bg-transparent px-4 text-base md:text-lg focus:border-none focus:ring-2 focus:ring-[#3170dd] focus:outline-none transition-all"
-        />
-
-        {/* Champ montant conditionnel */}
-        {(budgetType === 'capped' || budgetType === 'savings') && (
-          <input
+        {/* Champ nom */}
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+            Nom de la catégorie *
+          </label>
+          <Input
             type="text"
-            value={newBudget.amount}
-            placeholder={budgetType === 'capped' ? 'Montant maximum' : 'Objectif à atteindre'}
-            onChange={e =>
-              setNewBudget({ ...newBudget, amount: formatAmountInput(e.target.value) })
-            }
+            value={newBudget.name}
+            placeholder="Ex: Alimentation, Transports, Loisirs..."
+            onChange={e => setNewBudget({ ...newBudget, name: e.target.value })}
             required
-            className="w-full h-12 sm:h-14 text-center placeholder-neutral-400 sm:text-left rounded border-[1.8px] border-neutral-400 bg-transparent px-4 text-base md:text-lg focus:border-none focus:ring-2 focus:ring-[#3170dd] focus:outline-none transition-all"
+            className="h-12"
           />
+        </div>
+
+        {(budgetType === 'capped' || budgetType === 'savings') && (
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+              {budgetType === 'capped' ? 'Plafond de dépense *' : 'Objectif cible *'}
+            </label>
+            <Input
+              type="text"
+              value={newBudget.amount}
+              placeholder={
+                budgetType === 'capped' ? 'Montant maximum (ex: 300)' : 'Montant cible (ex: 1000)'
+              }
+              onChange={e =>
+                setNewBudget({ ...newBudget, amount: formatAmountInput(e.target.value) })
+              }
+              required
+              className="h-12"
+            />
+          </div>
         )}
 
-        <button
+        <Button
           type="submit"
-          className="flex items-center justify-center gap-2 px-4 py-3 bg-[#1f1f1f] hover:opacity-90 text-white cursor-pointer rounded transition-colors"
+          variant="glow"
+          size="lg"
+          isLoading={loading}
+          className="w-full gap-2 text-sm font-bold mt-2"
         >
-          <CirclePlus size={20} />
-          <span>Créer catégorie</span>
-        </button>
+          <CirclePlus size={18} />
+          <span>Créer la catégorie</span>
+        </Button>
       </form>
     </div>
   );
