@@ -112,10 +112,11 @@ const ExpenseForm = ({
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+            <label htmlFor="expenseform-description" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Description
             </label>
             <input
+              id="expenseform-description"
               type="text"
               className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
               value={newExpense.name}
@@ -126,10 +127,11 @@ const ExpenseForm = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+            <label htmlFor="expenseform-montant" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Montant
             </label>
             <input
+              id="expenseform-montant"
               type="text"
               className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
               value={newExpense.amount}
@@ -143,10 +145,11 @@ const ExpenseForm = ({
 
           {!budget && (
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+              <label htmlFor="expenseform-categorie-associee-facultatif" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
                 Catégorie associée (facultatif)
               </label>
               <select
+                id="expenseform-categorie-associee-facultatif"
                 className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all cursor-pointer"
                 value={newExpense.budgetId}
                 onChange={e => setNewExpense({ ...newExpense, budgetId: e.target.value })}

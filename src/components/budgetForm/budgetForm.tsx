@@ -102,10 +102,10 @@ const BudgetForm = ({
 
         {/* Sélecteur de type sous forme de cartes élégantes */}
         <div className="space-y-3">
-          <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <p id="budgetform-type-de-categorie-groupe" className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Type de catégorie
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          </p>
+          <div role="group" aria-labelledby="budgetform-type-de-categorie-groupe" className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {typeOptions.map(opt => {
               const Icon = opt.icon;
               const isSelected = budgetType === opt.id;
@@ -113,6 +113,7 @@ const BudgetForm = ({
                 <button
                   key={opt.id}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => setBudgetType(opt.id)}
                   className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
                     isSelected
@@ -146,10 +147,11 @@ const BudgetForm = ({
 
         {/* Champ nom */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+          <label htmlFor="budgetform-nom-de-la-categorie" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
             Nom de la catégorie *
           </label>
           <Input
+            id="budgetform-nom-de-la-categorie"
             type="text"
             value={newBudget.name}
             placeholder="Ex: Alimentation, Transports, Loisirs..."
@@ -161,10 +163,11 @@ const BudgetForm = ({
 
         {(budgetType === 'capped' || budgetType === 'savings') && (
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+            <label htmlFor="budgetform-champ" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
               {budgetType === 'capped' ? 'Plafond de dépense *' : 'Objectif cible *'}
             </label>
             <Input
+              id="budgetform-champ"
               type="text"
               value={newBudget.amount}
               placeholder={

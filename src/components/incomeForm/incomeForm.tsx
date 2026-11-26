@@ -83,10 +83,11 @@ const IncomeForm = ({
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+            <label htmlFor="incomeform-source-du-revenu" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Source du revenu
             </label>
             <input
+              id="incomeform-source-du-revenu"
               type="text"
               className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
               value={newIncome.name}
@@ -97,10 +98,11 @@ const IncomeForm = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+            <label htmlFor="incomeform-montant" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Montant
             </label>
             <input
+              id="incomeform-montant"
               type="text"
               className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
               value={newIncome.amount}

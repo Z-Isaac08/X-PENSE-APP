@@ -1,10 +1,11 @@
-import { Save, X } from 'lucide-react';
+import { Save } from 'lucide-react';
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import type { BudgetInterface, BudgetType } from '../../stores/budgetStore';
 import { useBudgetStore } from '../../stores/budgetStore';
 import { useUserStore } from '../../stores/userStore';
 import { Button } from '../ui/button';
+import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
 
 interface EditCategoryModalProps {
@@ -59,31 +60,25 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-card w-full max-w-md p-6 sm:p-7 rounded-3xl border border-border shadow-2xl relative">
-        <button
-          onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-          title="Fermer"
-        >
-          <X size={18} />
-        </button>
+    <Dialog open onOpenChange={open => !open && onClose()}>
+      <DialogContent className="max-w-md p-6 sm:p-7">
 
         <div className="mb-6">
           <span className="text-xs font-semibold uppercase tracking-wider text-primary-text">
             Gestion du budget
           </span>
-          <h2 className="text-2xl font-bold tracking-tight mt-0.5 text-foreground">
+          <DialogTitle className="text-2xl font-bold tracking-tight mt-0.5 text-foreground">
             Modifier la catégorie
-          </h2>
+          </DialogTitle>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+            <label htmlFor="editcategorymodal-nom-de-la-categorie" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
               Nom de la catégorie *
             </label>
             <Input
+              id="editcategorymodal-nom-de-la-categorie"
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
@@ -93,10 +88,11 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+            <label htmlFor="editcategorymodal-type-de-budget" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
               Type de budget *
             </label>
             <select
+              id="editcategorymodal-type-de-budget"
               value={type}
               onChange={e => setType(e.target.value as BudgetType)}
               className="w-full h-11 rounded-xl border border-input bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-white cursor-pointer"
@@ -109,10 +105,11 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
 
           {(type === 'capped' || type === 'savings') && (
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+              <label htmlFor="editcategorymodal-champ" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                 {type === 'capped' ? 'Plafond de dépense *' : "Objectif d'épargne *"}
               </label>
               <Input
+                id="editcategorymodal-champ"
                 type="number"
                 value={amount}
                 onChange={e => setAmount(e.target.value)}
@@ -146,8 +143,8 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 

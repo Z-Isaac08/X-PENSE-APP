@@ -117,10 +117,11 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+            <label htmlFor="addexpensemodal-description" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Description
             </label>
             <input
+              id="addexpensemodal-description"
               type="text"
               placeholder="Ex : Courses, Restaurant, Transport..."
               value={name}
@@ -130,10 +131,11 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+            <label htmlFor="addexpensemodal-montant" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Montant
             </label>
             <input
+              id="addexpensemodal-montant"
               type="text"
               inputMode="decimal"
               placeholder="0,00"
@@ -144,10 +146,11 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+            <label htmlFor="addexpensemodal-categorie-facultatif" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Catégorie (facultatif)
             </label>
             <select
+              id="addexpensemodal-categorie-facultatif"
               value={budgetId}
               onChange={e => setBudgetId(e.target.value)}
               className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all cursor-pointer"
@@ -173,10 +176,11 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+            <label htmlFor="addexpensemodal-date" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Date
             </label>
             <input
+              id="addexpensemodal-date"
               type="date"
               value={date}
               onChange={e => setDate(e.target.value)}

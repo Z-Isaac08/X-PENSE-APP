@@ -1,4 +1,4 @@
-import { Save, X } from 'lucide-react';
+import { Save } from 'lucide-react';
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import { useBudgetStore } from '../../stores/budgetStore';
@@ -8,6 +8,7 @@ import { useUserStore } from '../../stores/userStore';
 import { useTransferStore } from '../../stores/transferStore';
 import { cleanAmountInput } from '../../utils';
 import { Button } from '../ui/button';
+import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
 
 export type TransactionType = 'expense' | 'income';
@@ -95,15 +96,8 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-card w-full max-w-md p-6 sm:p-7 rounded-3xl border border-border shadow-2xl relative">
-        <button
-          onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-          title="Fermer"
-        >
-          <X size={18} />
-        </button>
+    <Dialog open onOpenChange={open => !open && onClose()}>
+      <DialogContent className="max-w-md p-6 sm:p-7">
 
         <div className="mb-6">
           <span
@@ -111,17 +105,18 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
           >
             {isExpense ? 'Dépense' : 'Revenu'}
           </span>
-          <h2 className="text-2xl font-bold tracking-tight mt-0.5 text-foreground">
+          <DialogTitle className="text-2xl font-bold tracking-tight mt-0.5 text-foreground">
             Modifier la transaction
-          </h2>
+          </DialogTitle>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+            <label htmlFor="edittransactionmodal-champ" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
               {isExpense ? 'Description *' : 'Source du revenu *'}
             </label>
             <Input
+              id="edittransactionmodal-champ"
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
@@ -131,10 +126,11 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+            <label htmlFor="edittransactionmodal-montant" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
               Montant *
             </label>
             <Input
+              id="edittransactionmodal-montant"
               type="text"
               value={amount}
               onChange={e => setAmount(e.target.value)}
@@ -153,10 +149,11 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
 
           {isExpense && (
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+              <label htmlFor="edittransactionmodal-categorie" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                 Catégorie
               </label>
               <select
+                id="edittransactionmodal-categorie"
                 value={budgetId}
                 onChange={e => setBudgetId(e.target.value)}
                 className="w-full h-11 rounded-xl border border-input bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-white cursor-pointer"
@@ -172,10 +169,11 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
           )}
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+            <label htmlFor="edittransactionmodal-date-heure" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
               Date & Heure *
             </label>
             <Input
+              id="edittransactionmodal-date-heure"
               type="datetime-local"
               value={date}
               onChange={e => setDate(e.target.value)}
@@ -204,8 +202,8 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 

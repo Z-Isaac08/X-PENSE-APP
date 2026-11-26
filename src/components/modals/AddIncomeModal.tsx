@@ -77,10 +77,11 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+            <label htmlFor="addincomemodal-source-du-revenu" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Source du revenu
             </label>
             <input
+              id="addincomemodal-source-du-revenu"
               type="text"
               placeholder="Ex: Salaire, Bourse, Aide familiale, Job..."
               value={source}
@@ -90,10 +91,11 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+            <label htmlFor="addincomemodal-montant" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Montant
             </label>
             <input
+              id="addincomemodal-montant"
               type="text"
               inputMode="decimal"
               placeholder="0,00"
@@ -104,10 +106,11 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+            <label htmlFor="addincomemodal-date" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Date
             </label>
             <input
+              id="addincomemodal-date"
               type="date"
               value={date}
               onChange={e => setDate(e.target.value)}

@@ -79,11 +79,12 @@ export const PeriodSetupModal: React.FC<PeriodSetupModalProps> = ({ isOpen, onCl
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           {/* Day Selection */}
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-2 ml-1">
+            <label htmlFor="periodsetupmodal-jour-de-debut-de" className="block text-xs font-semibold text-muted-foreground mb-2 ml-1">
               Jour de début de période
             </label>
             <div className="relative">
               <select
+                id="periodsetupmodal-jour-de-debut-de"
                 value={startDay}
                 onChange={e => setStartDay(Number(e.target.value))}
                 className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all cursor-pointer font-bold"

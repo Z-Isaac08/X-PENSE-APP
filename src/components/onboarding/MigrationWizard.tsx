@@ -245,14 +245,15 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
           {step === 1 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-2">
+                <p id="migrationwizard-devise-principale-groupe" className="block text-xs font-semibold text-muted-foreground mb-2">
                   Devise principale
-                </label>
-                <div className="grid grid-cols-2 gap-2">
+                </p>
+                <div role="group" aria-labelledby="migrationwizard-devise-principale-groupe" className="grid grid-cols-2 gap-2">
                   {(['FCFA', 'EUR'] as CurrencyType[]).map(curr => (
                     <button
                       key={curr}
                       type="button"
+                      aria-pressed={selectedCurrency === curr}
                       onClick={() => {
                         setSelectedCurrency(curr);
                         setCurrency(curr);
@@ -270,11 +271,13 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-2">
+                <p id="migrationwizard-profil-utilisateur-groupe" className="block text-xs font-semibold text-muted-foreground mb-2">
                   Profil utilisateur
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div
+                </p>
+                <div role="group" aria-labelledby="migrationwizard-profil-utilisateur-groupe" className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    aria-pressed={selectedProfile === 'student'}
                     onClick={() => setSelectedProfile('student')}
                     className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                       selectedProfile === 'student'
@@ -282,15 +285,19 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                         : 'border-border hover:bg-neutral-50 dark:hover:bg-neutral-800'
                     }`}
                   >
-                    <p className="font-bold text-sm text-foreground">
+                    <span className="block font-bold text-sm text-foreground">
                       Étudiant(e)
-                    </p>
-                    <p className="text-[11px] text-muted-foreground mt-1 leading-snug">
+                    </span>
+                    <span className="block text-[11px] text-muted-foreground mt-1 leading-snug">
                       Bourses, petits jobs, gestion fine du quotidien.
-                    </p>
-                  </div>
+                    </span>
+                  </button>
 
-                  <div
+                  <button
+
+                    type="button"
+
+                    aria-pressed={selectedProfile === 'young_pro'}
                     onClick={() => setSelectedProfile('young_pro')}
                     className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                       selectedProfile === 'young_pro'
@@ -298,11 +305,11 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                         : 'border-border hover:bg-neutral-50 dark:hover:bg-neutral-800'
                     }`}
                   >
-                    <p className="font-bold text-sm text-foreground">Jeune Pro</p>
-                    <p className="text-[11px] text-muted-foreground mt-1 leading-snug">
+                    <span className="block font-bold text-sm text-foreground">Jeune Pro</span>
+                    <span className="block text-[11px] text-muted-foreground mt-1 leading-snug">
                       Salaire régulier, charges fixes, projets d'épargne.
-                    </p>
-                  </div>
+                    </span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -312,10 +319,11 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
           {step === 2 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-2">
+                <label htmlFor="migrationwizard-jour-ou-debute-votre" className="block text-xs font-semibold text-muted-foreground mb-2">
                   Jour où débute votre mois budgétaire (ex: jour de paie / bourse)
                 </label>
                 <select
+                  id="migrationwizard-jour-ou-debute-votre"
                   value={startDay}
                   onChange={e => setStartDay(Number(e.target.value))}
                   className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground font-bold cursor-pointer"
@@ -349,11 +357,12 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
           {step === 3 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-2">
+                <label htmlFor="migrationwizard-argent-total-reellement-disponible" className="block text-xs font-semibold text-muted-foreground mb-2">
                   Argent total réellement disponible aujourd'hui (comptes + liquide)
                 </label>
                 <div className="relative">
                   <input
+                    id="migrationwizard-argent-total-reellement-disponible"
                     type="text"
                     inputMode="decimal"
                     placeholder="0,00"

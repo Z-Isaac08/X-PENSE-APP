@@ -221,10 +221,11 @@ const TransactionPage = () => {
                 <div className="absolute z-20 mt-2 p-4 bg-card rounded-2xl shadow-xl border border-border w-full sm:w-80 right-0 animate-in fade-in zoom-in-95 duration-200">
                   <div className="grid grid-cols-1 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+                      <label htmlFor="transactionpage-du" className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
                         Du
                       </label>
                       <input
+                        id="transactionpage-du"
                         type="date"
                         value={dateRange.startDate ? format(dateRange.startDate, 'yyyy-MM-dd') : ''}
                         onChange={e =>
@@ -237,10 +238,11 @@ const TransactionPage = () => {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+                      <label htmlFor="transactionpage-au" className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
                         Au
                       </label>
                       <input
+                        id="transactionpage-au"
                         type="date"
                         value={dateRange.endDate ? format(dateRange.endDate, 'yyyy-MM-dd') : ''}
                         onChange={e =>

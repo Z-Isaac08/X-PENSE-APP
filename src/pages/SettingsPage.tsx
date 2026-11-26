@@ -321,10 +321,11 @@ const SettingsPage = () => {
 
             <div className="space-y-4 max-w-xl mt-6">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                <label htmlFor="settingspage-format-des-nombres" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                   Format des Nombres
                 </label>
                 <select
+                  id="settingspage-format-des-nombres"
                   value={numberFormat}
                   onChange={e => setNumberFormat(e.target.value as NumberFormatType)}
                   className="w-full h-11 rounded-xl border border-input bg-white/60 dark:bg-neutral-800/60 px-3.5 text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-neutral-100 cursor-pointer"
@@ -335,10 +336,11 @@ const SettingsPage = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                <label htmlFor="settingspage-format-des-dates" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                   Format des Dates
                 </label>
                 <select
+                  id="settingspage-format-des-dates"
                   value={dateFormat}
                   onChange={e => setDateFormat(e.target.value as DateFormatType)}
                   className="w-full h-11 rounded-xl border border-input bg-white/60 dark:bg-neutral-800/60 px-3.5 text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-neutral-100 cursor-pointer"
@@ -349,10 +351,11 @@ const SettingsPage = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                <label htmlFor="settingspage-debut-du-mois-financier" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                   Début du mois financier
                 </label>
                 <Input
+                  id="settingspage-debut-du-mois-financier"
                   type="number"
                   min={1}
                   max={28}
@@ -366,10 +369,11 @@ const SettingsPage = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                <label htmlFor="settingspage-solde-de-depart-du" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                   Solde de départ du Reste à Vivre (Grand Livre V2)
                 </label>
                 <Input
+                  id="settingspage-solde-de-depart-du"
                   type="number"
                   value={initialBalance}
                   onChange={e => setInitialBalance(parseFloat(e.target.value) || 0)}

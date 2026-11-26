@@ -228,15 +228,17 @@ export const TransferModal: React.FC<TransferModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4 pt-1">
           {/* Action Selection (Radio Cards au design soigné) */}
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-2 ml-1">
+            <p id="transfermodal-type-d-operation-groupe" className="block text-xs font-semibold text-muted-foreground mb-2 ml-1">
               Type d'opération
-            </label>
-            <div className="space-y-2">
+            </p>
+            <div role="group" aria-labelledby="transfermodal-type-d-operation-groupe" className="space-y-2">
               {actionOptions.map(option => {
                 const isSelected = direction === option.id;
                 const IconComponent = option.icon;
                 return (
-                  <div
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
                     key={option.id}
                     onClick={() => setDirection(option.id)}
                     className={`group relative flex items-center gap-3.5 p-3.5 rounded-2xl border transition-all duration-150 cursor-pointer select-none ${
@@ -246,18 +248,18 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                     }`}
                   >
                     {/* Indicateur Radio Personnalisé */}
-                    <div
+                    <span
                       className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-150 ${
                         isSelected
                           ? 'border-cyan-500 bg-cyan-500 shadow-sm shadow-cyan-500/40'
                           : 'border-neutral-300 dark:border-neutral-600 bg-transparent group-hover:border-neutral-400'
                       }`}
                     >
-                      {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
-                    </div>
+                      {isSelected && <span className="block w-2 h-2 rounded-full bg-white" />}
+                    </span>
 
                     {/* Icône thématique */}
-                    <div
+                    <span
                       className={`p-2 rounded-xl shrink-0 transition-colors ${
                         isSelected
                           ? 'bg-savings/20 text-savings'
@@ -265,11 +267,11 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                       }`}
                     >
                       <IconComponent className="w-4 h-4" />
-                    </div>
+                    </span>
 
                     {/* Textes */}
-                    <div className="flex-1 min-w-0">
-                      <div
+                    <span className="block flex-1 min-w-0">
+                      <span
                         className={`text-sm font-semibold transition-colors ${
                           isSelected
                             ? 'text-cyan-950 dark:text-cyan-100'
@@ -277,12 +279,12 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                         }`}
                       >
                         {option.title}
-                      </div>
-                      <div className="text-xs text-muted-foreground truncate">
+                      </span>
+                      <span className="block text-xs text-muted-foreground truncate">
                         {option.subtitle}
-                      </div>
-                    </div>
-                  </div>
+                      </span>
+                    </span>
+                  </button>
                 );
               })}
             </div>
@@ -292,7 +294,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
           <div className="space-y-3 pt-1">
             {/* Catégorie source ou concernée */}
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+              <label htmlFor="transfermodal-champ" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
                 {direction === 'deposit'
                   ? 'Épargne à alimenter'
                   : direction === 'withdraw'
@@ -301,6 +303,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
               </label>
               <div className="relative">
                 <select
+                  id="transfermodal-champ"
                   value={selectedEnvelope}
                   onChange={e => {
                     setSelectedEnvelope(e.target.value);
@@ -333,13 +336,14 @@ export const TransferModal: React.FC<TransferModalProps> = ({
             {/* Catégorie de destination (placée ici, bien au milieu de la modal pour toujours s'ouvrir vers le bas) */}
             {(direction === 'move_between_savings' || direction === 'withdraw_and_spend') && (
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+                <label htmlFor="transfermodal-champ-2" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
                   {direction === 'move_between_savings'
                     ? 'Cagnotte de destination'
                     : 'Catégorie de la dépense'}
                 </label>
                 <div className="relative">
                   <select
+                    id="transfermodal-champ-2"
                     value={targetCategory}
                     onChange={e => setTargetCategory(e.target.value)}
                     className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-savings/60 focus:border-transparent transition-all cursor-pointer"
@@ -372,10 +376,11 @@ export const TransferModal: React.FC<TransferModalProps> = ({
 
           {/* Amount Input */}
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
+            <label htmlFor="transfermodal-montant" className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Montant
             </label>
             <input
+              id="transfermodal-montant"
               type="text"
               inputMode="decimal"
               placeholder="0,00"

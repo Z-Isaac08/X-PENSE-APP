@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { HelmetProvider } from 'react-helmet-async';
 import { Navigate, Route, Routes } from 'react-router';
 import { ToastContainer } from 'react-toastify';
@@ -53,6 +54,8 @@ const App = () => {
 
   return (
     <HelmetProvider>
+      {/* Les animations framer-motion respectent prefers-reduced-motion (WCAG 2.3.3) */}
+      <MotionConfig reducedMotion="user">
       <main className={isDarkMode ? 'bg-theme-dark' : 'bg-theme-light'}>
         <Suspense
           fallback={
@@ -119,6 +122,7 @@ const App = () => {
           />
         </Suspense>
       </main>
+      </MotionConfig>
     </HelmetProvider>
   );
 };
