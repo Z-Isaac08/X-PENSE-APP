@@ -68,8 +68,15 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || isLoading}
         {...props}
       >
-        {isLoading && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
-        {children}
+        {/* Slot exige un seul enfant : avec asChild, l'élément fourni est rendu tel quel */}
+        {asChild ? (
+          children
+        ) : (
+          <>
+            {isLoading && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
+            {children}
+          </>
+        )}
       </Comp>
     );
   }

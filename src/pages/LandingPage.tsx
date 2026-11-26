@@ -1,385 +1,399 @@
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  BarChart3,
+  BellRing,
+  Bot,
+  CalendarClock,
   CheckCircle2,
-  PieChart,
-  ShieldCheck,
-  Target,
-  TrendingDown,
-  Users,
+  Download,
+  FileText,
+  Layers,
+  Lock,
+  PiggyBank,
+  Receipt,
+  Repeat,
   Wallet,
-  Zap,
 } from 'lucide-react';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import Logo from '../assets/logo.svg';
+import SEO from '../components/SEO';
+import { Badge, Button, GlassCard } from '../components/ui';
+import { cn } from '../lib/utils';
+
+// Rythme d'apparition commun à toutes les sections (réduit par MotionConfig si l'utilisateur le demande)
+const reveal = {
+  initial: { opacity: 0, y: 16 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-80px' },
+  transition: { duration: 0.5, ease: 'easeOut' },
+} as const;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Xpense',
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'fr',
+  description:
+    'Application de budget personnel : Reste à Vivre réel, budget par jour, charges fixes, plafonds, épargne et alertes.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+};
+
+const steps = [
+  {
+    icon: Receipt,
+    title: 'Déclarez vos charges fixes',
+    text: 'Loyer, forfait, abonnements : elles sont déduites d’avance, votre Reste à Vivre est juste dès le premier jour.',
+  },
+  {
+    icon: Wallet,
+    title: 'Ajoutez vos revenus',
+    text: 'Le jour où vous les recevez. Rien n’est à prévoir à l’avance, rien ne repart à zéro en fin de mois.',
+  },
+  {
+    icon: CalendarClock,
+    title: 'Dépensez au rythme du jour',
+    text: 'Xpense divise ce qui reste par les jours restants de votre période et vous dit combien dépenser aujourd’hui.',
+  },
+];
+
+const categoryTypes = [
+  {
+    icon: Layers,
+    title: 'Suivi',
+    text: 'Pour observer une dépense sans la limiter. Idéal le premier mois, pour connaître vos habitudes.',
+    tone: 'text-muted-foreground',
+  },
+  {
+    icon: Wallet,
+    title: 'Plafond',
+    text: 'Un repère pour les postes qui dérapent. Alerte à 80 %, à 90 %, puis au dépassement.',
+    tone: 'text-warning',
+  },
+  {
+    icon: PiggyBank,
+    title: 'Épargne',
+    text: 'De l’argent réellement mis de côté, sorti du Reste à Vivre, avec un objectif et sa progression.',
+    tone: 'text-savings',
+  },
+];
+
+const features = [
+  {
+    icon: BellRing,
+    title: 'Alertes de rythme',
+    text: 'Vous êtes prévenu si vous dépensez plus vite que la période ne le permet, une seule fois par seuil.',
+  },
+  {
+    icon: Repeat,
+    title: 'Transferts entre enveloppes',
+    text: 'Déplacez de l’argent vers votre épargne ou entre catégories, sans fausser vos comptes.',
+  },
+  {
+    icon: Bot,
+    title: 'Assistant',
+    text: 'Demandez « Puis-je m’offrir ce dîner ? » : il simule l’impact sur votre budget avant que vous dépensiez.',
+  },
+  {
+    icon: FileText,
+    title: 'Rapport PDF',
+    text: 'Le relevé d’une période, du solde de départ au Reste à Vivre, opération par opération.',
+  },
+];
+
+const trustPoints = [
+  {
+    icon: Lock,
+    title: 'Vos données restent les vôtres',
+    text: 'Chaque compte n’accède qu’à ses propres données. Aucune connexion bancaire n’est demandée.',
+  },
+  {
+    icon: Download,
+    title: 'Export à tout moment',
+    text: 'Toutes vos données en JSON, ou vos opérations en CSV, lisibles dans Excel.',
+  },
+  {
+    icon: CheckCircle2,
+    title: 'Suppression complète',
+    text: 'Supprimer votre compte efface toutes vos données, définitivement.',
+  },
+];
+
+/** Aperçu statique de l'écran d'accueil, avec des montants d'exemple. */
+const AppPreview = () => (
+  <GlassCard className="rounded-3xl p-5 md:p-7 shadow-xl text-left">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted p-3 text-xs font-semibold text-muted-foreground">
+      <span className="flex items-center gap-2">
+        <CalendarClock className="size-4 text-primary-text" aria-hidden="true" />
+        Jour 9/30 · 21 jours restants
+      </span>
+      <Badge variant="success" className="gap-1.5">
+        <CheckCircle2 className="size-3.5" aria-hidden="true" />
+        Rythme serein
+      </Badge>
+    </div>
+
+    <div className="mt-6 grid gap-6 sm:grid-cols-5 sm:items-end">
+      <div className="sm:col-span-3">
+        <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          Reste à Vivre
+        </p>
+        <p className="mt-1 text-4xl md:text-5xl font-black tracking-tight tabular-nums">842 €</p>
+        <p className="mt-1 text-xs text-muted-foreground">Charges fixes et épargne déjà déduites</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:col-span-2">
+        <div className="rounded-2xl border border-border bg-card p-3">
+          <p className="text-xs text-muted-foreground">Par jour</p>
+          <p className="text-xl font-bold text-primary-text tabular-nums">40 €</p>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-3">
+          <p className="text-xs text-muted-foreground">Par semaine</p>
+          <p className="text-xl font-bold tabular-nums">280 €</p>
+        </div>
+      </div>
+    </div>
+
+    <ul className="mt-6 space-y-3 border-t border-border pt-5">
+      {[
+        { name: 'Courses', meta: '180 / 250 €', value: 72, bar: 'bg-primary' },
+        { name: 'Sorties', meta: '92 / 100 €', value: 92, bar: 'bg-warning' },
+        { name: 'Vacances', meta: '600 / 1 000 € épargnés', value: 60, bar: 'bg-savings' },
+      ].map(row => (
+        <li key={row.name} className="space-y-1.5">
+          <div className="flex justify-between gap-3 text-sm">
+            <span className="font-semibold truncate">{row.name}</span>
+            <span className="text-muted-foreground tabular-nums shrink-0">{row.meta}</span>
+          </div>
+          <div className="h-2 rounded-full bg-muted overflow-hidden">
+            <div className={cn('h-full rounded-full', row.bar)} style={{ width: `${row.value}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </GlassCard>
+);
 
 const LandingPage = () => {
-  const navigate = useNavigate();
-
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 text-foreground font-sans overflow-x-hidden transition-colors duration-500">
-      {/* Navbar */}
-      <nav className="fixed w-full z-50 top-0 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md border-b border-border transition-colors">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img src={Logo} alt="X-pense Logo" className="h-8" />
-            <span className="text-2xl font-black tracking-tight">
+    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+      <SEO
+        title="Xpense - Sachez chaque jour combien vous pouvez dépenser"
+        description="Xpense calcule votre Reste à Vivre réel et votre budget du jour : charges fixes déduites, plafonds, épargne et alertes avant le dépassement. Gratuit."
+      />
+      <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
+
+      <header className="fixed inset-x-0 top-0 z-20 glass border-x-0 border-t-0">
+        <nav
+          aria-label="Principale"
+          className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6"
+        >
+          <Link
+            to="/"
+            className="flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <img src={Logo} alt="" className="h-7" />
+            <span className="text-xl font-black tracking-tight">
               <span className="text-primary-text">X</span>pense
             </span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" className="h-11">
+              <Link to="/login">Connexion</Link>
+            </Button>
+            <Button asChild className="h-11">
+              <Link to="/register">Créer un compte</Link>
+            </Button>
           </div>
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate('/login')}
-              className="px-4 py-2 text-sm font-semibold hover:text-primary-text transition-colors"
+        </nav>
+      </header>
+
+      <div>
+        {/* Héro */}
+        <section className="relative px-4 sm:px-6 pt-32 pb-20 lg:pt-40 lg:pb-28">
+          <div
+            aria-hidden="true"
+            className="absolute left-1/2 top-24 -z-10 size-96 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+          />
+          <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+              className="text-center lg:text-left"
             >
-              Connexion
-            </button>
-            <button
-              onClick={() => navigate('/register')}
-              className="text-sm font-semibold bg-primary text-white px-5 py-2.5 rounded-full hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/25"
-            >
-              S'inscrire
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 px-6 overflow-hidden">
-        {/* Background glow elements */}
-        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-blue-500/10 dark:bg-blue-600/10 rounded-full blur-3xl -z-10" />
-        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-purple-500/5 dark:bg-purple-600/5 rounded-full blur-3xl -z-10" />
-
-        <div className="max-w-7xl mx-auto flex flex-col items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center max-w-4xl"
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-primary-text text-sm font-bold mb-8 shadow-sm border border-blue-200 dark:border-blue-800">
-              <Zap size={18} className="text-warning animate-pulse" />
-              La nouvelle gestion financière
-            </div>
-
-            <h1 className="text-5xl lg:text-7xl font-black tracking-tight mb-8 leading-[1.1]">
-              Reprenez le contrôle <br className="hidden md:block" />
-              de{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-blue-500 to-indigo-400">
-                votre avenir financier
-              </span>
-              .
-            </h1>
-
-            <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed">
-              Fini le stress du 25 du mois. Découvrez l'application qui transforme la gestion de
-              votre argent en une expérience visuelle, sereine et intelligente.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-20">
-              <button
-                onClick={() => navigate('/register')}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white px-10 py-4 rounded-full text-lg font-bold hover:bg-blue-700 hover:scale-105 transition-all shadow-xl shadow-blue-500/30 active:scale-95"
-              >
-                Explorer gratuitement
-                <ArrowRight size={22} />
-              </button>
-            </div>
-          </motion.div>
-
-          {/* App Mockup Rendering - Using user-provided screenshots logic */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="relative w-full max-w-5xl mx-auto perspective-1000"
-          >
-            <div data-theme="dark" className="relative rounded-[2.5rem] border-[12px] border-neutral-900 dark:border-neutral-800 shadow-2xl overflow-hidden bg-neutral-900 scale-100 rotate-1 transform-gpu">
-              {/* This represents the main dashboard view */}
-              <div className="aspect-[16/10] bg-neutral-950 overflow-hidden relative">
-                {/* Visual representation of the dashboard based on screenshots */}
-                <div className="absolute inset-0 bg-[#0a0a0a] p-4 flex flex-col gap-4">
-                  {/* Dashboard Header Mock */}
-                  <div className="flex justify-between items-center mb-2">
-                    <div className="h-6 w-32 bg-neutral-800 rounded-lg animate-pulse" />
-                    <div className="h-8 w-40 bg-primary/20 rounded-full border border-primary/30" />
-                  </div>
-                  {/* Grid Mock */}
-                  <div className="grid grid-cols-4 gap-3">
-                    {[1, 2, 3, 4].map(i => (
-                      <div
-                        key={i}
-                        className="h-20 bg-neutral-900 rounded-2xl border border-neutral-800"
-                      />
-                    ))}
-                  </div>
-                  {/* Charts Mock */}
-                  <div className="grid grid-cols-2 gap-4 flex-grow">
-                    <div className="bg-neutral-900 rounded-3xl border border-neutral-800 flex items-center justify-center">
-                      <BarChart3 className="w-12 h-12 text-primary-text/50" />
-                    </div>
-                    <div className="bg-neutral-900 rounded-3xl border border-neutral-800 flex items-center justify-center">
-                      <PieChart className="w-12 h-12 text-blue-400/50" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Floating elements to simulate depth */}
-                <div className="absolute top-1/4 -right-12 w-64 h-48 bg-card rounded-3xl shadow-2xl border border-border p-6 -rotate-6 hidden lg:block">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                      <Zap className="text-success w-6 h-6" />
-                    </div>
-                    <div>
-                      <div className="text-xs text-muted-foreground">Objectif atteint !</div>
-                      <div className="font-bold text-sm">Vacances 🏖️</div>
-                    </div>
-                  </div>
-                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                    <div className="w-[100%] h-full bg-green-500" />
-                  </div>
-                </div>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-balance">
+                Sachez chaque jour combien vous pouvez <span className="text-primary-text">dépenser</span>.
+              </h1>
+              <p className="mt-6 text-lg text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0 text-pretty">
+                Xpense calcule votre Reste à Vivre réel, charges fixes et épargne déduites, puis le
+                transforme en budget du jour. Vous êtes alerté avant de dépasser, pas après.
+              </p>
+              <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+                <Button asChild size="lg">
+                  <Link to="/register">
+                    Commencer gratuitement
+                    <ArrowRight className="size-5" aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline">
+                  <a href="#fonctionnement">Voir comment ça marche</a>
+                </Button>
               </div>
-            </div>
-            {/* Soft shadow below mockup */}
-            <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 w-[90%] h-12 bg-blue-500/20 blur-[60px] -z-10" />
-          </motion.div>
-        </div>
-      </section>
+              <p className="mt-4 text-sm text-muted-foreground">
+                Gratuit, sans connexion bancaire.
+              </p>
+            </motion.div>
 
-      {/* Social Proof / Trust Marks */}
-      <section className="py-12 border-y border-border bg-card/50">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-wrap justify-center gap-12 lg:gap-24 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
-            <div className="flex items-center gap-2 text-xl font-black">
-              <Users className="text-primary-text" />
-              <span>+500 Utilisateurs</span>
-            </div>
-            <div className="flex items-center gap-2 text-xl font-black">
-              <ShieldCheck className="text-success" />
-              <span>Données Sécurisées</span>
-            </div>
-            <div className="flex items-center gap-2 text-xl font-black">
-              <CheckCircle2 className="text-blue-500" />
-              <span>97% Satisfaction</span>
-            </div>
+            <motion.figure
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.15, ease: 'easeOut' }}
+              className="w-full max-w-xl mx-auto"
+            >
+              <AppPreview />
+              <figcaption className="mt-3 text-center text-xs text-muted-foreground">
+                Écran d’accueil, montants d’exemple
+              </figcaption>
+            </motion.figure>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* The Problem / Empathy Section */}
-      <section className="py-24 bg-card transition-colors">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-4xl lg:text-5xl font-black mb-8 tracking-tight">
-                Et si l'argent arrêtait d'être une angoisse ?
+        {/* Fonctionnement */}
+        <section
+          id="fonctionnement"
+          aria-labelledby="fonctionnement-titre"
+          className="scroll-mt-20 border-y border-border bg-card px-4 sm:px-6 py-20"
+        >
+          <div className="mx-auto max-w-6xl">
+            <motion.div {...reveal} className="max-w-2xl">
+              <h2 id="fonctionnement-titre" className="text-3xl lg:text-4xl font-black tracking-tight">
+                Trois gestes pour démarrer
               </h2>
-              <div className="space-y-6 text-lg text-muted-foreground">
-                <p>
-                  Les applications bancaires classiques sont froides. Elles vous disent tardivement{' '}
-                  <strong>combien</strong> vous avez déjà perdu, mais ne vous aident pas à sauver
-                  demain.
-                </p>
-                <p>
-                  C'est la <strong>charge mentale</strong> constante : calculer de tête au
-                  restaurant, oublier ses abonnements, ou voir son épargne stagner sans comprendre
-                  pourquoi.
-                </p>
-                <p className="font-bold text-foreground p-4 bg-blue-50 dark:bg-blue-900/10 rounded-2xl border-l-4 border-primary">
-                  X-pense a été conçu pour briser ce cycle. C'est une méthode proactive qui vous
-                  alerte avant que l'erreur ne soit commise.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-6">
-              <div className="bg-neutral-50 dark:bg-neutral-950 p-8 rounded-[2rem] border border-neutral-100 dark:border-neutral-800 shadow-sm hover:scale-105 transition-transform">
-                <TrendingDown className="w-12 h-12 text-primary-text mb-6" />
-                <h3 className="text-lg font-bold mb-3">Zéro surprise</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Des alertes douces dès que vous approchez de 80% de votre budget.
-                </p>
-              </div>
-              <div className="bg-neutral-50 dark:bg-neutral-950 p-8 rounded-[2rem] border border-neutral-100 dark:border-neutral-800 shadow-sm mt-8 hover:scale-105 transition-transform">
-                <ShieldCheck className="w-12 h-12 text-success mb-6" />
-                <h3 className="text-lg font-bold mb-3">Confiance totale</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Savoir exactement ce qu'il vous reste "vraiment" à dépenser.
-                </p>
-              </div>
-              <div className="bg-neutral-50 dark:bg-neutral-950 p-8 rounded-[2rem] border border-neutral-100 dark:border-neutral-800 shadow-sm -mt-8 hover:scale-105 transition-transform">
-                <BarChart3 className="w-12 h-12 text-purple-500 mb-6" />
-                <h3 className="text-lg font-bold mb-3">Vision claire</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Visualisez exactement où va votre argent sans aucun effort.
-                </p>
-              </div>
-              <div className="bg-neutral-50 dark:bg-neutral-950 p-8 rounded-[2rem] border border-neutral-100 dark:border-neutral-800 shadow-sm hover:scale-105 transition-transform">
-                <Target className="w-12 h-12 text-warning mb-6" />
-                <h3 className="text-lg font-bold mb-3">Avenir serein</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Transformez vos projets flous en objectifs d'épargne concrets.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-24 px-6 relative overflow-hidden bg-neutral-50 dark:bg-neutral-950/50">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-20">
-            <h2 className="text-4xl lg:text-5xl font-black tracking-tight mb-6">
-              Une méthode qui fonctionne enfin
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Pensé pour les humains, pas pour les comptables. Trois façons de gérer, une seule de
-              réussir.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {/* Feature 1 */}
-            <div className="bg-card rounded-[2.5rem] p-10 border border-border hover:border-blue-500/50 hover:shadow-2xl hover:shadow-blue-500/10 transition-all group">
-              <div className="w-16 h-16 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-3 transition-transform">
-                <Wallet className="text-primary-text w-8 h-8" />
-              </div>
-              <h3 className="text-2xl font-black mb-4">Le Pouvoir des Enveloppes</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Créez des budgets plafonnés pour vos sorties ou courses. Remplissez la barre
-                visuelle. Soyez alerté avant la limite pour garder le contrôle total sur vos envies.
+              <p className="mt-4 text-muted-foreground leading-relaxed">
+                Votre argent ne repart jamais de zéro : revenus et dépenses s’accumulent en continu.
+                La période sert seulement à calculer votre budget par jour.
               </p>
-            </div>
+            </motion.div>
 
-            {/* Feature 2 */}
-            <div className="bg-card rounded-[2.5rem] p-10 border border-border hover:border-success/50 hover:shadow-2xl hover:shadow-emerald-500/10 transition-all group">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:-rotate-3 transition-transform">
-                <Target className="text-success w-8 h-8" />
-              </div>
-              <h3 className="text-2xl font-black mb-4">Épargne = Victoire 🏆</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                L'épargne devient un accomplissement. Fixez un objectif, suivez sa progression verte
-                et lumineuse, et célébrez chaque victoire sur le chemin de vos projets.
-              </p>
-            </div>
-
-            {/* Feature 3 */}
-            <div className="bg-card rounded-[2.5rem] p-10 border border-border hover:border-purple-500/50 hover:shadow-2xl hover:shadow-purple-500/10 transition-all group">
-              <div className="w-16 h-16 rounded-2xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-3 transition-transform">
-                <BarChart3 className="text-purple-500 w-8 h-8" />
-              </div>
-              <h3 className="text-2xl font-black mb-4">Analyse sans pression</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Pour vos charges fixes, utilisez les catégories de suivi. Un reporting visuel et
-                intelligent pour comprendre vos habitudes sans aucune culpabilité.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonial Section Mock */}
-      <section className="py-24 px-6 overflow-hidden">
-        <div className="max-w-7xl mx-auto">
-          <div className="bg-primary rounded-[3rem] p-12 lg:p-20 text-white relative flex flex-col lg:flex-row items-center gap-12 overflow-hidden shadow-2xl shadow-blue-500/20">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 blur-[100px] rounded-full -mr-48 -mt-48" />
-
-            <div className="lg:w-1/2 relative z-10">
-              <div className="flex gap-1 mb-6">
-                {[1, 2, 3, 4, 5].map(s => (
-                  <Zap key={s} size={20} fill="#fff" />
-                ))}
-              </div>
-              <blockquote className="text-3xl lg:text-4xl font-bold leading-tight mb-8">
-                "J'ai testé 5 apps de budget. X-pense est la seule qui ne me fait pas culpabiliser.
-                Tout est enfin visuel, simple et logique."
-              </blockquote>
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-blue-400/30 border border-white/20" />
-                <div>
-                  <div className="font-bold text-lg text-white">Marc D.</div>
-                  <div className="text-blue-100 text-sm opacity-80">
-                    Indépendant, utilisateur depuis 4 mois
+            <ol className="mt-12 grid gap-6 md:grid-cols-3">
+              {steps.map((step, index) => (
+                <motion.li key={step.title} {...reveal} transition={{ ...reveal.transition, delay: index * 0.08 }}>
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                      {index + 1}
+                    </span>
+                    <step.icon className="size-5 text-muted-foreground" aria-hidden="true" />
                   </div>
-                </div>
-              </div>
+                  <h3 className="mt-4 text-lg font-bold">{step.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{step.text}</p>
+                </motion.li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Types de catégories */}
+        <section aria-labelledby="categories-titre" className="px-4 sm:px-6 py-20">
+          <div className="mx-auto max-w-6xl">
+            <motion.div {...reveal} className="max-w-2xl">
+              <h2 id="categories-titre" className="text-3xl lg:text-4xl font-black tracking-tight">
+                Chaque dépense à sa place
+              </h2>
+              <p className="mt-4 text-muted-foreground leading-relaxed">
+                Toute dépense baisse le Reste à Vivre. Le type de catégorie décide seulement de ce
+                que Xpense surveille pour vous.
+              </p>
+            </motion.div>
+
+            <div className="mt-12 grid gap-4 md:grid-cols-3">
+              {categoryTypes.map(type => (
+                <motion.div key={type.title} {...reveal}>
+                  <GlassCard className="h-full p-6">
+                    <type.icon className={cn('size-6', type.tone)} aria-hidden="true" />
+                    <h3 className="mt-4 text-lg font-bold">{type.title}</h3>
+                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{type.text}</p>
+                  </GlassCard>
+                </motion.div>
+              ))}
             </div>
 
-            <div className="lg:w-1/2 grid grid-cols-2 gap-4 relative z-10">
-              <div className="p-6 bg-white/10 backdrop-blur-md rounded-3xl border border-white/10">
-                <div className="text-4xl font-black mb-1">92%</div>
-                <div className="text-sm opacity-80">
-                  réduisent leurs dépenses inutiles dès le 1er mois
-                </div>
-              </div>
-              <div className="p-6 bg-white/10 backdrop-blur-md rounded-3xl border border-white/10">
-                <div className="text-4xl font-black mb-1">+450€</div>
-                <div className="text-sm opacity-80">d'épargne moyenne supplémentaire par an</div>
-              </div>
-            </div>
+            <ul className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+              {features.map(feature => (
+                <motion.li key={feature.title} {...reveal}>
+                  <feature.icon className="size-5 text-primary-text" aria-hidden="true" />
+                  <h3 className="mt-3 font-bold">{feature.title}</h3>
+                  <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{feature.text}</p>
+                </motion.li>
+              ))}
+            </ul>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA Section */}
-      <section className="py-32 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-5xl lg:text-6xl font-black mb-8 tracking-tighter">
-            Prêt à briser le cycle ?
-          </h2>
-          <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
-            Rejoignez X-pense aujourd'hui. L'inscription prend moins de 30 secondes. Reprenez
-            possession de votre avenir financier maintenant.
-          </p>
-
-          <button
-            onClick={() => navigate('/register')}
-            className="group relative inline-flex items-center justify-center px-12 py-5 font-bold text-white transition-all duration-300 bg-primary rounded-full hover:bg-blue-700 hover:scale-105 shadow-2xl shadow-blue-500/30"
-          >
-            Créer mon compte gratuitement
-            <ArrowRight className="ml-3 group-hover:translate-x-2 transition-transform" />
-          </button>
-
-          <div className="mt-8 flex items-center justify-center gap-6 text-sm font-semibold text-muted-foreground">
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-success" /> Gratuit
-            </span>
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-success" /> Sans engagement
-            </span>
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-success" /> 100% Sécurisé
-            </span>
+        {/* Données */}
+        <section
+          aria-labelledby="donnees-titre"
+          className="border-y border-border bg-card px-4 sm:px-6 py-20"
+        >
+          <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-3">
+            <motion.div {...reveal}>
+              <h2 id="donnees-titre" className="text-3xl font-black tracking-tight">
+                Vos comptes, sous votre contrôle
+              </h2>
+              <p className="mt-4 text-muted-foreground leading-relaxed">
+                Vous saisissez vos opérations vous-même : Xpense ne lit jamais votre compte bancaire.
+              </p>
+            </motion.div>
+            <ul className="grid gap-8 sm:grid-cols-3 lg:col-span-2">
+              {trustPoints.map(point => (
+                <motion.li key={point.title} {...reveal}>
+                  <point.icon className="size-5 text-success" aria-hidden="true" />
+                  <h3 className="mt-3 font-bold">{point.title}</h3>
+                  <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{point.text}</p>
+                </motion.li>
+              ))}
+            </ul>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Footer */}
-      <footer className="py-12 border-t border-border">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="flex items-center gap-3">
-            <img src={Logo} alt="X-pense Logo" className="h-6" />
-            <span className="text-lg font-bold tracking-tight">
-              <span className="text-primary-text">X</span>-pense
-            </span>
-          </div>
+        {/* Appel final */}
+        <section aria-labelledby="cta-titre" className="px-4 sm:px-6 py-24">
+          <motion.div {...reveal} className="mx-auto max-w-2xl text-center">
+            <h2 id="cta-titre" className="text-3xl lg:text-5xl font-black tracking-tight text-balance">
+              Votre budget du jour, en deux minutes
+            </h2>
+            <p className="mt-4 text-muted-foreground leading-relaxed">
+              Indiquez votre solde de départ et le jour où commence votre période. Xpense fait le
+              reste.
+            </p>
+            <Button asChild size="lg" className="mt-8">
+              <Link to="/register">
+                Créer mon compte
+                <ArrowRight className="size-5" aria-hidden="true" />
+              </Link>
+            </Button>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Déjà inscrit ?{' '}
+              <Link
+                to="/login"
+                className="font-semibold text-primary-text underline-offset-4 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Se connecter
+              </Link>
+            </p>
+          </motion.div>
+        </section>
+      </div>
 
-          <div className="flex gap-8 text-sm font-medium text-muted-foreground">
-            <span className="hover:text-primary-text cursor-pointer transition-colors">
-              Politique de confidentialité
+      <footer className="border-t border-border px-4 sm:px-6 py-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
+          <span className="flex items-center gap-2 font-bold">
+            <img src={Logo} alt="" className="h-5" />
+            <span>
+              <span className="text-primary-text">X</span>pense
             </span>
-            <span className="hover:text-primary-text cursor-pointer transition-colors">
-              Conditions d'utilisation
-            </span>
-            <span className="hover:text-primary-text cursor-pointer transition-colors">Contact</span>
-          </div>
-
-          <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Xpense. Tous droits réservés.
-          </p>
+          </span>
+          <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} Xpense</p>
         </div>
       </footer>
     </div>
