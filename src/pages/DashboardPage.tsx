@@ -41,7 +41,7 @@ const DashboardPage = () => {
             aria-label="Période du rapport"
             value={selectedPeriodOffset}
             onChange={e => setSelectedPeriodOffset(Number(e.target.value))}
-            className="h-10 px-4 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white/80 dark:bg-neutral-900 text-xs font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[#3170dd]/60 cursor-pointer transition-all"
+            className="h-10 px-4 rounded-xl border border-input bg-white/80 dark:bg-neutral-900 text-xs font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-ring/60 cursor-pointer transition-all"
           >
             {availablePeriods.map(({ offset, label }) => (
               <option key={offset} value={offset}>
@@ -82,15 +82,15 @@ const DashboardPage = () => {
         <KPICardsContainer />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <GlassCard className="w-full p-6 md:p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10">
+          <GlassCard className="w-full p-6 md:p-8 rounded-3xl border border-border">
             <MonthlyTrendsChart />
           </GlassCard>
-          <GlassCard className="w-full p-6 md:p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10">
+          <GlassCard className="w-full p-6 md:p-8 rounded-3xl border border-border">
             <CategorySpendingChart />
           </GlassCard>
         </div>
 
-        <GlassCard className="w-full p-6 md:p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10">
+        <GlassCard className="w-full p-6 md:p-8 rounded-3xl border border-border">
           <DailySpendingChart />
         </GlassCard>
       </div>

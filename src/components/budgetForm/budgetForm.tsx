@@ -93,7 +93,7 @@ const BudgetForm = ({
     <div
       className={`${
         standalone
-          ? 'mt-8 p-6 bg-white/70 dark:bg-neutral-900/70 backdrop-blur-xl border border-neutral-200/80 dark:border-white/10 rounded-3xl shadow-sm'
+          ? 'mt-8 p-6 bg-card/70 backdrop-blur-xl border border-border rounded-3xl shadow-sm'
           : ''
       } text-[#1f1f1f] dark:text-neutral-100 relative w-full`}
     >
@@ -102,7 +102,7 @@ const BudgetForm = ({
 
         {/* Sélecteur de type sous forme de cartes élégantes */}
         <div className="space-y-3">
-          <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Type de catégorie
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -116,26 +116,26 @@ const BudgetForm = ({
                   onClick={() => setBudgetType(opt.id)}
                   className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
                     isSelected
-                      ? 'border-[#3170dd] bg-[#3170dd]/10 dark:bg-[#3170dd]/15 shadow-sm ring-1 ring-[#3170dd]/30'
-                      : 'border-neutral-200/80 dark:border-white/10 bg-white/50 dark:bg-white/[0.02] hover:border-neutral-300 dark:hover:border-white/20'
+                      ? 'border-primary bg-primary/10 dark:bg-primary/15 shadow-sm ring-1 ring-ring/30'
+                      : 'border-border bg-white/50 dark:bg-white/[0.02] hover:border-neutral-300 dark:hover:border-white/20'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <Icon
                       size={16}
-                      className={isSelected ? 'text-[#3170dd]' : 'text-neutral-400'}
+                      className={isSelected ? 'text-primary-text' : 'text-muted-foreground'}
                     />
                     <span
                       className={`text-xs font-bold ${
                         isSelected
-                          ? 'text-[#3170dd] dark:text-white'
+                          ? 'text-primary-text dark:text-white'
                           : 'text-neutral-700 dark:text-neutral-300'
                       }`}
                     >
                       {opt.label}
                     </span>
                   </div>
-                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-tight">
+                  <p className="text-[11px] text-muted-foreground leading-tight">
                     {opt.desc}
                   </p>
                 </button>

@@ -78,9 +78,9 @@ export const AnimatedAmount: React.FC<AnimatedAmountProps> = ({
   }, [value, duration]);
 
   const trendColorClass = trend === 'up'
-    ? 'text-emerald-500 transition-colors duration-300'
+    ? 'text-success transition-colors duration-300'
     : trend === 'down'
-      ? 'text-rose-500 transition-colors duration-300'
+      ? 'text-danger transition-colors duration-300'
       : 'transition-colors duration-500';
 
   return (

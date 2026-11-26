@@ -44,8 +44,8 @@ const App = () => {
     return (
       <div className="flex justify-center items-center min-h-screen bg-neutral-100 dark:bg-neutral-900">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-[#3170dd] mx-auto mb-4"></div>
-          <p className="text-neutral-600 dark:text-neutral-400">Chargement...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Chargement...</p>
         </div>
       </div>
     );
@@ -57,7 +57,7 @@ const App = () => {
         <Suspense
           fallback={
             <div className="flex justify-center items-center min-h-screen">
-              <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-[#3170dd]"></div>
+              <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary"></div>
             </div>
           }
         >

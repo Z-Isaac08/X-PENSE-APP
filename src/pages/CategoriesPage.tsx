@@ -90,7 +90,7 @@ const CategoriesPage = () => {
       <GlassCard className="mb-6 flex flex-col gap-4 p-4 md:flex-row items-center rounded-2xl">
         <div className="relative w-full md:w-[69%] md:shrink-0">
           <Search
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
             size={18}
           />
           <Input
@@ -108,8 +108,8 @@ const CategoriesPage = () => {
               onClick={() => setFilterType(type)}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                 filterType === type
-                  ? 'bg-[#3170dd] text-white shadow-md shadow-blue-500/20'
-                  : 'bg-neutral-100 dark:bg-white/5 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-white/10'
+                  ? 'bg-primary text-white shadow-md shadow-blue-500/20'
+                  : 'bg-muted text-muted-foreground hover:bg-neutral-200/70 dark:hover:bg-white/10'
               }`}
             >
               {type === 'all' ? 'Toutes' : typeLabels[type as BudgetType]}
@@ -147,7 +147,7 @@ const CategoriesPage = () => {
                 glow="blue"
                 interactive={true}
                 onClick={() => navigate(`/h/budgets/${budget.id}`)}
-                className="p-5 rounded-2xl group border border-neutral-200/80 dark:border-white/10 flex flex-col justify-between transition-all hover:border-[#3170dd]/40 hover:shadow-lg hover:shadow-[#3170dd]/5"
+                className="p-5 rounded-2xl group border border-border flex flex-col justify-between transition-all hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5"
               >
                 {/* En-tête de la carte */}
                 <div>
@@ -156,16 +156,16 @@ const CategoriesPage = () => {
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide ${
                           isCapped
-                            ? 'bg-blue-500/10 text-[#3170dd] dark:text-blue-400 border border-blue-500/20'
+                            ? 'bg-blue-500/10 text-primary-text border border-blue-500/20'
                             : isSavings
-                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                              : 'bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 border border-neutral-500/20'
+                              ? 'bg-success/10 text-success border border-success/20'
+                              : 'bg-neutral-500/10 text-muted-foreground border border-neutral-500/20'
                         }`}
                       >
                         {typeLabels[budget.type]}
                       </span>
                       {budget.isFixedCharge && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-muted text-muted-foreground">
                           Fixe
                         </span>
                       )}
@@ -177,14 +177,14 @@ const CategoriesPage = () => {
                         <div className="flex items-center gap-1 bg-red-100 dark:bg-red-900/40 rounded-xl p-1 border border-red-200 dark:border-red-800 animate-in fade-in zoom-in duration-150">
                           <button
                             onClick={e => handleDelete(e, budget.id)}
-                            className="p-1 text-red-600 dark:text-red-400 hover:bg-red-200/70 dark:hover:bg-red-800/70 rounded-lg transition-colors cursor-pointer"
+                            className="p-1 text-danger hover:bg-red-200/70 dark:hover:bg-red-800/70 rounded-lg transition-colors cursor-pointer"
                             title="Confirmer"
                           >
                             <Trash2 size={14} />
                           </button>
                           <button
                             onClick={() => setConfirmDeleteId(null)}
-                            className="p-1 text-neutral-500 hover:bg-neutral-200/70 dark:hover:bg-neutral-800/70 rounded-lg transition-colors cursor-pointer"
+                            className="p-1 text-muted-foreground hover:bg-neutral-200/70 dark:hover:bg-neutral-800/70 rounded-lg transition-colors cursor-pointer"
                             title="Annuler"
                           >
                             <X size={14} />
@@ -194,14 +194,14 @@ const CategoriesPage = () => {
                         <div className="flex items-center gap-0.5 opacity-80 group-hover:opacity-100 transition-opacity">
                           <button
                             onClick={() => setEditingBudget(budget)}
-                            className="p-1.5 text-neutral-400 hover:text-[#3170dd] hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-muted-foreground hover:text-primary-text hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors cursor-pointer"
                             title="Modifier"
                           >
                             <Pencil size={15} />
                           </button>
                           <button
                             onClick={() => setConfirmDeleteId(budget.id)}
-                            className="p-1.5 text-neutral-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-muted-foreground hover:text-danger hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors cursor-pointer"
                             title="Supprimer"
                           >
                             <Trash2 size={15} />
@@ -213,25 +213,25 @@ const CategoriesPage = () => {
 
                   {/* Nom du budget & Flèche d'accès */}
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 group-hover:text-[#3170dd] transition-colors truncate">
+                    <h3 className="text-lg font-bold text-foreground group-hover:text-primary-text transition-colors truncate">
                       {budget.name}
                     </h3>
                     <ArrowRight
                       size={16}
-                      className="text-neutral-400 group-hover:text-[#3170dd] group-hover:translate-x-1 transition-all shrink-0"
+                      className="text-muted-foreground group-hover:text-primary-text group-hover:translate-x-1 transition-all shrink-0"
                     />
                   </div>
 
                   {/* Barre de progression */}
                   {isCapped && (
                     <div className="space-y-1.5 mb-4">
-                      <div className="flex justify-between text-xs text-neutral-500">
+                      <div className="flex justify-between text-xs text-muted-foreground">
                         <span>Utilisé : {percentage}%</span>
                         <span
                           className={
                             remaining < 0
-                              ? 'text-red-500 font-semibold'
-                              : 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                              ? 'text-danger font-semibold'
+                              : 'text-success font-semibold'
                           }
                         >
                           {remaining < 0 ? 'Dépassé' : `${formatCurrency(remaining)} restant`}
@@ -243,9 +243,9 @@ const CategoriesPage = () => {
 
                   {isSavings && (
                     <div className="space-y-1.5 mb-4">
-                      <div className="flex justify-between text-xs text-neutral-500">
+                      <div className="flex justify-between text-xs text-muted-foreground">
                         <span>Objectif : {savingsPercentage}%</span>
-                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                        <span className="text-success font-semibold">
                           {formatCurrency(added - spent)} épargné
                         </span>
                       </div>
@@ -255,12 +255,12 @@ const CategoriesPage = () => {
                 </div>
 
                 {/* Micro-indicateurs bas de carte */}
-                <div className="pt-3.5 mt-2 border-t border-neutral-200/60 dark:border-white/5 grid grid-cols-3 gap-2 text-xs">
+                <div className="pt-3.5 mt-2 border-t border-border grid grid-cols-3 gap-2 text-xs">
                   <div>
-                    <span className="text-neutral-400 block text-[10px] uppercase font-medium tracking-wider">
+                    <span className="text-muted-foreground block text-[10px] uppercase font-medium tracking-wider">
                       Dépensé
                     </span>
-                    <span className="font-semibold text-neutral-800 dark:text-neutral-200 truncate block mt-0.5">
+                    <span className="font-semibold text-foreground truncate block mt-0.5">
                       {formatCurrency(spent)}
                     </span>
                   </div>
@@ -268,22 +268,22 @@ const CategoriesPage = () => {
                   {isCapped && (
                     <>
                       <div>
-                        <span className="text-neutral-400 block text-[10px] uppercase font-medium tracking-wider">
+                        <span className="text-muted-foreground block text-[10px] uppercase font-medium tracking-wider">
                           Plafond
                         </span>
-                        <span className="font-semibold text-[#3170dd] truncate block mt-0.5">
+                        <span className="font-semibold text-primary-text truncate block mt-0.5">
                           {formatCurrency(effectiveLimit)}
                         </span>
                       </div>
                       <div>
-                        <span className="text-neutral-400 block text-[10px] uppercase font-medium tracking-wider">
+                        <span className="text-muted-foreground block text-[10px] uppercase font-medium tracking-wider">
                           Reste
                         </span>
                         <span
                           className={`font-semibold truncate block mt-0.5 ${
                             remaining < 0
-                              ? 'text-red-500'
-                              : 'text-emerald-600 dark:text-emerald-400'
+                              ? 'text-danger'
+                              : 'text-success'
                           }`}
                         >
                           {formatCurrency(remaining)}
@@ -295,18 +295,18 @@ const CategoriesPage = () => {
                   {isSavings && (
                     <>
                       <div>
-                        <span className="text-neutral-400 block text-[10px] uppercase font-medium tracking-wider">
+                        <span className="text-muted-foreground block text-[10px] uppercase font-medium tracking-wider">
                           Objectif
                         </span>
-                        <span className="font-semibold text-[#3170dd] truncate block mt-0.5">
+                        <span className="font-semibold text-primary-text truncate block mt-0.5">
                           {formatCurrency(budget.amount || 0)}
                         </span>
                       </div>
                       <div>
-                        <span className="text-neutral-400 block text-[10px] uppercase font-medium tracking-wider">
+                        <span className="text-muted-foreground block text-[10px] uppercase font-medium tracking-wider">
                           Solde net
                         </span>
-                        <span className="font-semibold text-emerald-600 dark:text-emerald-400 truncate block mt-0.5">
+                        <span className="font-semibold text-success truncate block mt-0.5">
                           {formatCurrency(added - spent)}
                         </span>
                       </div>
@@ -319,7 +319,7 @@ const CategoriesPage = () => {
         ) : (
           <div className="col-span-full text-center py-20">
             <Filter className="mx-auto text-neutral-300 mb-4" size={48} />
-            <p className="text-neutral-500 font-medium">
+            <p className="text-muted-foreground font-medium">
               Aucune catégorie ne correspond à votre recherche.
             </p>
             <button
@@ -327,7 +327,7 @@ const CategoriesPage = () => {
                 setSearch('');
                 setFilterType('all');
               }}
-              className="mt-4 text-[#3170dd] font-semibold hover:underline cursor-pointer text-sm"
+              className="mt-4 text-primary-text font-semibold hover:underline cursor-pointer text-sm"
             >
               Réinitialiser les filtres
             </button>

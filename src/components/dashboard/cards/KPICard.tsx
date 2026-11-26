@@ -20,8 +20,8 @@ export const KPICard: React.FC<KPICardProps> = ({
   description,
 }) => {
   const getTrendColor = (change: number) => {
-    if (change > 0) return 'text-green-500';
-    if (change < 0) return 'text-red-500';
+    if (change > 0) return 'text-success';
+    if (change < 0) return 'text-danger';
     return 'text-gray-500';
   };
 
@@ -32,23 +32,23 @@ export const KPICard: React.FC<KPICardProps> = ({
   };
 
   return (
-    <div className="relative flex items-center gap-4 rounded-2xl bg-white/80 dark:bg-neutral-900/80 border border-neutral-200/80 dark:border-white/10 p-5 shadow-sm hover:shadow-md hover:border-neutral-300 dark:hover:border-white/20 transition-all backdrop-blur-xl">
-      <div className="p-3 rounded-xl bg-blue-500/10 text-[#3170dd] border border-blue-500/20 shrink-0">
+    <div className="relative flex items-center gap-4 rounded-2xl bg-card/80 border border-border p-5 shadow-sm hover:shadow-md hover:border-neutral-300 dark:hover:border-white/20 transition-all backdrop-blur-xl">
+      <div className="p-3 rounded-xl bg-blue-500/10 text-primary-text border border-blue-500/20 shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <p className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white truncate">
+          <p className="text-xl sm:text-2xl font-bold tracking-tight text-foreground truncate">
             {value}
           </p>
         </div>
         <div className="flex items-center gap-1.5 mt-0.5">
-          <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 truncate">{label}</p>
+          <p className="text-xs font-semibold text-muted-foreground truncate">{label}</p>
           {description && (
             <div className="group relative">
               <Info
                 size={13}
-                className="text-neutral-400 cursor-help hover:text-[#3170dd] transition-colors"
+                className="text-muted-foreground cursor-help hover:text-primary-text transition-colors"
               />
               <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2.5 bg-neutral-900 dark:bg-neutral-800 text-white text-xs rounded-xl shadow-xl border border-white/10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10 pointer-events-none">
                 {description}

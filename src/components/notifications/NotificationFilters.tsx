@@ -39,7 +39,7 @@ const NotificationFilters: React.FC<NotificationFiltersProps> = ({
     {
       value: 'alert',
       label: 'Alertes',
-      icon: <AlertCircle size={16} className="text-red-500" />,
+      icon: <AlertCircle size={16} className="text-danger" />,
       count: stats.byType.alert || 0,
     },
     {
@@ -51,7 +51,7 @@ const NotificationFilters: React.FC<NotificationFiltersProps> = ({
     {
       value: 'income',
       label: 'Revenus',
-      icon: <TrendingUp size={16} className="text-green-500" />,
+      icon: <TrendingUp size={16} className="text-success" />,
       count: stats.byType.income || 0,
     },
     {
@@ -97,7 +97,7 @@ const NotificationFilters: React.FC<NotificationFiltersProps> = ({
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <h3 className="text-lg font-semibold flex items-center gap-2">
-          <Filter size={20} className="text-[#3170dd]" />
+          <Filter size={20} className="text-primary-text" />
           Filtres {hasActiveFilters && <span className="w-2 h-2 bg-blue-500 rounded-full"></span>}
         </h3>
         <button className="md:hidden text-gray-500">
@@ -119,7 +119,7 @@ const NotificationFilters: React.FC<NotificationFiltersProps> = ({
                 className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors ${
                   activeFilter.type === filter.value ||
                   (filter.value === 'all' && !activeFilter.type)
-                    ? 'bg-[#3170dd] text-white'
+                    ? 'bg-primary text-white'
                     : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                 }`}
               >
@@ -145,7 +145,7 @@ const NotificationFilters: React.FC<NotificationFiltersProps> = ({
                 onClick={() => handleReadFilter(filter.value)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors ${
                   activeFilter.read === filter.value
-                    ? 'bg-[#3170dd] text-white'
+                    ? 'bg-primary text-white'
                     : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                 }`}
               >

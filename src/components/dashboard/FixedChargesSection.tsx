@@ -150,14 +150,14 @@ export const FixedChargesSection: React.FC = () => {
     <section className="space-y-4" aria-labelledby="fixed-charges-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="p-2 rounded-xl bg-blue-500/10 text-[#3170dd] border border-blue-500/20" aria-hidden="true">
+          <span className="p-2 rounded-xl bg-blue-500/10 text-primary-text border border-blue-500/20" aria-hidden="true">
             <CalendarClock className="w-4 h-4" />
           </span>
           <div>
-            <h2 id="fixed-charges-title" className="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">
+            <h2 id="fixed-charges-title" className="text-xl font-bold tracking-tight text-foreground">
               Charges fixes
             </h2>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-muted-foreground">
               {rows.length > 0
                 ? `${formatCurrency(total)} par période, déduits dès le début de la période`
                 : 'Loyer, forfait, abonnements : déduits en bloc de votre Reste à Vivre'}
@@ -172,21 +172,21 @@ export const FixedChargesSection: React.FC = () => {
 
       {rows.length === 0 ? (
         <GlassCard className="p-6 text-center rounded-2xl">
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+          <p className="text-sm text-muted-foreground">
             Aucune charge fixe. Ajoutez votre loyer ou vos abonnements pour un Reste à Vivre exact.
           </p>
         </GlassCard>
       ) : (
-        <GlassCard className="rounded-2xl divide-y divide-neutral-200/70 dark:divide-white/10">
+        <GlassCard className="rounded-2xl divide-y divide-border">
           {rows.map(({ charge, dueDate, duePeriodKey, paid }) => (
             <div key={charge.id} className="flex flex-wrap items-center gap-3 p-4">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-neutral-900 dark:text-white">{charge.name}</p>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                <p className="truncate text-sm font-semibold text-foreground">{charge.name}</p>
+                <p className="text-xs text-muted-foreground">
                   {dueDate ? `Échéance le ${formatDay(dueDate)}` : `Le ${charge.dueDay} de chaque mois`}
                 </p>
               </div>
-              <p className="text-sm font-bold tabular-nums text-neutral-900 dark:text-white">
+              <p className="text-sm font-bold tabular-nums text-foreground">
                 {formatCurrency(charge.amount)}
               </p>
               <div className="flex items-center gap-1">
@@ -195,10 +195,10 @@ export const FixedChargesSection: React.FC = () => {
                     type="button"
                     onClick={() => handleTogglePaid(charge, duePeriodKey)}
                     aria-pressed={paid}
-                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3170dd] ${
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       paid
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                        : 'border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5'
+                        ? 'border-success/40 bg-success/10 text-success'
+                        : 'border-border text-neutral-600 dark:text-neutral-300 hover:bg-muted'
                     }`}
                   >
                     {paid && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -209,7 +209,7 @@ export const FixedChargesSection: React.FC = () => {
                   type="button"
                   onClick={() => openEdit(charge)}
                   aria-label={`Modifier ${charge.name}`}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-white/5 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3170dd]"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Pencil className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -217,7 +217,7 @@ export const FixedChargesSection: React.FC = () => {
                   type="button"
                   onClick={() => setDeleting(charge)}
                   aria-label={`Arrêter ${charge.name}`}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-neutral-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3170dd]"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-rose-50 hover:text-danger dark:hover:bg-rose-950/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -266,7 +266,7 @@ export const FixedChargesSection: React.FC = () => {
                 id="fc-day"
                 value={form.dueDay}
                 onChange={e => setForm(f => ({ ...f, dueDay: Number(e.target.value) }))}
-                className="w-full h-11 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3170dd]"
+                className="w-full h-11 rounded-xl border border-input bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
                   <option key={day} value={day}>

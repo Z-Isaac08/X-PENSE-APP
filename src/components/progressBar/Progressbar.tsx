@@ -20,7 +20,7 @@ const Progressbar = ({
   return (
     <div className="w-full overflow-hidden rounded-xl h-5 bg-[#eee]">
       <div
-        className={`h-full ${customColor ? customColor : state ? (even ? 'bg-[#3170dd] ' : 'bg-[#1f1f1f]') : 'bg-[#e33131]'} transition-all duration-500`}
+        className={`h-full ${customColor ? customColor : state ? (even ? 'bg-primary ' : 'bg-[#1f1f1f]') : 'bg-[#e33131]'} transition-all duration-500`}
         style={{
           width: `${width}%`,
         }}

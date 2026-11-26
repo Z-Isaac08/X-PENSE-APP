@@ -67,28 +67,28 @@ const IncomeForm = ({
       <Card
         className={
           bare
-            ? 'w-full h-full flex flex-col justify-between bg-white/40 dark:bg-white/5 backdrop-blur-md border border-neutral-200/60 dark:border-white/10 p-6 md:p-7 rounded-3xl shadow-sm'
-            : 'w-full h-full flex flex-col justify-between p-6 md:p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-xl'
+            ? 'w-full h-full flex flex-col justify-between bg-white/40 dark:bg-white/5 backdrop-blur-md border border-border p-6 md:p-7 rounded-3xl shadow-sm'
+            : 'w-full h-full flex flex-col justify-between p-6 md:p-8 rounded-3xl border border-border bg-card text-foreground shadow-xl'
         }
       >
       <form className="flex flex-col h-full justify-between gap-5" onSubmit={handleSubmit}>
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-500 block mb-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-success block mb-1">
             Entrée d’argent • Pot Commun
           </span>
-          <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             Nouveau revenu
           </h2>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5 ml-1">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Source du revenu
             </label>
             <input
               type="text"
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
               value={newIncome.name}
               placeholder="Ex : Salaire, Bourse, Freelance, Cadeau..."
               onChange={e => setNewIncome({ ...newIncome, name: e.target.value })}
@@ -97,12 +97,12 @@ const IncomeForm = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5 ml-1">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Montant
             </label>
             <input
               type="text"
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
               value={newIncome.amount}
               placeholder="0,00"
               onChange={e =>

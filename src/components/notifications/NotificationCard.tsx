@@ -75,24 +75,24 @@ const NotificationCard: React.FC<NotificationProps> = ({
     switch (resolvedSeverity) {
       case 'critical':
         return {
-          icon: <AlertCircle className="w-5 h-5 text-rose-500" />,
-          glowBg: 'bg-rose-500/10 border-rose-500/30 text-rose-400',
+          icon: <AlertCircle className="w-5 h-5 text-danger" />,
+          glowBg: 'bg-danger/10 border-danger/30 text-rose-400',
           badgeVariant: 'critical' as const,
           badgeLabel: 'Critique',
           accentBorder: 'border-l-rose-500',
         };
       case 'warning':
         return {
-          icon: <Zap className="w-5 h-5 text-amber-500" />,
-          glowBg: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
+          icon: <Zap className="w-5 h-5 text-warning" />,
+          glowBg: 'bg-warning/10 border-warning/30 text-amber-400',
           badgeVariant: 'warning' as const,
           badgeLabel: 'Vigilance',
           accentBorder: 'border-l-amber-500',
         };
       case 'success':
         return {
-          icon: <PiggyBank className="w-5 h-5 text-emerald-500" />,
-          glowBg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
+          icon: <PiggyBank className="w-5 h-5 text-success" />,
+          glowBg: 'bg-success/10 border-success/30 text-emerald-400',
           badgeVariant: 'success' as const,
           badgeLabel: 'Victoire',
           accentBorder: 'border-l-emerald-500',
@@ -102,7 +102,7 @@ const NotificationCard: React.FC<NotificationProps> = ({
         if (type === 'income') {
           return {
             icon: <TrendingUp className="w-5 h-5 text-emerald-400" />,
-            glowBg: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
+            glowBg: 'bg-success/10 border-success/20 text-emerald-400',
             badgeVariant: 'success' as const,
             badgeLabel: 'Revenu',
             accentBorder: 'border-l-emerald-400',
@@ -118,11 +118,11 @@ const NotificationCard: React.FC<NotificationProps> = ({
           };
         }
         return {
-          icon: <Wallet className="w-5 h-5 text-[#3170dd]" />,
-          glowBg: 'bg-blue-500/10 border-blue-500/20 text-[#3170dd] dark:text-blue-400',
+          icon: <Wallet className="w-5 h-5 text-primary-text" />,
+          glowBg: 'bg-blue-500/10 border-blue-500/20 text-primary-text',
           badgeVariant: 'info' as const,
           badgeLabel: 'Bilan',
-          accentBorder: 'border-l-[#3170dd]',
+          accentBorder: 'border-l-primary',
         };
     }
   };
@@ -143,8 +143,8 @@ const NotificationCard: React.FC<NotificationProps> = ({
       transition={{ duration: 0.2 }}
       className={`relative group rounded-2xl border transition-all duration-300 ${
         read
-          ? 'bg-white/40 dark:bg-neutral-900/40 border-neutral-200/50 dark:border-white/5 opacity-80'
-          : 'bg-white/90 dark:bg-neutral-900/80 border-neutral-200/80 dark:border-white/10 shadow-sm hover:shadow-md'
+          ? 'bg-card/40 border-border opacity-80'
+          : 'bg-card/90 border-border shadow-sm hover:shadow-md'
       } border-l-4 ${config.accentBorder} p-5 backdrop-blur-xl`}
     >
       <div className="flex items-start gap-4">
@@ -163,15 +163,15 @@ const NotificationCard: React.FC<NotificationProps> = ({
                 {config.badgeLabel}
               </Badge>
               {!read && (
-                <span className="inline-block w-2 h-2 rounded-full bg-[#3170dd] animate-pulse" />
+                <span className="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" />
               )}
             </div>
-            <span className="text-xs text-neutral-400 dark:text-neutral-500">
+            <span className="text-xs text-muted-foreground">
               {formatDateDisplay(date)}
             </span>
           </div>
 
-          <p className="text-sm font-medium text-neutral-800 dark:text-neutral-200 leading-relaxed">
+          <p className="text-sm font-medium text-foreground leading-relaxed">
             {cleanMessage}
           </p>
 
@@ -180,7 +180,7 @@ const NotificationCard: React.FC<NotificationProps> = ({
             <div className="mt-3">
               <Link
                 to={actionUrl}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3170dd] hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 transition-colors py-1 px-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200/50 dark:border-blue-800/50"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text hover:text-blue-600 dark:hover:text-blue-300 transition-colors py-1 px-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200/50 dark:border-blue-800/50"
               >
                 <span>{actionLabel}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -195,7 +195,7 @@ const NotificationCard: React.FC<NotificationProps> = ({
             <button
               type="button"
               onClick={() => onMarkAsRead(id)}
-              className="p-1.5 text-neutral-400 hover:text-emerald-500 hover:bg-emerald-500/10 rounded-xl transition-all"
+              className="p-1.5 text-muted-foreground hover:text-success hover:bg-success/10 rounded-xl transition-all"
               title="Marquer comme lu"
             >
               <Check className="w-4 h-4" />
@@ -205,7 +205,7 @@ const NotificationCard: React.FC<NotificationProps> = ({
             <button
               type="button"
               onClick={() => onDelete(id)}
-              className="p-1.5 text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-all"
+              className="p-1.5 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-xl transition-all"
               title="Supprimer"
             >
               <X className="w-4 h-4" />

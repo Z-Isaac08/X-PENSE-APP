@@ -46,7 +46,7 @@ const Accordion = ({
   return (
     <div
       id={id}
-      className="rounded-2xl border border-neutral-200/80 dark:border-white/8 overflow-hidden bg-white/60 dark:bg-neutral-900/60 backdrop-blur-sm shadow-sm scroll-mt-24"
+      className="rounded-2xl border border-neutral-200/80 dark:border-white/8 overflow-hidden bg-card/60 backdrop-blur-sm shadow-sm scroll-mt-24"
     >
       <button
         onClick={() => setOpen(o => !o)}
@@ -56,20 +56,20 @@ const Accordion = ({
           <Icon className="w-5 h-5" />
         </span>
         <div className="flex-1 min-w-0">
-          <p className="font-bold text-neutral-900 dark:text-white text-sm md:text-base">{title}</p>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 truncate">
+          <p className="font-bold text-foreground text-sm md:text-base">{title}</p>
+          <p className="text-xs text-muted-foreground mt-0.5 truncate">
             {subtitle}
           </p>
         </div>
         {open ? (
-          <ChevronDown className="w-4 h-4 text-neutral-400 shrink-0 transition-transform" />
+          <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 transition-transform" />
         ) : (
-          <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0 transition-transform" />
+          <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 transition-transform" />
         )}
       </button>
 
       {open && (
-        <div className="border-t border-neutral-200/60 dark:border-white/5 px-5 pb-5 pt-4 space-y-3 text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
+        <div className="border-t border-border px-5 pb-5 pt-4 space-y-3 text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
           {children}
         </div>
       )}
@@ -117,11 +117,11 @@ const GuidePage = () => {
           <span className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
             <BookOpen className="w-5 h-5" />
           </span>
-          <h1 className="text-3xl md:text-5xl font-black tracking-tight text-neutral-900 dark:text-white">
-            Guide <span className="text-[#3170dd]">Xpense</span>
+          <h1 className="text-3xl md:text-5xl font-black tracking-tight text-foreground">
+            Guide <span className="text-primary-text">Xpense</span>
           </h1>
         </div>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400 max-w-xl mt-1 ml-[52px]">
+        <p className="text-sm text-muted-foreground max-w-xl mt-1 ml-[52px]">
           La bible de votre application de gestion financière. Lisez ceci une fois et tout devient
           limpide.
         </p>
@@ -129,7 +129,7 @@ const GuidePage = () => {
 
       {/* Hero intro card */}
       <GlassCard glow="blue" className="p-6 mb-8 rounded-2xl space-y-3">
-        <div className="flex items-center gap-2 text-[#3170dd] font-bold text-sm">
+        <div className="flex items-center gap-2 text-primary-text font-bold text-sm">
           <Sparkles className="w-4 h-4" />
           <span>La philosophie Xpense</span>
         </div>
@@ -161,7 +161,7 @@ const GuidePage = () => {
             Vivre démarre à partir d'aujourd'hui, sur des bases saines.
           </p>
 
-          <p className="font-semibold text-neutral-800 dark:text-neutral-200">
+          <p className="font-semibold text-foreground">
             Ce qui a changé concrètement :
           </p>
           <ul className="list-disc list-inside space-y-1 text-xs">
@@ -179,7 +179,7 @@ const GuidePage = () => {
             </li>
           </ul>
 
-          <p className="font-semibold text-neutral-800 dark:text-neutral-200 pt-1">
+          <p className="font-semibold text-foreground pt-1">
             Pourquoi un court passage obligé à l'ouverture :
           </p>
           <p>
@@ -190,7 +190,7 @@ const GuidePage = () => {
             plutôt que de le compter deux fois.
           </p>
 
-          <div className="font-mono text-xs bg-neutral-100/80 dark:bg-neutral-800/60 p-3 rounded-xl border border-neutral-200/60 dark:border-white/5 space-y-1.5">
+          <div className="font-mono text-xs bg-neutral-100/80 dark:bg-neutral-800/60 p-3 rounded-xl border border-border space-y-1.5">
             <p className="font-sans font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
               Exemple concret
             </p>
@@ -198,11 +198,11 @@ const GuidePage = () => {
               Vous avez 80 000 FCFA en main aujourd'hui, dont 50 000 déjà mis de côté pour un
               ordinateur.
             </p>
-            <p className="text-rose-500">
+            <p className="text-danger">
               Sans migration : Reste à Vivre affiché 80 000 + Épargne 50 000 = 130 000 vus, alors
               que vous n'avez que 80 000 au total.
             </p>
-            <p className="text-emerald-600 dark:text-emerald-400">
+            <p className="text-success">
               Avec la migration : on transfère les 50 000 vers l'enveloppe "Ordinateur" → Reste à
               Vivre = 30 000, Épargne Ordinateur = 50 000. Total = 80 000. Rien n'est compté deux
               fois.
@@ -219,7 +219,7 @@ const GuidePage = () => {
         {/* 1. Reste à Vivre */}
         <Accordion
           icon={CircleDollarSign}
-          iconColor="text-[#3170dd]"
+          iconColor="text-primary-text"
           iconBg="bg-blue-500/10 border border-blue-500/20"
           title="Le Reste à Vivre — votre pot commun"
           subtitle="Un grand livre continu, pas un compteur qui repart à zéro chaque mois"
@@ -230,7 +230,7 @@ const GuidePage = () => {
             période — c'est un solde continu depuis votre premier jour d'utilisation (ou depuis
             votre migration, voir ci-dessus), calculé ainsi :
           </p>
-          <div className="font-mono text-xs bg-neutral-100/80 dark:bg-neutral-800/60 p-3 rounded-xl border border-neutral-200/60 dark:border-white/5 space-y-1">
+          <div className="font-mono text-xs bg-neutral-100/80 dark:bg-neutral-800/60 p-3 rounded-xl border border-border space-y-1">
             <p>
               <span className="text-neutral-600 dark:text-neutral-300 font-bold">
                 Solde de départ
@@ -238,25 +238,25 @@ const GuidePage = () => {
               (renseigné une seule fois, à l'inscription ou à la migration)
             </p>
             <p>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold">+ Revenus</span>{' '}
+              <span className="text-success font-bold">+ Revenus</span>{' '}
               (salaires, primes, dons, etc.)
             </p>
             <p>
-              <span className="text-rose-500 font-bold">− Charges fixes</span> (loyer, abonnements —
+              <span className="text-danger font-bold">− Charges fixes</span> (loyer, abonnements —
               déduites en une fois à chaque échéance)
             </p>
             <p>
-              <span className="text-rose-500 font-bold">− Dépenses</span> (libres, Suivi Libre ou
+              <span className="text-danger font-bold">− Dépenses</span> (libres, Suivi Libre ou
               Plafonné)
             </p>
             <p>
-              <span className="text-amber-600 dark:text-amber-400 font-bold">
+              <span className="text-warning font-bold">
                 − Versements épargne
               </span>{' '}
               (seuls les transferts vers une cagnotte déplacent de l'argent)
             </p>
             <p>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+              <span className="text-success font-bold">
                 + Retraits d'épargne
               </span>{' '}
               (récupération vers le pot commun)
@@ -277,8 +277,8 @@ const GuidePage = () => {
         {/* 2. Charges Fixes */}
         <Accordion
           icon={CalendarClock}
-          iconColor="text-rose-500"
-          iconBg="bg-rose-500/10 border border-rose-500/20"
+          iconColor="text-danger"
+          iconBg="bg-danger/10 border border-danger/20"
           title="Les Charges Fixes — vos dépenses incompressibles"
           subtitle="Loyer, abonnements : déduites en bloc, pas suivies comme un budget classique"
         >
@@ -301,7 +301,7 @@ const GuidePage = () => {
         {/* 3. Les catégories */}
         <Accordion
           icon={FolderTree}
-          iconColor="text-[#3170dd]"
+          iconColor="text-primary-text"
           iconBg="bg-blue-500/10 border border-blue-500/20"
           title="Les catégories — suivi, plafonds et épargne"
           subtitle="Plafonné, Épargne, Suivi libre — chaque type a son rôle"
@@ -313,7 +313,7 @@ const GuidePage = () => {
 
           {/* Capped */}
           <div className="p-4 rounded-xl bg-blue-50/40 dark:bg-blue-950/10 border border-blue-200/60 dark:border-blue-800/30 space-y-1.5">
-            <div className="flex items-center gap-2 font-bold text-[#3170dd] text-xs">
+            <div className="flex items-center gap-2 font-bold text-primary-text text-xs">
               <Tag className="w-3.5 h-3.5" />
               Budget Plafonné
             </div>
@@ -331,7 +331,7 @@ const GuidePage = () => {
 
           {/* Savings */}
           <div className="p-4 rounded-xl bg-emerald-50/40 dark:bg-emerald-950/10 border border-emerald-200/60 dark:border-emerald-800/30 space-y-1.5">
-            <div className="flex items-center gap-2 font-bold text-emerald-600 dark:text-emerald-400 text-xs">
+            <div className="flex items-center gap-2 font-bold text-success text-xs">
               <PiggyBank className="w-3.5 h-3.5" />
               Objectif d'Épargne
             </div>
@@ -350,7 +350,7 @@ const GuidePage = () => {
 
           {/* Tracking */}
           <div className="p-4 rounded-xl bg-neutral-50/80 dark:bg-neutral-800/30 border border-neutral-200/60 dark:border-white/8 space-y-1.5">
-            <div className="flex items-center gap-2 font-bold text-neutral-600 dark:text-neutral-400 text-xs">
+            <div className="flex items-center gap-2 font-bold text-muted-foreground text-xs">
               <Wallet className="w-3.5 h-3.5" />
               Suivi Libre
             </div>
@@ -367,8 +367,8 @@ const GuidePage = () => {
         {/* 4. Transferts */}
         <Accordion
           icon={ArrowLeftRight}
-          iconColor="text-amber-600 dark:text-amber-400"
-          iconBg="bg-amber-500/10 border border-amber-500/20"
+          iconColor="text-warning"
+          iconBg="bg-warning/10 border border-warning/20"
           title="Les Transferts — gérer l'épargne"
           subtitle="Verser dans une cagnotte, retirer vers le pot, ou déplacer entre cagnottes"
         >
@@ -380,24 +380,24 @@ const GuidePage = () => {
 
           <div className="space-y-2">
             <div className="flex items-start gap-3 p-3 rounded-xl bg-emerald-50/40 dark:bg-emerald-950/10 border border-emerald-200/40 dark:border-emerald-800/20">
-              <ArrowUpRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
+              <ArrowUpRight className="w-4 h-4 text-success mt-0.5 shrink-0" />
               <div className="text-xs">
-                <p className="font-bold text-emerald-700 dark:text-emerald-300">
+                <p className="font-bold text-success">
                   Pot → Épargne (Verser)
                 </p>
-                <p className="text-neutral-600 dark:text-neutral-400 mt-0.5">
+                <p className="text-muted-foreground mt-0.5">
                   Alimente une cagnotte d'épargne et diminue votre Reste à Vivre du montant versé.
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-3 p-3 rounded-xl bg-amber-50/40 dark:bg-amber-950/10 border border-amber-200/40 dark:border-amber-800/20">
-              <ArrowUpRight className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0 rotate-180" />
+              <ArrowUpRight className="w-4 h-4 text-warning mt-0.5 shrink-0 rotate-180" />
               <div className="text-xs">
-                <p className="font-bold text-amber-700 dark:text-amber-300">
+                <p className="font-bold text-warning">
                   Épargne → Pot (Retirer)
                 </p>
-                <p className="text-neutral-600 dark:text-neutral-400 mt-0.5">
+                <p className="text-muted-foreground mt-0.5">
                   Rapatrie des fonds d'une cagnotte vers le pot et augmente votre Reste à Vivre.
                   Vous ne pouvez pas retirer plus que le solde net disponible de l'épargne.
                 </p>
@@ -410,7 +410,7 @@ const GuidePage = () => {
                 <p className="font-bold text-indigo-700 dark:text-indigo-300">
                   Enveloppe → Enveloppe (Déplacer)
                 </p>
-                <p className="text-neutral-600 dark:text-neutral-400 mt-0.5">
+                <p className="text-muted-foreground mt-0.5">
                   Déplace des fonds entre deux cagnottes d'épargne sans impacter le pot commun.
                 </p>
               </div>
@@ -426,8 +426,8 @@ const GuidePage = () => {
         {/* 5. Dépassement */}
         <Accordion
           icon={ShieldAlert}
-          iconColor="text-amber-600 dark:text-amber-400"
-          iconBg="bg-amber-500/10 border border-amber-500/20"
+          iconColor="text-warning"
+          iconBg="bg-warning/10 border border-warning/20"
           title="Dépassement de plafond — un signal, pas un blocage"
           subtitle="La dépense reste enregistrée et diminue le Reste à Vivre"
         >
@@ -444,8 +444,8 @@ const GuidePage = () => {
         {/* 6. Revenus */}
         <Accordion
           icon={CircleDollarSign}
-          iconColor="text-emerald-600 dark:text-emerald-400"
-          iconBg="bg-emerald-500/10 border border-emerald-500/20"
+          iconColor="text-success"
+          iconBg="bg-success/10 border border-success/20"
           title="Les Revenus — alimenter le pot"
           subtitle="Salaires, primes, dons... ajoutés au fil de l'eau, jamais déclarés à l'avance"
         >
@@ -474,10 +474,10 @@ const GuidePage = () => {
             <div className="flex items-start gap-3">
               <span className="text-lg shrink-0">1️⃣</span>
               <div>
-                <p className="font-bold text-neutral-900 dark:text-white text-xs">
+                <p className="font-bold text-foreground text-xs">
                   Commencez en Suivi Libre, passez en Plafonné ensuite
                 </p>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   Le premier mois, observez sans plafond. Une fois vos habitudes réelles connues,
                   transformez les catégories où vous voulez vraiment vous freiner en Budget
                   Plafonné, avec un montant basé sur vos vrais chiffres plutôt que deviné.
@@ -487,10 +487,10 @@ const GuidePage = () => {
             <div className="flex items-start gap-3">
               <span className="text-lg shrink-0">2️⃣</span>
               <div>
-                <p className="font-bold text-neutral-900 dark:text-white text-xs">
+                <p className="font-bold text-foreground text-xs">
                   Transférez vers l'épargne dès réception du salaire
                 </p>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   "Payez-vous en premier" — allouez votre épargne avant de dépenser le reste.
                 </p>
               </div>
@@ -498,10 +498,10 @@ const GuidePage = () => {
             <div className="flex items-start gap-3">
               <span className="text-lg shrink-0">3️⃣</span>
               <div>
-                <p className="font-bold text-neutral-900 dark:text-white text-xs">
+                <p className="font-bold text-foreground text-xs">
                   Enregistrez vos charges fixes dès l'inscription
                 </p>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   Loyer, abonnements — plus tôt elles sont déclarées, plus votre Reste à Vivre est
                   fiable dès le premier jour.
                 </p>
@@ -510,10 +510,10 @@ const GuidePage = () => {
             <div className="flex items-start gap-3">
               <span className="text-lg shrink-0">4️⃣</span>
               <div>
-                <p className="font-bold text-neutral-900 dark:text-white text-xs">
+                <p className="font-bold text-foreground text-xs">
                   Consultez les Analytics régulièrement
                 </p>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   La page Analytics vous donne une vision historique pour identifier vos tendances
                   de dépenses et ajuster vos plafonds.
                 </p>
@@ -522,10 +522,10 @@ const GuidePage = () => {
             <div className="flex items-start gap-3">
               <span className="text-lg shrink-0">5️⃣</span>
               <div>
-                <p className="font-bold text-neutral-900 dark:text-white text-xs">
+                <p className="font-bold text-foreground text-xs">
                   Acceptez les dépassements avec lucidité
                 </p>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   Un dépassement de catégorie n'est pas une catastrophe — c'est une information.
                   Utilisez-le pour réévaluer vos plafonds le mois suivant.
                 </p>

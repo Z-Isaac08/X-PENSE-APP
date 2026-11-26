@@ -164,7 +164,7 @@ const NotificationsPage = () => {
               onClick={handleMarkAllAsRead}
               className="gap-2 rounded-xl"
             >
-              <CheckCheck className="w-4 h-4 text-emerald-500" />
+              <CheckCheck className="w-4 h-4 text-success" />
               <span>Tout marquer comme lu</span>
             </Button>
           )}
@@ -173,7 +173,7 @@ const NotificationsPage = () => {
               variant="ghost"
               size="sm"
               onClick={handleClearAll}
-              className="text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 gap-2 rounded-xl"
+              className="text-muted-foreground hover:text-danger hover:bg-danger/10 gap-2 rounded-xl"
             >
               <Trash2 className="w-4 h-4" />
               <span>Vider</span>
@@ -191,10 +191,10 @@ const NotificationsPage = () => {
         {/* Sélecteur de période & Filtres Tabs */}
         <GlassCard className="p-4 space-y-4 rounded-2xl">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-              Période : <span className="text-neutral-900 dark:text-white font-black">{monthLabel}</span>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Période : <span className="text-foreground font-black">{monthLabel}</span>
             </h2>
-            <div className="flex items-center gap-1 bg-neutral-100 dark:bg-white/5 rounded-xl p-1 border border-neutral-200/60 dark:border-white/5">
+            <div className="flex items-center gap-1 bg-muted rounded-xl p-1 border border-border">
               <button
                 type="button"
                 onClick={goToPreviousMonth}
@@ -235,13 +235,13 @@ const NotificationsPage = () => {
         {/* Liste des Notifications groupées */}
         {filteredNotifications.length === 0 ? (
           <GlassCard className="p-12 text-center flex flex-col items-center justify-center space-y-3 rounded-2xl">
-            <div className="p-4 rounded-full bg-[#3170dd]/10 text-[#3170dd]">
+            <div className="p-4 rounded-full bg-primary/10 text-primary-text">
               <BellOff className="w-8 h-8" />
             </div>
-            <h3 className="text-base font-bold text-neutral-900 dark:text-white">
+            <h3 className="text-base font-bold text-foreground">
               Aucune notification pour cette sélection
             </h3>
-            <p className="text-xs text-neutral-400 max-w-sm">
+            <p className="text-xs text-muted-foreground max-w-sm">
               Votre copilote veille sur vos finances. Vous serez notifié dès qu'une anomalie de rythme ou une opportunité sera détectée.
             </p>
           </GlassCard>
@@ -252,7 +252,7 @@ const NotificationsPage = () => {
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Aujourd'hui
                   </h3>
                 </div>
@@ -273,8 +273,8 @@ const NotificationsPage = () => {
             {groupedNotifications.thisWeek.length > 0 && (
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#3170dd]" />
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                  <span className="w-2 h-2 rounded-full bg-primary" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Cette semaine
                   </h3>
                 </div>
@@ -296,7 +296,7 @@ const NotificationsPage = () => {
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-neutral-400" />
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Plus tôt ce mois-ci
                   </h3>
                 </div>

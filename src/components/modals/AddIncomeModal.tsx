@@ -59,25 +59,25 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
-      <DialogContent className="w-full max-w-md p-6 bg-white dark:bg-neutral-900 rounded-3xl shadow-xl border border-neutral-200 dark:border-white/10">
+      <DialogContent className="w-full max-w-md p-6 bg-card rounded-3xl shadow-xl border border-border">
         <DialogHeader className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
-          <DialogTitle className="text-xl font-bold text-neutral-900 dark:text-white">
+          <DialogTitle className="text-xl font-bold text-foreground">
             Ajouter un Revenu
           </DialogTitle>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Enregistrez une entrée d'argent dans votre pot commun.
           </p>
         </DialogHeader>
 
         {error && (
-          <div className="my-4 p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-600 dark:text-red-400 text-sm">
+          <div className="my-4 p-3 bg-danger/10 border border-danger/30 rounded-xl text-danger text-sm">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           <div>
-            <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1.5 ml-1">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Source du revenu
             </label>
             <input
@@ -85,12 +85,12 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
               placeholder="Ex: Salaire, Bourse, Aide familiale, Job..."
               value={source}
               onChange={e => setSource(e.target.value)}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1.5 ml-1">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Montant
             </label>
             <input
@@ -99,23 +99,23 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
               placeholder="0,00"
               value={amount}
               onChange={e => setAmount(formatAmountInput(e.target.value))}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1.5 ml-1">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Date
             </label>
             <input
               type="date"
               value={date}
               onChange={e => setDate(e.target.value)}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
             />
           </div>
 
-          <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-700 dark:text-emerald-400 text-xs leading-relaxed">
+          <div className="p-3 bg-success/10 border border-success/20 rounded-xl text-success text-xs leading-relaxed">
             <strong>Fonctionnement :</strong> Ce revenu rejoint directement votre <strong>Reste à Vivre (pot commun)</strong>. Vous pourrez ensuite allouer des fonds à vos différentes catégories (Alimentation, Loisirs, Épargne) via le bouton <em>Verser / Déplacer</em>.
           </div>
 

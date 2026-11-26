@@ -17,7 +17,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
     return (
       <div className="bg-white dark:bg-gray-800 p-3 border rounded-lg shadow-lg">
         <p className="font-semibold">{label}</p>
-        <p className="text-sm text-[#3170dd]">Dépensé : {formatCurrency(payload[0].value)}</p>
+        <p className="text-sm text-primary-text">Dépensé : {formatCurrency(payload[0].value)}</p>
       </div>
     );
   }
@@ -34,7 +34,7 @@ const DailySpendingChart = () => {
       <h2 className="text-xl font-semibold mb-6">Évolution quotidienne ({monthName})</h2>
 
       {dailyData.length === 0 ? (
-        <div className="flex flex-col items-center justify-center h-64 text-center text-neutral-400 dark:text-neutral-500">
+        <div className="flex flex-col items-center justify-center h-64 text-center text-muted-foreground">
           <div className="mb-4">
             <Calendar size={48} strokeWidth={1.5} />
           </div>

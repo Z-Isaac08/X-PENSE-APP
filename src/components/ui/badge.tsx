@@ -8,25 +8,25 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          'border-transparent bg-[#3170dd] text-white shadow-sm shadow-blue-500/20 hover:bg-blue-600',
+          'border-transparent bg-primary text-white shadow-sm shadow-blue-500/20 hover:bg-blue-600',
         secondary:
-          'border-neutral-200 dark:border-neutral-800 bg-neutral-100 text-neutral-800 hover:bg-neutral-200 dark:bg-neutral-800/80 dark:text-neutral-200',
+          'border-border bg-neutral-100 text-foreground hover:bg-neutral-200 dark:bg-neutral-800/80',
         destructive:
-          'border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-400',
+          'border-danger/20 bg-danger/10 text-danger',
         critical:
-          'border-rose-500/30 bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold',
+          'border-danger/30 bg-danger/15 text-danger font-bold',
         warning:
-          'border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold',
+          'border-warning/30 bg-warning/15 text-warning font-semibold',
         success:
-          'border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold',
+          'border-success/30 bg-success/15 text-success font-semibold',
         info:
-          'border-[#3170dd]/30 bg-[#3170dd]/10 text-[#3170dd] dark:text-blue-400 font-semibold',
+          'border-primary/30 bg-primary/10 text-primary-text font-semibold',
         outline:
-          'text-neutral-800 dark:text-neutral-200 border-neutral-200 dark:border-neutral-800 bg-transparent',
+          'text-foreground border-border bg-transparent',
         glow:
-          'border-[#3170dd]/30 bg-gradient-to-r from-blue-500/10 via-indigo-500/10 to-blue-500/10 text-[#3170dd] dark:text-blue-400 shadow-sm shadow-blue-500/10',
+          'border-primary/30 bg-gradient-to-r from-blue-500/10 via-indigo-500/10 to-blue-500/10 text-primary-text shadow-sm shadow-blue-500/10',
         neutral:
-          'border-neutral-200 dark:border-white/10 bg-neutral-100/90 dark:bg-white/5 text-neutral-700 dark:text-neutral-300',
+          'border-border bg-neutral-100/90 dark:bg-white/5 text-neutral-700 dark:text-neutral-300',
       },
       size: {
         default: 'px-2.5 py-0.5 text-xs',

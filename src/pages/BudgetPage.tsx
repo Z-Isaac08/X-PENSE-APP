@@ -95,7 +95,7 @@ const BudgetPage = () => {
     return (
       <PageWrapper>
         <SEO title="Chargement..." description="Chargement des détails du budget." />
-        <div className="flex flex-col items-center justify-center py-20 text-neutral-500 dark:text-neutral-400">
+        <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
           <p className="text-lg font-medium">Chargement des informations...</p>
         </div>
       </PageWrapper>
@@ -118,17 +118,17 @@ const BudgetPage = () => {
       <div className="flex items-center gap-4 mb-8">
         <button
           onClick={() => navigate(-1)}
-          className="p-2.5 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-md rounded-2xl border border-neutral-200/80 dark:border-white/10 hover:border-[#3170dd]/50 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-all text-neutral-700 dark:text-neutral-300 shadow-sm"
+          className="p-2.5 bg-card/80 backdrop-blur-md rounded-2xl border border-border hover:border-primary/50 hover:bg-muted transition-all text-neutral-700 dark:text-neutral-300 shadow-sm"
           title="Retour"
         >
           <ChevronLeft size={20} />
         </button>
         <div>
-          <span className="text-xs font-semibold tracking-wider uppercase text-neutral-500 dark:text-neutral-400">
+          <span className="text-xs font-semibold tracking-wider uppercase text-muted-foreground">
             Détails de la catégorie
           </span>
           <h1 className="text-3xl md:text-5xl font-bold tracking-tight">
-            Aperçu de <span className="text-[#3170dd]">{budget.name}</span>
+            Aperçu de <span className="text-primary-text">{budget.name}</span>
           </h1>
         </div>
       </div>
@@ -150,16 +150,16 @@ const BudgetPage = () => {
               <h3 className="text-xl font-bold">{budget.name}</h3>
 
               {/* Plafond indicatif : il ne réserve aucun argent. */}
-              <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/60 dark:border-white/5">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 block mb-1">
+              <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-800/50 border border-border">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground block mb-1">
                   Plafond de la période
                 </span>
                 <span
-                  className={`text-3xl font-bold tracking-tight ${isOverBudget ? 'text-rose-500' : 'text-[#3170dd]'}`}
+                  className={`text-3xl font-bold tracking-tight ${isOverBudget ? 'text-danger' : 'text-primary-text'}`}
                 >
                   {formatCurrency(limit)}
                 </span>
-                <div className="mt-1 text-xs text-neutral-400">
+                <div className="mt-1 text-xs text-muted-foreground">
                   Ce plafond est indicatif et ne modifie pas votre Reste à Vivre.
                 </div>
               </div>
@@ -172,17 +172,17 @@ const BudgetPage = () => {
 
               <div className="flex justify-between text-xs">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-neutral-500 dark:text-neutral-400">
+                  <span className="text-muted-foreground">
                     Dépensé :{' '}
-                    <span className="font-semibold text-neutral-900 dark:text-white">
+                    <span className="font-semibold text-foreground">
                       {formatCurrency(spent)}
                     </span>
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] text-neutral-400 block uppercase">Restant</span>
+                  <span className="text-[10px] text-muted-foreground block uppercase">Restant</span>
                   <span
-                    className={`font-bold text-sm ${isOverBudget ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`}
+                    className={`font-bold text-sm ${isOverBudget ? 'text-danger' : 'text-success'}`}
                   >
                     {formatCurrency(restant)}
                   </span>
@@ -193,19 +193,19 @@ const BudgetPage = () => {
             <div
               className={`text-center py-2 px-3 rounded-xl text-xs font-bold ${
                 restant > 0
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                  : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
+                  ? 'bg-success/10 text-success border border-success/20'
+                  : 'bg-danger/10 text-danger border border-danger/20'
               }`}
             >
               {restant > 0 ? 'DANS LES LIMITES' : 'BUDGET DÉPASSÉ'}
             </div>
 
-            <div className="flex gap-2.5 pt-2 border-t border-neutral-200/60 dark:border-white/5">
+            <div className="flex gap-2.5 pt-2 border-t border-border">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setIsEditing(true)}
-                className="flex-1 gap-1.5 text-xs font-semibold text-[#3170dd] border-[#3170dd]/30 hover:bg-[#3170dd]/10 hover:border-[#3170dd]"
+                className="flex-1 gap-1.5 text-xs font-semibold text-primary-text border-primary/30 hover:bg-primary/10 hover:border-primary"
               >
                 <Edit className="w-3.5 h-3.5" />
                 Modifier
@@ -214,7 +214,7 @@ const BudgetPage = () => {
                 variant="outline"
                 size="sm"
                 onClick={handleDelete}
-                className="flex-1 gap-1.5 text-xs font-semibold text-rose-600 border-rose-500/30 hover:bg-rose-500/10 hover:border-rose-500 dark:text-rose-400"
+                className="flex-1 gap-1.5 text-xs font-semibold text-danger border-danger/30 hover:bg-danger/10 hover:border-rose-500"
               >
                 <Trash className="w-3.5 h-3.5" />
                 Supprimer
@@ -226,17 +226,17 @@ const BudgetPage = () => {
           <GlassCard glow="emerald" className="h-full p-6 flex flex-col justify-between gap-5">
             <div className="flex items-center justify-between">
               <Badge variant="success">Objectif d'épargne</Badge>
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="text-xs font-semibold text-success">
                 Cible: {formatCurrency(budget.amount || 0)}
               </span>
             </div>
 
             <div>
               <div className="flex justify-between items-baseline mb-3">
-                <h3 className="text-xl font-bold text-emerald-700 dark:text-emerald-300">
+                <h3 className="text-xl font-bold text-success">
                   {budget.name}
                 </h3>
-                <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                <p className="text-xl font-bold text-success">
                   {formatCurrency(budget.amount || 0)}
                 </p>
               </div>
@@ -259,21 +259,21 @@ const BudgetPage = () => {
                     />
                     <div className="flex justify-between text-xs mt-3">
                       <div>
-                        <p className="font-semibold text-emerald-600 dark:text-emerald-400">
+                        <p className="font-semibold text-success">
                           {formatCurrency(currentSaved)} épargnés
                         </p>
-                        <p className="text-[10px] text-neutral-400 mt-0.5">
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
                           (+{formatCurrency(added)} / -{formatCurrency(spent)})
                         </p>
                       </div>
                       <div className="text-right">
-                        <span className="text-[10px] text-neutral-400 block uppercase">Manque</span>
-                        <p className="font-bold text-sm text-neutral-600 dark:text-neutral-400">
+                        <span className="text-[10px] text-muted-foreground block uppercase">Manque</span>
+                        <p className="font-bold text-sm text-muted-foreground">
                           {formatCurrency(remainingToGoal)}
                         </p>
                       </div>
                     </div>
-                    <div className="mt-4 text-center py-2 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                    <div className="mt-4 text-center py-2 px-3 rounded-xl bg-success/10 border border-success/20 text-xs font-bold text-success">
                       {currentSaved >= goal ? 'OBJECTIF ATTEINT !' : 'CONTINUEZ COMME ÇA !'}
                     </div>
                   </>
@@ -281,12 +281,12 @@ const BudgetPage = () => {
               })()}
             </div>
 
-            <div className="flex gap-2.5 pt-2 border-t border-neutral-200/60 dark:border-white/5">
+            <div className="flex gap-2.5 pt-2 border-t border-border">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setIsEditing(true)}
-                className="flex-1 gap-1.5 text-xs font-semibold text-[#3170dd] border-[#3170dd]/30 hover:bg-[#3170dd]/10 hover:border-[#3170dd]"
+                className="flex-1 gap-1.5 text-xs font-semibold text-primary-text border-primary/30 hover:bg-primary/10 hover:border-primary"
               >
                 <Edit className="w-3.5 h-3.5" />
                 Modifier
@@ -295,7 +295,7 @@ const BudgetPage = () => {
                 variant="outline"
                 size="sm"
                 onClick={handleDelete}
-                className="flex-1 gap-1.5 text-xs font-semibold text-rose-600 border-rose-500/30 hover:bg-rose-500/10 hover:border-rose-500 dark:text-rose-400"
+                className="flex-1 gap-1.5 text-xs font-semibold text-danger border-danger/30 hover:bg-danger/10 hover:border-rose-500"
               >
                 <Trash className="w-3.5 h-3.5" />
                 Supprimer
@@ -307,40 +307,40 @@ const BudgetPage = () => {
           <GlassCard glow="none" className="h-full p-6 flex flex-col justify-between gap-5">
             <div className="flex items-center justify-between">
               <Badge variant="outline">Catégorie de suivi</Badge>
-              <span className="text-xs text-neutral-500">Sans plafond</span>
+              <span className="text-xs text-muted-foreground">Sans plafond</span>
             </div>
 
             <div>
               <h3 className="text-xl font-bold mb-4">{budget.name}</h3>
 
-              <div className="text-center py-5 bg-neutral-100/70 dark:bg-neutral-800/50 rounded-2xl border border-neutral-200/50 dark:border-white/5">
-                <p className="text-4xl font-bold text-[#3170dd] tracking-tight">
+              <div className="text-center py-5 bg-neutral-100/70 dark:bg-neutral-800/50 rounded-2xl border border-border">
+                <p className="text-4xl font-bold text-primary-text tracking-tight">
                   {formatCurrency(spent)}
                 </p>
-                <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wider mt-1.5">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-1.5">
                   dépensés sur la période
                 </p>
               </div>
 
               {added > 0 && (
                 <div className="mt-3 text-center text-xs font-medium">
-                  <p className="text-emerald-600 dark:text-emerald-400">
+                  <p className="text-success">
                     + {formatCurrency(added)} ajoutés
                   </p>
                 </div>
               )}
 
-              <p className="mt-3 text-[11px] text-center text-neutral-500 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-800/30 p-2.5 rounded-xl leading-relaxed">
+              <p className="mt-3 text-[11px] text-center text-muted-foreground bg-neutral-50 dark:bg-neutral-800/30 p-2.5 rounded-xl leading-relaxed">
                 Cette catégorie sert à suivre vos flux sans contrainte budgétaire.
               </p>
             </div>
 
-            <div className="flex gap-2.5 pt-2 border-t border-neutral-200/60 dark:border-white/5">
+            <div className="flex gap-2.5 pt-2 border-t border-border">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setIsEditing(true)}
-                className="flex-1 gap-1.5 text-xs font-semibold text-[#3170dd] border-[#3170dd]/30 hover:bg-[#3170dd]/10 hover:border-[#3170dd]"
+                className="flex-1 gap-1.5 text-xs font-semibold text-primary-text border-primary/30 hover:bg-primary/10 hover:border-primary"
               >
                 <Edit className="w-3.5 h-3.5" />
                 Modifier
@@ -349,7 +349,7 @@ const BudgetPage = () => {
                 variant="outline"
                 size="sm"
                 onClick={handleDelete}
-                className="flex-1 gap-1.5 text-xs font-semibold text-rose-600 border-rose-500/30 hover:bg-rose-500/10 hover:border-rose-500 dark:text-rose-400"
+                className="flex-1 gap-1.5 text-xs font-semibold text-danger border-danger/30 hover:bg-danger/10 hover:border-rose-500"
               >
                 <Trash className="w-3.5 h-3.5" />
                 Supprimer
@@ -364,16 +364,16 @@ const BudgetPage = () => {
             <div className="lg:col-span-1 h-full">
               <GlassCard
                 glow="emerald"
-                className="h-full p-6 flex flex-col justify-between gap-4 border border-emerald-500/20"
+                className="h-full p-6 flex flex-col justify-between gap-4 border border-success/20"
               >
                 <div>
-                  <div className="flex items-center gap-2.5 mb-2 text-emerald-600 dark:text-emerald-400">
+                  <div className="flex items-center gap-2.5 mb-2 text-success">
                     <PiggyBank className="w-5 h-5" />
-                    <h3 className="font-bold text-lg text-neutral-900 dark:text-white">
+                    <h3 className="font-bold text-lg text-foreground">
                       Alimenter l'épargne
                     </h3>
                   </div>
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                  <p className="text-xs text-muted-foreground leading-relaxed">
                     Prélevez des fonds de votre <strong>Reste à Vivre (pot commun)</strong> pour les
                     mettre en sécurité dans cette cagnotte.
                   </p>
@@ -396,16 +396,16 @@ const BudgetPage = () => {
             <div className="lg:col-span-1 h-full">
               <GlassCard
                 glow="none"
-                className="h-full p-6 flex flex-col justify-between gap-4 border border-amber-500/20 hover:border-amber-500/40 hover:shadow-lg hover:shadow-amber-500/5 transition-all"
+                className="h-full p-6 flex flex-col justify-between gap-4 border border-warning/20 hover:border-warning/40 hover:shadow-lg hover:shadow-amber-500/5 transition-all"
               >
                 <div>
-                  <div className="flex items-center gap-2.5 mb-2 text-amber-600 dark:text-amber-400">
+                  <div className="flex items-center gap-2.5 mb-2 text-warning">
                     <Wallet className="w-5 h-5" />
-                    <h3 className="font-bold text-lg text-neutral-900 dark:text-white">
+                    <h3 className="font-bold text-lg text-foreground">
                       Récupérer des fonds
                     </h3>
                   </div>
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                  <p className="text-xs text-muted-foreground leading-relaxed">
                     Besoin d'utiliser votre épargne ? Rapatriez des fonds de cette cagnotte vers
                     votre <strong>Reste à Vivre</strong>.
                   </p>
@@ -417,7 +417,7 @@ const BudgetPage = () => {
                     setTransferDirection('withdraw');
                     setShowTransferModal(true);
                   }}
-                  className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm border border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 active:scale-[0.98] transition-all cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm border border-warning/40 text-warning hover:bg-warning/10 active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <ArrowDownLeft className="w-4 h-4" />
                   <span>Retirer vers le pot</span>
@@ -438,7 +438,7 @@ const BudgetPage = () => {
           {(expenses.length > 5 || incomes.length > 5) && (
             <Link
               to="/h/transactions"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3170dd] hover:text-[#2563eb] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-text hover:underline transition-colors"
             >
               Toutes les transactions
               <ArrowRight size={14} />

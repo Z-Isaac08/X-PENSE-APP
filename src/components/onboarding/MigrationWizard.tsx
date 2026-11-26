@@ -155,17 +155,17 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
     <Dialog open={isOpen} onOpenChange={() => {}}>
       <DialogContent
         hideClose
-        className="w-full max-w-xl p-6 md:p-10 bg-white dark:bg-neutral-900 rounded-3xl shadow-2xl border border-neutral-200 dark:border-white/10 max-h-[96vh] overflow-y-auto"
+        className="w-full max-w-xl p-6 md:p-10 bg-card rounded-3xl shadow-2xl border border-border max-h-[96vh] overflow-y-auto"
       >
         {/* Header avec Stepper */}
         <DialogHeader className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
           <div className="flex items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-blue-500/10 text-[#3170dd] border border-blue-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-blue-500/10 text-primary-text border border-blue-500/20">
                 <Sparkles className="w-3 h-3" />
                 Mise à niveau Xpense V2
               </span>
-              <span className="text-xs text-neutral-400 font-medium">
+              <span className="text-xs text-muted-foreground font-medium">
                 • Étape {step + 1} / {totalSteps + 1}
               </span>
             </div>
@@ -176,7 +176,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                   key={i}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     i === step
-                      ? 'w-6 bg-[#3170dd]'
+                      ? 'w-6 bg-primary'
                       : i < step
                         ? 'w-2 bg-emerald-500'
                         : 'w-2 bg-neutral-200 dark:bg-neutral-800'
@@ -186,7 +186,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
             </div>
           </div>
 
-          <DialogTitle className="text-xl font-bold text-neutral-900 dark:text-white">
+          <DialogTitle className="text-xl font-bold text-foreground">
             {step === 0 && 'Bienvenue sur le nouveau moteur V2 !'}
             {step === 1 && 'Confirmation de votre profil & devise'}
             {step === 2 && 'Confirmation de votre période budgétaire'}
@@ -201,7 +201,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
           {step === 0 && (
             <div className="space-y-4">
               <div className="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/20 space-y-2.5">
-                <div className="flex items-center gap-2 text-[#3170dd] font-bold text-sm">
+                <div className="flex items-center gap-2 text-primary-text font-bold text-sm">
                   <ShieldCheck className="w-5 h-5 flex-shrink-0" />
                   <span>Votre historique est 100% préservé</span>
                 </div>
@@ -211,13 +211,13 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                 </p>
               </div>
 
-              <div className="space-y-3 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                <div className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/60 dark:border-white/5">
-                  <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
+              <div className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-border">
+                  <div className="p-2 rounded-lg bg-success/10 text-success font-bold">
                     <RefreshCw className="w-4 h-4" />
                   </div>
                   <div>
-                    <strong className="text-neutral-900 dark:text-white block font-semibold mb-0.5">
+                    <strong className="text-foreground block font-semibold mb-0.5">
                       Nouveau Grand Livre Continu
                     </strong>
                     Votre <strong>Reste à Vivre Réel</strong> se calcule désormais en direct à
@@ -225,12 +225,12 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/60 dark:border-white/5">
-                  <div className="p-2 rounded-lg bg-[#3170dd]/10 text-[#3170dd] font-bold">
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-border">
+                  <div className="p-2 rounded-lg bg-primary/10 text-primary-text font-bold">
                     <Wallet className="w-4 h-4" />
                   </div>
                   <div>
-                    <strong className="text-neutral-900 dark:text-white block font-semibold mb-0.5">
+                    <strong className="text-foreground block font-semibold mb-0.5">
                       Validation rapide de calibrage
                     </strong>
                     Nous allons simplement valider votre devise, votre jour de période, votre solde
@@ -245,7 +245,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
           {step === 1 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2">
+                <label className="block text-xs font-semibold text-muted-foreground mb-2">
                   Devise principale
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -259,8 +259,8 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                       }}
                       className={`p-3 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
                         selectedCurrency === curr
-                          ? 'border-[#3170dd] bg-blue-500/10 text-[#3170dd]'
-                          : 'border-neutral-200 dark:border-white/10 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
+                          ? 'border-primary bg-blue-500/10 text-primary-text'
+                          : 'border-border hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
                       }`}
                     >
                       {curr === 'FCFA' ? 'FCFA (XOF/XAF)' : 'Euro (€)'}
@@ -270,7 +270,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2">
+                <label className="block text-xs font-semibold text-muted-foreground mb-2">
                   Profil utilisateur
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -278,14 +278,14 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                     onClick={() => setSelectedProfile('student')}
                     className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                       selectedProfile === 'student'
-                        ? 'border-[#3170dd] bg-blue-500/10 text-[#3170dd]'
-                        : 'border-neutral-200 dark:border-white/10 hover:bg-neutral-50 dark:hover:bg-neutral-800'
+                        ? 'border-primary bg-blue-500/10 text-primary-text'
+                        : 'border-border hover:bg-neutral-50 dark:hover:bg-neutral-800'
                     }`}
                   >
-                    <p className="font-bold text-sm text-neutral-900 dark:text-white">
+                    <p className="font-bold text-sm text-foreground">
                       Étudiant(e)
                     </p>
-                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-snug">
+                    <p className="text-[11px] text-muted-foreground mt-1 leading-snug">
                       Bourses, petits jobs, gestion fine du quotidien.
                     </p>
                   </div>
@@ -294,12 +294,12 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                     onClick={() => setSelectedProfile('young_pro')}
                     className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                       selectedProfile === 'young_pro'
-                        ? 'border-[#3170dd] bg-blue-500/10 text-[#3170dd]'
-                        : 'border-neutral-200 dark:border-white/10 hover:bg-neutral-50 dark:hover:bg-neutral-800'
+                        ? 'border-primary bg-blue-500/10 text-primary-text'
+                        : 'border-border hover:bg-neutral-50 dark:hover:bg-neutral-800'
                     }`}
                   >
-                    <p className="font-bold text-sm text-neutral-900 dark:text-white">Jeune Pro</p>
-                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-snug">
+                    <p className="font-bold text-sm text-foreground">Jeune Pro</p>
+                    <p className="text-[11px] text-muted-foreground mt-1 leading-snug">
                       Salaire régulier, charges fixes, projets d'épargne.
                     </p>
                   </div>
@@ -312,19 +312,19 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
           {step === 2 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2">
+                <label className="block text-xs font-semibold text-muted-foreground mb-2">
                   Jour où débute votre mois budgétaire (ex: jour de paie / bourse)
                 </label>
                 <select
                   value={startDay}
                   onChange={e => setStartDay(Number(e.target.value))}
-                  className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white font-bold cursor-pointer"
+                  className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground font-bold cursor-pointer"
                 >
                   {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
                     <option
                       key={day}
                       value={day}
-                      className="text-neutral-900 dark:text-white bg-white dark:bg-neutral-900"
+                      className="text-foreground bg-card"
                     >
                       {day === 1 ? '1er du mois (classique)' : `${day} du mois`}
                     </option>
@@ -336,8 +336,8 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                 <span className="font-semibold text-neutral-700 dark:text-neutral-300">
                   Fenêtre de calcul active :
                 </span>
-                <p className="font-bold text-[#3170dd] text-sm">{periodLabel}</p>
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-relaxed">
+                <p className="font-bold text-primary-text text-sm">{periodLabel}</p>
+                <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
                   Toutes vos statistiques (rythme journalier, bilans) se basent sur cette fenêtre
                   glissante.
                 </p>
@@ -349,7 +349,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
           {step === 3 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2">
+                <label className="block text-xs font-semibold text-muted-foreground mb-2">
                   Argent total réellement disponible aujourd'hui (comptes + liquide)
                 </label>
                 <div className="relative">
@@ -359,20 +359,20 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                     placeholder="0,00"
                     value={balanceInput}
                     onChange={e => setBalanceInput(formatAmountInput(e.target.value))}
-                    className="w-full h-14 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-lg font-bold text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#3170dd]/60"
+                    className="w-full h-14 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-lg font-bold text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-ring/60"
                   />
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-neutral-400">
+                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">
                     {selectedCurrency}
                   </div>
                 </div>
               </div>
 
-              <div className="p-3 bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 rounded-xl text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed space-y-1.5">
+              <div className="p-3 bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 rounded-xl text-xs text-muted-foreground leading-relaxed space-y-1.5">
                 <p>
                   <strong>Pourquoi cette saisie ?</strong> C'est le point d'ancrage de votre grand
                   livre continu V2 à compter d'aujourd'hui.
                 </p>
-                <p className="text-[11px] text-neutral-500">
+                <p className="text-[11px] text-muted-foreground">
                   Vos futures dépenses et revenus s'imputeront automatiquement sur ce montant en
                   direct.
                 </p>
@@ -383,12 +383,12 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
           {/* ÉTAPE 4 : Charges Fixes */}
           {step === 4 && (
             <div className="space-y-3">
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 Indiquez le jour mensuel du prélèvement (loyer, abonnements, factures). Seules les
                 échéances encore à venir dans cette période seront déduites; une échéance passée
                 n'est pas retirée du solde saisi.
               </p>
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
+              <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
                 <strong>Vérifiez le jour saisi :</strong> une date erronée peut réserver la charge
                 trop tôt, trop tard ou pas dans cette période. Votre Reste à Vivre et votre budget
                 quotidien seraient alors inexacts.
@@ -405,7 +405,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                       updated[index].name = e.target.value;
                       setFixedChargesList(updated);
                     }}
-                    className="col-span-5 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-xs text-neutral-900 dark:text-white"
+                    className="col-span-5 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-xs text-foreground"
                   />
                   <input
                     type="text"
@@ -417,7 +417,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                       updated[index].amount = formatAmountInput(e.target.value);
                       setFixedChargesList(updated);
                     }}
-                    className="col-span-3 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-xs text-neutral-900 dark:text-white font-bold"
+                    className="col-span-3 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-xs text-foreground font-bold"
                   />
                   <input
                     type="number"
@@ -431,12 +431,12 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                       updated[index].dueDay = Number(e.target.value);
                       setFixedChargesList(updated);
                     }}
-                    className="col-span-2 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-2 text-xs text-neutral-900 dark:text-white"
+                    className="col-span-2 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-2 text-xs text-foreground"
                   />
                   <button
                     type="button"
                     onClick={() => setFixedChargesList(list => list.filter((_, i) => i !== index))}
-                    className="col-span-2 text-xs text-rose-500 hover:underline cursor-pointer"
+                    className="col-span-2 text-xs text-danger hover:underline cursor-pointer"
                   >
                     Retirer
                   </button>
@@ -460,10 +460,10 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
           {/* ÉTAPE 5 : Résumé & Entrée */}
           {step === 5 && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-neutral-950/40 divide-y divide-neutral-200/60 dark:divide-white/5 text-xs">
+              <div className="rounded-2xl border border-border bg-neutral-50/70 dark:bg-neutral-950/40 divide-y divide-neutral-200/60 dark:divide-white/5 text-xs">
                 <div className="flex justify-between items-center p-3">
-                  <span className="text-neutral-500">Solde de départ V2 déclaré</span>
-                  <span className="font-semibold text-neutral-900 dark:text-white">
+                  <span className="text-muted-foreground">Solde de départ V2 déclaré</span>
+                  <span className="font-semibold text-foreground">
                     {formatCurrency(initialBalanceNum)}
                   </span>
                 </div>
@@ -476,13 +476,13 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                         key={`${fc.name}-${index}`}
                         className="flex justify-between items-center p-3"
                       >
-                        <span className="text-neutral-500">
+                        <span className="text-muted-foreground">
                           {fc.name || 'Charge fixe'} ·{' '}
                           {dueDate
                             ? `prochain prélèvement le ${dueDate.toLocaleDateString('fr-FR')}`
                             : 'aucune échéance restante cette période'}
                         </span>
-                        <span className="font-semibold text-rose-600 dark:text-rose-400">
+                        <span className="font-semibold text-danger">
                           {dueDate
                             ? `- ${formatCurrency(cleanAmountInput(fc.amount))}`
                             : 'Non déduit'}
@@ -492,34 +492,34 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                   })}
                 {totalFixedCharges > 0 && (
                   <div className="flex justify-between items-center p-3">
-                    <span className="text-neutral-500">Total des charges à venir</span>
-                    <span className="font-semibold text-rose-600 dark:text-rose-400">
+                    <span className="text-muted-foreground">Total des charges à venir</span>
+                    <span className="font-semibold text-danger">
                       - {formatCurrency(totalFixedCharges)}
                     </span>
                   </div>
                 )}
                 <div className="flex justify-between items-center p-3">
-                  <span className="text-neutral-500">Période budgétaire active</span>
-                  <span className="font-semibold text-neutral-900 dark:text-white">
+                  <span className="text-muted-foreground">Période budgétaire active</span>
+                  <span className="font-semibold text-foreground">
                     {period.daysRemaining} jours restants
                   </span>
                 </div>
                 <div className="flex justify-between items-center p-3.5 bg-blue-500/5 dark:bg-blue-500/10 font-bold rounded-b-2xl">
-                  <span className="text-[#3170dd] text-sm">Nouveau Reste à Vivre de départ</span>
-                  <span className="text-lg text-[#3170dd] font-black">
+                  <span className="text-primary-text text-sm">Nouveau Reste à Vivre de départ</span>
+                  <span className="text-lg text-primary-text font-black">
                     {formatCurrency(firstLivingAllowance)}
                   </span>
                 </div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 text-center">
-                <span className="text-[10px] uppercase font-semibold text-neutral-400 block mb-0.5">
+                <span className="text-[10px] uppercase font-semibold text-muted-foreground block mb-0.5">
                   Rythme quotidien recommandé
                 </span>
-                <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-xl font-bold text-success">
                   {formatCurrency(startingDailyRate)} / jour
                 </span>
-                <span className="text-[10px] text-neutral-400 block mt-1">
+                <span className="text-[10px] text-muted-foreground block mt-1">
                   recalculé en temps réel à chaque transaction
                 </span>
               </div>
@@ -529,7 +529,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
           {/* Navigation Buttons */}
           <div className="pt-3 border-t border-neutral-100 dark:border-neutral-800 space-y-2">
             {step === 3 && !isBalanceValid && (
-              <p className="text-center text-[11px] text-rose-500 font-medium">
+              <p className="text-center text-[11px] text-danger font-medium">
                 Veuillez indiquer un solde valide supérieur à 0 pour continuer
               </p>
             )}
@@ -590,7 +590,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
               <button
                 type="button"
                 onClick={handleNext}
-                className="w-full text-center text-xs text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors py-1 cursor-pointer"
+                className="w-full text-center text-xs text-muted-foreground hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors py-1 cursor-pointer"
               >
                 Passer cette étape - je le ferai plus tard
               </button>

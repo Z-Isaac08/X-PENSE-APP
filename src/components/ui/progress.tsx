@@ -23,11 +23,11 @@ const Progress = React.forwardRef<
       case 'critical':
         return 'bg-rose-500';
       case 'gradient':
-        return 'bg-gradient-to-r from-[#3170dd] via-blue-500 to-indigo-500';
+        return 'bg-gradient-to-r from-primary via-blue-500 to-indigo-500';
       default:
         if (percentage >= 100) return 'bg-rose-500';
         if (percentage >= 80) return 'bg-amber-500';
-        return 'bg-[#3170dd]';
+        return 'bg-primary';
     }
   };
 

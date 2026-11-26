@@ -24,7 +24,7 @@ const NotificationStats: React.FC<NotificationStatsProps> = ({ stats }) => {
       label: "Non lues",
       value: stats.unread,
       icon: <EyeOff size={20} />,
-      color: "text-red-600",
+      color: "text-danger",
     },
     {
       label: "Dernières 24h",
@@ -36,7 +36,7 @@ const NotificationStats: React.FC<NotificationStatsProps> = ({ stats }) => {
       label: "Taux de lecture",
       value: `${readPercentage.toFixed(1)}%`,
       icon: <Eye size={20} />,
-      color: "text-green-600",
+      color: "text-success",
     },
   ];
 

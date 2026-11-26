@@ -96,28 +96,28 @@ const ExpenseForm = ({
     <Card
       className={
         bare
-          ? 'w-full h-full flex flex-col justify-between bg-white/40 dark:bg-white/5 backdrop-blur-md border border-neutral-200/60 dark:border-white/10 p-6 md:p-7 rounded-3xl shadow-sm'
-          : 'w-full h-full flex flex-col justify-between p-6 md:p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-xl'
+          ? 'w-full h-full flex flex-col justify-between bg-white/40 dark:bg-white/5 backdrop-blur-md border border-border p-6 md:p-7 rounded-3xl shadow-sm'
+          : 'w-full h-full flex flex-col justify-between p-6 md:p-8 rounded-3xl border border-border bg-card text-foreground shadow-xl'
       }
     >
       <form className="flex flex-col h-full justify-between gap-5" onSubmit={handleSubmit}>
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-500 block mb-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-danger block mb-1">
             Sortie d’argent
           </span>
-          <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             Nouvelle dépense
           </h2>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5 ml-1">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Description
             </label>
             <input
               type="text"
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-rose-500/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
               value={newExpense.name}
               placeholder="Ex : Courses du week-end"
               onChange={e => setNewExpense({ ...newExpense, name: e.target.value })}
@@ -126,12 +126,12 @@ const ExpenseForm = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5 ml-1">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Montant
             </label>
             <input
               type="text"
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-rose-500/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
               value={newExpense.amount}
               placeholder="0,00"
               onChange={e =>
@@ -143,11 +143,11 @@ const ExpenseForm = ({
 
           {!budget && (
             <div>
-              <label className="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5 ml-1">
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
                 Catégorie associée (facultatif)
               </label>
               <select
-                className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/60 focus:border-transparent transition-all cursor-pointer"
+                className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all cursor-pointer"
                 value={newExpense.budgetId}
                 onChange={e => setNewExpense({ ...newExpense, budgetId: e.target.value })}
               >
@@ -158,7 +158,7 @@ const ExpenseForm = ({
                     <option
                       key={b.id}
                       value={b.id}
-                      className="text-neutral-900 dark:text-white bg-white dark:bg-neutral-900"
+                      className="text-foreground bg-card"
                     >
                       {b.name} (
                       {b.type === 'capped'

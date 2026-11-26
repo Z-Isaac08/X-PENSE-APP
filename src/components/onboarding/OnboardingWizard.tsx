@@ -156,16 +156,16 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
     <Dialog open={isOpen} onOpenChange={() => {}}>
       <DialogContent
         hideClose
-        className="w-full max-w-xl p-6 md:p-10 bg-white dark:bg-neutral-900 rounded-3xl shadow-2xl border border-neutral-200 dark:border-white/10 max-h-[96vh] overflow-y-auto"
+        className="w-full max-w-xl p-6 md:p-10 bg-card rounded-3xl shadow-2xl border border-border max-h-[96vh] overflow-y-auto"
       >
         {/* Header avec Stepper */}
         <DialogHeader className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
           <div className="flex items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#3170dd]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-primary-text">
                 Configuration initiale
               </span>
-              <span className="text-xs text-neutral-400 font-medium">
+              <span className="text-xs text-muted-foreground font-medium">
                 • Étape {step + 1} / {totalSteps + 1}
               </span>
             </div>
@@ -176,7 +176,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                   key={i}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     i === step
-                      ? 'w-6 bg-[#3170dd]'
+                      ? 'w-6 bg-primary'
                       : i < step
                         ? 'w-2 bg-emerald-500'
                         : 'w-2 bg-neutral-200 dark:bg-neutral-800'
@@ -186,7 +186,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
             </div>
           </div>
 
-          <DialogTitle className="text-xl font-bold text-neutral-900 dark:text-white">
+          <DialogTitle className="text-xl font-bold text-foreground">
             {step === 0 && 'Bienvenue ! Choisissez votre profil'}
             {step === 1 && 'Votre mois financier'}
             {step === 2 && 'Point de départ de votre Pot'}
@@ -201,7 +201,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
           {step === 0 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2">
+                <label className="block text-xs font-semibold text-muted-foreground mb-2">
                   Devise principale
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -215,8 +215,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                       }}
                       className={`p-3 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
                         selectedCurrency === curr
-                          ? 'border-[#3170dd] bg-blue-500/10 text-[#3170dd]'
-                          : 'border-neutral-200 dark:border-white/10 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
+                          ? 'border-primary bg-blue-500/10 text-primary-text'
+                          : 'border-border hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
                       }`}
                     >
                       {curr === 'FCFA' ? 'FCFA (XOF/XAF)' : 'Euro (€)'}
@@ -226,7 +226,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2">
+                <label className="block text-xs font-semibold text-muted-foreground mb-2">
                   Votre situation actuelle
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -234,14 +234,14 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                     onClick={() => setSelectedProfile('student')}
                     className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                       selectedProfile === 'student'
-                        ? 'border-[#3170dd] bg-blue-500/10 text-[#3170dd]'
-                        : 'border-neutral-200 dark:border-white/10 hover:bg-neutral-50 dark:hover:bg-neutral-800'
+                        ? 'border-primary bg-blue-500/10 text-primary-text'
+                        : 'border-border hover:bg-neutral-50 dark:hover:bg-neutral-800'
                     }`}
                   >
-                    <p className="font-bold text-sm text-neutral-900 dark:text-white">
+                    <p className="font-bold text-sm text-foreground">
                       Étudiant(e)
                     </p>
-                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-snug">
+                    <p className="text-[11px] text-muted-foreground mt-1 leading-snug">
                       Bourses, aides, petits jobs, gestion fine du quotidien.
                     </p>
                   </div>
@@ -250,12 +250,12 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                     onClick={() => setSelectedProfile('young_pro')}
                     className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                       selectedProfile === 'young_pro'
-                        ? 'border-[#3170dd] bg-blue-500/10 text-[#3170dd]'
-                        : 'border-neutral-200 dark:border-white/10 hover:bg-neutral-50 dark:hover:bg-neutral-800'
+                        ? 'border-primary bg-blue-500/10 text-primary-text'
+                        : 'border-border hover:bg-neutral-50 dark:hover:bg-neutral-800'
                     }`}
                   >
-                    <p className="font-bold text-sm text-neutral-900 dark:text-white">Jeune Pro</p>
-                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-snug">
+                    <p className="font-bold text-sm text-foreground">Jeune Pro</p>
+                    <p className="text-[11px] text-muted-foreground mt-1 leading-snug">
                       Premier salaire, charges fixes récurrentes, épargne projets.
                     </p>
                   </div>
@@ -268,19 +268,19 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
           {step === 1 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2">
+                <label className="block text-xs font-semibold text-muted-foreground mb-2">
                   Jour où débute votre mois budgétaire (ex: jour de paie)
                 </label>
                 <select
                   value={startDay}
                   onChange={e => setStartDay(Number(e.target.value))}
-                  className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white font-bold cursor-pointer"
+                  className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground font-bold cursor-pointer"
                 >
                   {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
                     <option
                       key={day}
                       value={day}
-                      className="text-neutral-900 dark:text-white bg-white dark:bg-neutral-900"
+                      className="text-foreground bg-card"
                     >
                       {day === 1 ? '1er du mois (classique)' : `${day} du mois`}
                     </option>
@@ -292,8 +292,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                 <span className="font-semibold text-neutral-700 dark:text-neutral-300">
                   Fenêtre de calcul :
                 </span>
-                <p className="font-bold text-[#3170dd] text-sm">{periodLabel}</p>
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-relaxed">
+                <p className="font-bold text-primary-text text-sm">{periodLabel}</p>
+                <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
                   Toutes vos statistiques (rythme, bilans) se basent sur cette fenêtre glissante.
                 </p>
               </div>
@@ -304,7 +304,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
           {step === 2 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2">
+                <label className="block text-xs font-semibold text-muted-foreground mb-2">
                   Argent total actuellement disponible (sur vos comptes et/ou en liquide)
                 </label>
                 <div className="relative">
@@ -314,15 +314,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                     placeholder="0,00"
                     value={balanceInput}
                     onChange={e => setBalanceInput(formatAmountInput(e.target.value))}
-                    className="w-full h-14 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-lg font-bold text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#3170dd]/60"
+                    className="w-full h-14 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-lg font-bold text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-ring/60"
                   />
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-neutral-400">
+                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">
                     {selectedCurrency}
                   </div>
                 </div>
               </div>
 
-              <div className="p-3 bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 rounded-xl text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              <div className="p-3 bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 rounded-xl text-xs text-muted-foreground leading-relaxed">
                 <strong>Point de départ :</strong> Cet argent s'ajoute à votre{' '}
                 <strong>Reste à Vivre dès aujourd'hui</strong>. Il ne sera plus jamais redemandé :
                 c'est la première brique de votre grand livre continu.
@@ -333,11 +333,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
           {/* ÉTAPE 3 : Charges Fixes */}
           {step === 3 && (
             <div className="space-y-3">
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 Indiquez le jour mensuel du prélèvement. Seules les échéances encore à venir dans
                 cette période seront déduites; une échéance passée n'est pas retirée du solde saisi.
               </p>
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
+              <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
                 <strong>Vérifiez le jour saisi :</strong> une date erronée peut réserver la charge
                 trop tôt, trop tard ou pas dans cette période. Votre Reste à Vivre et votre budget
                 quotidien seraient alors inexacts.
@@ -354,7 +354,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                       updated[index].name = e.target.value;
                       setFixedChargesList(updated);
                     }}
-                    className="col-span-5 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-xs text-neutral-900 dark:text-white"
+                    className="col-span-5 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-xs text-foreground"
                   />
                   <input
                     type="text"
@@ -366,7 +366,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                       updated[index].amount = formatAmountInput(e.target.value);
                       setFixedChargesList(updated);
                     }}
-                    className="col-span-3 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-xs text-neutral-900 dark:text-white font-bold"
+                    className="col-span-3 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-xs text-foreground font-bold"
                   />
                   <input
                     type="number"
@@ -380,12 +380,12 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                       updated[index].dueDay = Number(e.target.value);
                       setFixedChargesList(updated);
                     }}
-                    className="col-span-2 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-2 text-xs text-neutral-900 dark:text-white"
+                    className="col-span-2 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-2 text-xs text-foreground"
                   />
                   <button
                     type="button"
                     onClick={() => setFixedChargesList(list => list.filter((_, i) => i !== index))}
-                    className="col-span-2 text-xs text-rose-500 hover:underline"
+                    className="col-span-2 text-xs text-danger hover:underline"
                   >
                     Retirer
                   </button>
@@ -409,14 +409,14 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
           {/* ÉTAPE 4 : Enveloppe d'épargne (optionnel) */}
           {step === 4 && (
             <div className="space-y-4">
-              <div className="p-3 bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 rounded-xl text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              <div className="p-3 bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 rounded-xl text-xs text-muted-foreground leading-relaxed">
                 <strong>Principe Enveloppe :</strong> On crée uniquement l'objectif. Aucun montant
                 n'est retiré de votre Reste à Vivre tant que vous n'avez pas fait de versement
                 volontaire.
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1.5">
+                <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
                   Nom du projet (optionnel)
                 </label>
                 <input
@@ -424,12 +424,12 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                   placeholder="Ex : Fonds d'urgence, Voyage, Nouvel ordinateur"
                   value={savingsName}
                   onChange={e => setSavingsName(e.target.value)}
-                  className="w-full h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-xs text-neutral-900 dark:text-white"
+                  className="w-full h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-xs text-foreground"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1.5">
+                <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
                   Montant cible à atteindre
                 </label>
                 <input
@@ -438,7 +438,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                   placeholder="0,00"
                   value={savingsGoal}
                   onChange={e => setSavingsGoal(formatAmountInput(e.target.value))}
-                  className="w-full h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-xs font-bold text-neutral-900 dark:text-white"
+                  className="w-full h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-xs font-bold text-foreground"
                 />
               </div>
             </div>
@@ -447,10 +447,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
           {/* ÉTAPE 5 : RÉSULTAT DU CALCUL */}
           {step === 5 && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-neutral-950/40 divide-y divide-neutral-200/60 dark:divide-white/5 text-xs">
+              <div className="rounded-2xl border border-border bg-neutral-50/70 dark:bg-neutral-950/40 divide-y divide-neutral-200/60 dark:divide-white/5 text-xs">
                 <div className="flex justify-between items-center p-3">
-                  <span className="text-neutral-500">Solde de départ déclaré</span>
-                  <span className="font-semibold text-neutral-900 dark:text-white">
+                  <span className="text-muted-foreground">Solde de départ déclaré</span>
+                  <span className="font-semibold text-foreground">
                     {formatCurrency(initialBalanceNum)}
                   </span>
                 </div>
@@ -463,13 +463,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                         key={`${fc.name}-${index}`}
                         className="flex justify-between items-center p-3"
                       >
-                        <span className="text-neutral-500">
+                        <span className="text-muted-foreground">
                           {fc.name || 'Charge fixe'} ·{' '}
                           {dueDate
                             ? `prochain prélèvement le ${dueDate.toLocaleDateString('fr-FR')}`
                             : 'aucune échéance restante cette période'}
                         </span>
-                        <span className="font-semibold text-rose-600 dark:text-rose-400">
+                        <span className="font-semibold text-danger">
                           {dueDate
                             ? `- ${formatCurrency(cleanAmountInput(fc.amount))}`
                             : 'Non déduit'}
@@ -479,28 +479,28 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                   })}
                 {totalFixedCharges > 0 && (
                   <div className="flex justify-between items-center p-3">
-                    <span className="text-neutral-500">Total des charges à venir</span>
-                    <span className="font-semibold text-rose-600 dark:text-rose-400">
+                    <span className="text-muted-foreground">Total des charges à venir</span>
+                    <span className="font-semibold text-danger">
                       - {formatCurrency(totalFixedCharges)}
                     </span>
                   </div>
                 )}
                 <div className="flex justify-between items-center p-3.5 bg-blue-500/5 dark:bg-blue-500/10 font-bold rounded-b-2xl">
-                  <span className="text-[#3170dd] text-sm">Premier Reste à Vivre Réel</span>
-                  <span className="text-lg text-[#3170dd] font-black">
+                  <span className="text-primary-text text-sm">Premier Reste à Vivre Réel</span>
+                  <span className="text-lg text-primary-text font-black">
                     {formatCurrency(firstLivingAllowance)}
                   </span>
                 </div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 text-center">
-                <span className="text-[10px] uppercase font-semibold text-neutral-400 block mb-0.5">
+                <span className="text-[10px] uppercase font-semibold text-muted-foreground block mb-0.5">
                   Budget quotidien recommandé
                 </span>
-                <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-xl font-bold text-success">
                   {formatCurrency(startingDailyRate)} / jour
                 </span>
-                <span className="text-[10px] text-neutral-400 block mt-1">
+                <span className="text-[10px] text-muted-foreground block mt-1">
                   sur les {period.daysRemaining} jours restants de la période
                 </span>
               </div>
@@ -511,7 +511,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
           <div className="pt-3 border-t border-neutral-100 dark:border-neutral-800 space-y-2">
             {/* Indication étape obligatoire */}
             {!isStepSkippable && step < totalSteps && (
-              <p className="text-center text-[11px] text-neutral-400 dark:text-neutral-600">
+              <p className="text-center text-[11px] text-muted-foreground dark:text-neutral-600">
                 Étape obligatoire - nécessaire au fonctionnement de l'application
               </p>
             )}
@@ -574,7 +574,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
               <button
                 type="button"
                 onClick={handleNext}
-                className="w-full text-center text-xs text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors py-1 cursor-pointer"
+                className="w-full text-center text-xs text-muted-foreground hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors py-1 cursor-pointer"
               >
                 Passer cette étape - je le ferai plus tard
               </button>

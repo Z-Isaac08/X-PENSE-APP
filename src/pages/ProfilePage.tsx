@@ -147,14 +147,14 @@ const ProfilePage = () => {
     >
       <div className="space-y-6">
         {/* Carte Nom */}
-        <GlassCard className="p-6 md:p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10 space-y-5">
+        <GlassCard className="p-6 md:p-8 rounded-3xl border border-border space-y-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-500/10 rounded-2xl flex items-center justify-center text-[#3170dd] border border-blue-500/20">
+            <div className="w-10 h-10 bg-blue-500/10 rounded-2xl flex items-center justify-center text-primary-text border border-blue-500/20">
               <User className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-black tracking-tight text-neutral-900 dark:text-white">Nom complet</h2>
-              <p className="text-xs text-neutral-500">Votre identifiant affiché sur l'application.</p>
+              <h2 className="text-lg font-black tracking-tight text-foreground">Nom complet</h2>
+              <p className="text-xs text-muted-foreground">Votre identifiant affiché sur l'application.</p>
             </div>
           </div>
           <form onSubmit={handleUpdateName} className="space-y-4">
@@ -177,14 +177,14 @@ const ProfilePage = () => {
         </GlassCard>
 
         {/* Carte Email */}
-        <GlassCard className="p-6 md:p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10 space-y-5">
+        <GlassCard className="p-6 md:p-8 rounded-3xl border border-border space-y-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-500/10 rounded-2xl flex items-center justify-center text-[#3170dd] border border-blue-500/20">
+            <div className="w-10 h-10 bg-blue-500/10 rounded-2xl flex items-center justify-center text-primary-text border border-blue-500/20">
               <Mail className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-black tracking-tight text-neutral-900 dark:text-white">Adresse email</h2>
-              <p className="text-xs text-neutral-500">Utilisée pour vous connecter à votre compte.</p>
+              <h2 className="text-lg font-black tracking-tight text-foreground">Adresse email</h2>
+              <p className="text-xs text-muted-foreground">Utilisée pour vous connecter à votre compte.</p>
             </div>
           </div>
           <form onSubmit={handleUpdateEmail} className="space-y-4">
@@ -195,7 +195,7 @@ const ProfilePage = () => {
               className="h-12 text-sm"
               placeholder="votre@email.com"
             />
-            <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3.5 text-xs text-amber-600 dark:text-amber-400 font-medium">
+            <div className="bg-warning/10 border border-warning/20 rounded-2xl p-3.5 text-xs text-warning font-medium">
               ⚠️ Vous devrez peut-être vous reconnecter après avoir modifié votre adresse email.
             </div>
             <Button
@@ -210,14 +210,14 @@ const ProfilePage = () => {
         </GlassCard>
 
         {/* Carte Mot de passe */}
-        <GlassCard className="p-6 md:p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10 space-y-5">
+        <GlassCard className="p-6 md:p-8 rounded-3xl border border-border space-y-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-500/10 rounded-2xl flex items-center justify-center text-[#3170dd] border border-blue-500/20">
+            <div className="w-10 h-10 bg-blue-500/10 rounded-2xl flex items-center justify-center text-primary-text border border-blue-500/20">
               <Lock className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-black tracking-tight text-neutral-900 dark:text-white">Sécurité du compte</h2>
-              <p className="text-xs text-neutral-500">Mettez à jour votre mot de passe d'accès.</p>
+              <h2 className="text-lg font-black tracking-tight text-foreground">Sécurité du compte</h2>
+              <p className="text-xs text-muted-foreground">Mettez à jour votre mot de passe d'accès.</p>
             </div>
           </div>
           <form onSubmit={handleUpdatePassword} className="space-y-4">
@@ -249,14 +249,14 @@ const ProfilePage = () => {
         </GlassCard>
 
         {/* Carte Déconnexion */}
-        <GlassCard className="p-6 md:p-8 rounded-3xl border border-rose-500/20 bg-rose-500/5 space-y-4">
+        <GlassCard className="p-6 md:p-8 rounded-3xl border border-danger/20 bg-danger/5 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-rose-500/10 rounded-2xl flex items-center justify-center text-rose-500 border border-rose-500/20">
+            <div className="w-10 h-10 bg-danger/10 rounded-2xl flex items-center justify-center text-danger border border-danger/20">
               <LogOut className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-black tracking-tight text-neutral-900 dark:text-white">Session</h2>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              <h2 className="text-lg font-black tracking-tight text-foreground">Session</h2>
+              <p className="text-xs text-muted-foreground">
                 Déconnectez-vous de votre compte sur cet appareil.
               </p>
             </div>

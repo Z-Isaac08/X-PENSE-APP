@@ -210,13 +210,13 @@ const SettingsPage = () => {
 
       <div className="max-w-4xl mx-auto space-y-8">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Préférences système
           </span>
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mt-1 text-neutral-900 dark:text-neutral-100">
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mt-1 text-foreground">
             Paramètres
           </h1>
-          <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Personnalisez l'affichage, la devise et gérez vos données en toute simplicité.
           </p>
         </div>
@@ -225,12 +225,12 @@ const SettingsPage = () => {
           {/* Carte Préférences (Devise) */}
           <GlassCard glow="blue" className="p-6 sm:p-7">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-[#3170dd]/10 rounded-2xl flex items-center justify-center text-[#3170dd]">
+              <div className="w-10 h-10 bg-primary/10 rounded-2xl flex items-center justify-center text-primary-text">
                 <Coins size={20} />
               </div>
               <div>
                 <h2 className="text-lg font-bold">Devise de l'application</h2>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                <p className="text-xs text-muted-foreground">
                   Choisissez la devise utilisée pour l'affichage de vos budgets et transactions.
                 </p>
               </div>
@@ -245,27 +245,27 @@ const SettingsPage = () => {
                 }}
                 className={`flex items-center justify-between p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
                   currency === 'FCFA'
-                    ? 'border-[#3170dd] bg-[#3170dd]/10 dark:bg-[#3170dd]/15 shadow-md shadow-[#3170dd]/10 ring-1 ring-[#3170dd]/40'
-                    : 'border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 bg-white/40 dark:bg-white/[0.02]'
+                    ? 'border-primary bg-primary/10 dark:bg-primary/15 shadow-md shadow-primary/10 ring-1 ring-ring/40'
+                    : 'border-border hover:border-neutral-300 dark:hover:border-white/20 bg-white/40 dark:bg-white/[0.02]'
                 }`}
               >
                 <div className="flex flex-col items-start">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-base text-neutral-900 dark:text-neutral-100">
+                    <span className="font-bold text-base text-foreground">
                       Franc CFA (FCFA)
                     </span>
                     {currency === 'FCFA' && (
-                      <span className="p-0.5 rounded-full bg-[#3170dd] text-white">
+                      <span className="p-0.5 rounded-full bg-primary text-white">
                         <Check size={12} />
                       </span>
                     )}
                   </div>
-                  <span className="text-xs text-neutral-500 mt-0.5">
+                  <span className="text-xs text-muted-foreground mt-0.5">
                     Afrique de l'Ouest / Centrale
                   </span>
                 </div>
                 <span
-                  className={`text-2xl font-black ${currency === 'FCFA' ? 'text-[#3170dd]' : 'text-neutral-400'}`}
+                  className={`text-2xl font-black ${currency === 'FCFA' ? 'text-primary-text' : 'text-muted-foreground'}`}
                 >
                   FCFA
                 </span>
@@ -279,25 +279,25 @@ const SettingsPage = () => {
                 }}
                 className={`flex items-center justify-between p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
                   currency === 'EUR'
-                    ? 'border-[#3170dd] bg-[#3170dd]/10 dark:bg-[#3170dd]/15 shadow-md shadow-[#3170dd]/10 ring-1 ring-[#3170dd]/40'
-                    : 'border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 bg-white/40 dark:bg-white/[0.02]'
+                    ? 'border-primary bg-primary/10 dark:bg-primary/15 shadow-md shadow-primary/10 ring-1 ring-ring/40'
+                    : 'border-border hover:border-neutral-300 dark:hover:border-white/20 bg-white/40 dark:bg-white/[0.02]'
                 }`}
               >
                 <div className="flex flex-col items-start">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-base text-neutral-900 dark:text-neutral-100">
+                    <span className="font-bold text-base text-foreground">
                       Euro (€)
                     </span>
                     {currency === 'EUR' && (
-                      <span className="p-0.5 rounded-full bg-[#3170dd] text-white">
+                      <span className="p-0.5 rounded-full bg-primary text-white">
                         <Check size={12} />
                       </span>
                     )}
                   </div>
-                  <span className="text-xs text-neutral-500 mt-0.5">Union Européenne</span>
+                  <span className="text-xs text-muted-foreground mt-0.5">Union Européenne</span>
                 </div>
                 <span
-                  className={`text-3xl font-black ${currency === 'EUR' ? 'text-[#3170dd]' : 'text-neutral-400'}`}
+                  className={`text-3xl font-black ${currency === 'EUR' ? 'text-primary-text' : 'text-muted-foreground'}`}
                 >
                   €
                 </span>
@@ -308,12 +308,12 @@ const SettingsPage = () => {
           {/* Carte Format et Affichage */}
           <GlassCard glow="none" className="p-6 sm:p-7">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-[#3170dd]/10 rounded-2xl flex items-center justify-center text-[#3170dd]">
+              <div className="w-10 h-10 bg-primary/10 rounded-2xl flex items-center justify-center text-primary-text">
                 <Hash size={20} />
               </div>
               <div>
                 <h2 className="text-lg font-bold">Format et affichage</h2>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                <p className="text-xs text-muted-foreground">
                   Personnalisez l'affichage des nombres et des dates selon vos habitudes.
                 </p>
               </div>
@@ -327,7 +327,7 @@ const SettingsPage = () => {
                 <select
                   value={numberFormat}
                   onChange={e => setNumberFormat(e.target.value as NumberFormatType)}
-                  className="w-full h-11 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white/60 dark:bg-neutral-800/60 px-3.5 text-sm focus:border-[#3170dd] focus:ring-2 focus:ring-[#3170dd]/20 outline-none transition-all dark:text-neutral-100 cursor-pointer"
+                  className="w-full h-11 rounded-xl border border-input bg-white/60 dark:bg-neutral-800/60 px-3.5 text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-neutral-100 cursor-pointer"
                 >
                   <option value="space">Avec Espace (1 000,00)</option>
                   <option value="comma">Avec Virgule (1,000.00)</option>
@@ -341,7 +341,7 @@ const SettingsPage = () => {
                 <select
                   value={dateFormat}
                   onChange={e => setDateFormat(e.target.value as DateFormatType)}
-                  className="w-full h-11 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white/60 dark:bg-neutral-800/60 px-3.5 text-sm focus:border-[#3170dd] focus:ring-2 focus:ring-[#3170dd]/20 outline-none transition-all dark:text-neutral-100 cursor-pointer"
+                  className="w-full h-11 rounded-xl border border-input bg-white/60 dark:bg-neutral-800/60 px-3.5 text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-neutral-100 cursor-pointer"
                 >
                   <option value="DD/MM/YYYY">Jour/Mois/Année (JJ/MM/AAAA)</option>
                   <option value="MM/DD/YYYY">Mois/Jour/Année (MM/JJ/AAAA)</option>
@@ -360,7 +360,7 @@ const SettingsPage = () => {
                   onChange={e => setFiscalMonthStart(Number(e.target.value))}
                   className="h-11"
                 />
-                <p className="text-[11px] text-neutral-500 mt-1">
+                <p className="text-[11px] text-muted-foreground mt-1">
                   Le jour du mois où vos calculs de budget et de Reste à Vivre se réinitialisent.
                 </p>
               </div>
@@ -375,7 +375,7 @@ const SettingsPage = () => {
                   onChange={e => setInitialBalance(parseFloat(e.target.value) || 0)}
                   className="h-11 font-bold"
                 />
-                <p className="text-[11px] text-neutral-500 mt-1">
+                <p className="text-[11px] text-muted-foreground mt-1">
                   Point d'ancrage de votre grand livre continu. Les revenus et dépenses s'imputent
                   sur cette base.
                 </p>
@@ -387,12 +387,12 @@ const SettingsPage = () => {
           <GlassCard glow="none" className="p-6 sm:p-7">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-500">
+                <div className="w-10 h-10 bg-success/10 rounded-2xl flex items-center justify-center text-success">
                   <Bell size={20} />
                 </div>
                 <div>
                   <h2 className="text-lg font-bold">Notifications système</h2>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                  <p className="text-xs text-muted-foreground">
                     Recevez des alertes locales pour vos plafonds et échéances budgétaires.
                   </p>
                 </div>
@@ -401,8 +401,8 @@ const SettingsPage = () => {
               <button
                 onClick={handleNotificationToggle}
                 aria-label="Activer ou désactiver les notifications"
-                className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#3170dd]/40 cursor-pointer ${
-                  notificationsEnabled ? 'bg-[#3170dd]' : 'bg-neutral-300 dark:bg-neutral-700'
+                className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring/40 cursor-pointer ${
+                  notificationsEnabled ? 'bg-primary' : 'bg-neutral-300 dark:bg-neutral-700'
                 }`}
               >
                 <span
@@ -415,16 +415,16 @@ const SettingsPage = () => {
           </GlassCard>
 
           {/* Carte Gestion des données (Danger zone) */}
-          <GlassCard glow="rose" className="p-6 sm:p-7 border-rose-500/20">
+          <GlassCard glow="rose" className="p-6 sm:p-7 border-danger/20">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 bg-rose-500/10 rounded-2xl flex items-center justify-center text-rose-500">
+              <div className="w-10 h-10 bg-danger/10 rounded-2xl flex items-center justify-center text-danger">
                 <ShieldAlert size={20} />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-rose-600 dark:text-rose-400">
+                <h2 className="text-lg font-bold text-danger">
                   Gestion des données & Sauvegarde
                 </h2>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                <p className="text-xs text-muted-foreground">
                   Exportez l'intégralité de vos enregistrements ou réinitialisez votre compte.
                 </p>
               </div>
@@ -520,7 +520,7 @@ const SettingsPage = () => {
             )}
 
             {dangerError && (
-              <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+              <p role="alert" className="text-sm text-danger">
                 {dangerError}
               </p>
             )}

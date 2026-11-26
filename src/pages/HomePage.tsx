@@ -99,12 +99,12 @@ const HomePage = () => {
 
       <div className="space-y-8">
         {/* En-tête Living Dashboard */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200/60 dark:border-white/5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border">
           <div>
-            <h1 className="text-3xl md:text-5xl font-black tracking-tight text-neutral-900 dark:text-white">
-              Bonjour, <span className="text-[#3170dd]">{user.name}</span>
+            <h1 className="text-3xl md:text-5xl font-black tracking-tight text-foreground">
+              Bonjour, <span className="text-primary-text">{user.name}</span>
             </h1>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Votre situation financière pour le mois en cours.
             </p>
           </div>
@@ -120,7 +120,7 @@ const HomePage = () => {
             </Button>
             <Link
               to="/h/budgets"
-              className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-neutral-600 dark:text-neutral-300 transition-colors hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-[#3170dd]"
+              className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-neutral-600 dark:text-neutral-300 transition-colors hover:bg-muted hover:text-primary-text"
             >
               Toutes <ArrowRight className="h-4 w-4" />
             </Link>
@@ -143,29 +143,29 @@ const HomePage = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-blue-500/10 text-[#3170dd] border border-blue-500/20">
+              <span className="p-2 rounded-xl bg-blue-500/10 text-primary-text border border-blue-500/20">
                 <Tag className="w-4 h-4" />
               </span>
               <div>
-                <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">
+                <h2 className="text-xl font-bold tracking-tight text-foreground">
                   Catégories de budget
                 </h2>
-                <p className="text-xs text-neutral-500">Plafonds actifs et cagnottes d'épargne</p>
+                <p className="text-xs text-muted-foreground">Plafonds actifs et cagnottes d'épargne</p>
               </div>
             </div>
 
-            <span className="text-xs font-semibold text-neutral-400">3 plus récentes</span>
+            <span className="text-xs font-semibold text-muted-foreground">3 plus récentes</span>
           </div>
 
           {budgets.length === 0 ? (
             <GlassCard className="p-8 text-center flex flex-col items-center justify-center space-y-3 rounded-2xl">
-              <div className="p-3 rounded-full bg-blue-500/10 text-[#3170dd]">
+              <div className="p-3 rounded-full bg-blue-500/10 text-primary-text">
                 <Tag className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-neutral-900 dark:text-white">
+              <h3 className="text-base font-bold text-foreground">
                 Aucune catégorie configurée
               </h3>
-              <p className="text-xs text-neutral-400 max-w-sm">
+              <p className="text-xs text-muted-foreground max-w-sm">
                 Ajoutez une catégorie comme Alimentation, Transport ou Épargne pour commencer.
               </p>
               <Button
@@ -206,28 +206,28 @@ const HomePage = () => {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold">
-                            <span className={isOver ? 'text-rose-500' : 'text-[#3170dd]'}>
+                            <span className={isOver ? 'text-danger' : 'text-primary-text'}>
                               Budget plafonné
                             </span>
                             {budget.isFixedCharge && (
-                              <span className="flex items-center gap-0.5 text-neutral-400 border-l border-neutral-300 dark:border-white/10 pl-2">
+                              <span className="flex items-center gap-0.5 text-muted-foreground border-l border-neutral-300 dark:border-white/10 pl-2">
                                 <Lock className="w-2.5 h-2.5" />
                                 <span>Fixe</span>
                               </span>
                             )}
                           </div>
-                          <h3 className="font-bold text-base text-neutral-900 dark:text-white">
+                          <h3 className="font-bold text-base text-foreground">
                             {budget.name}
                           </h3>
                         </div>
 
                         {/* Plafond de dépenses mis en avant */}
                         <div className="text-right shrink-0">
-                          <span className="block text-[10px] text-neutral-400 uppercase tracking-wide">
+                          <span className="block text-[10px] text-muted-foreground uppercase tracking-wide">
                             Plafond
                           </span>
                           <span
-                            className={`text-sm font-bold ${isOver ? 'text-rose-500' : 'text-neutral-800 dark:text-neutral-100'}`}
+                            className={`text-sm font-bold ${isOver ? 'text-danger' : 'text-foreground'}`}
                           >
                             {formatCurrency(effectiveCap)}
                           </span>
@@ -237,14 +237,14 @@ const HomePage = () => {
                       {/* Suivi des dépenses par rapport au plafond */}
                       <div className="space-y-1.5">
                         <div className="flex justify-between text-xs">
-                          <span className="text-neutral-500 font-medium">
+                          <span className="text-muted-foreground font-medium">
                             Dépensé :{' '}
                             <span className="font-bold text-neutral-700 dark:text-neutral-300">
                               {formatCurrency(spent)}
                             </span>
                           </span>
                           <span
-                            className={`font-bold ${isOver ? 'text-rose-500' : 'text-neutral-500'}`}
+                            className={`font-bold ${isOver ? 'text-danger' : 'text-muted-foreground'}`}
                           >
                             {isOver
                               ? `Dépassé de ${formatCurrency(Math.abs(remaining))}`
@@ -275,26 +275,26 @@ const HomePage = () => {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <span
-                            className={`mb-2 block text-xs font-bold ${isAchieved ? 'text-emerald-600 dark:text-emerald-400' : 'text-emerald-500'}`}
+                            className={`mb-2 block text-xs font-bold ${isAchieved ? 'text-success' : 'text-success'}`}
                           >
                             {isAchieved ? 'Objectif atteint 🎉' : 'Épargne'}
                           </span>
-                          <h3 className="font-bold text-base text-neutral-900 dark:text-white">
+                          <h3 className="font-bold text-base text-foreground">
                             {budget.name}
                           </h3>
                         </div>
 
-                        <span className="text-xs font-bold text-neutral-400">
+                        <span className="text-xs font-bold text-muted-foreground">
                           Cible : {formatCurrency(goal)}
                         </span>
                       </div>
 
                       <div className="space-y-2">
                         <div className="flex justify-between text-xs">
-                          <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                          <span className="text-success font-bold">
                             {formatCurrency(netSaved)} mis de côté
                           </span>
-                          <span className="text-neutral-400 font-bold">{ratio.toFixed(0)}%</span>
+                          <span className="text-muted-foreground font-bold">{ratio.toFixed(0)}%</span>
                         </div>
                         <Progress value={ratio} variant="success" />
                       </div>
@@ -306,7 +306,7 @@ const HomePage = () => {
                             setSelectedSavingsId(budget.id);
                             setShowTransferModal(true);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-success bg-success/10 hover:bg-success/20 border border-success/20 transition-all cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Alimenter</span>
@@ -324,19 +324,19 @@ const HomePage = () => {
                       className="rounded-2xl p-5 flex flex-col justify-between space-y-4"
                     >
                       <div>
-                        <span className="mb-2 block text-xs font-bold text-[#3170dd]">
+                        <span className="mb-2 block text-xs font-bold text-primary-text">
                           Suivi libre
                         </span>
-                        <h3 className="font-bold text-base text-neutral-900 dark:text-white">
+                        <h3 className="font-bold text-base text-foreground">
                           {budget.name}
                         </h3>
                       </div>
 
                       <div className="text-center py-2">
-                        <span className="text-2xl font-black text-[#3170dd] tracking-tight">
+                        <span className="text-2xl font-black text-primary-text tracking-tight">
                           {formatCurrency(spent)}
                         </span>
-                        <span className="text-[11px] text-neutral-500 block mt-0.5">
+                        <span className="text-[11px] text-muted-foreground block mt-0.5">
                           dépensé sur la période
                         </span>
                       </div>
@@ -352,20 +352,20 @@ const HomePage = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-blue-500/10 text-[#3170dd] border border-blue-500/20">
+              <span className="p-2 rounded-xl bg-blue-500/10 text-primary-text border border-blue-500/20">
                 <Wallet className="w-4 h-4" />
               </span>
               <div>
-                <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">
+                <h2 className="text-xl font-bold tracking-tight text-foreground">
                   Dernières Opérations
                 </h2>
-                <p className="text-xs text-neutral-500">Flux d'activité récent</p>
+                <p className="text-xs text-muted-foreground">Flux d'activité récent</p>
               </div>
             </div>
 
             <Link
               to="/h/transactions"
-              className="text-xs font-bold text-[#3170dd] dark:text-blue-400 hover:underline flex items-center gap-1.5"
+              className="text-xs font-bold text-primary-text hover:underline flex items-center gap-1.5"
             >
               <span>Voir tout</span>
               <ArrowRight className="w-3.5 h-3.5" />

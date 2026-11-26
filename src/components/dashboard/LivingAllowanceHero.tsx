@@ -68,28 +68,32 @@ export const LivingAllowanceHero: React.FC<LivingAllowanceHeroProps> = ({
   const daysProgressText = `Jour ${currentPeriod.daysElapsed}/${currentPeriod.daysTotal}`;
 
   return (
-    <Card className="relative overflow-hidden p-6 md:p-8 bg-gradient-to-br from-white/95 via-white/90 to-blue-50/30 dark:from-neutral-900/90 dark:via-neutral-900/80 dark:to-blue-950/20 border border-neutral-200/80 dark:border-white/10 shadow-xl backdrop-blur-2xl rounded-3xl">
+    <Card className="relative overflow-hidden p-6 md:p-8 bg-gradient-to-br from-white/95 via-white/90 to-blue-50/30 dark:from-neutral-900/90 dark:via-neutral-900/80 dark:to-blue-950/20 border border-border shadow-xl backdrop-blur-2xl rounded-3xl">
       {/* Halo lumineux d'ambiance en arrière-plan */}
-      <div className="absolute -top-24 -right-24 w-72 h-72 bg-blue-500/10 dark:bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-500/10 dark:bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute -top-24 -right-24 w-72 h-72 bg-primary/10 dark:bg-primary/15 rounded-full blur-3xl pointer-events-none"
+      />
 
       <div className="relative z-10 space-y-6">
         {/* Bandeau Permanent de Période (§3.2bis) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-neutral-100/80 dark:bg-white/5 border border-neutral-200/60 dark:border-white/10 backdrop-blur-md">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-muted border border-border backdrop-blur-md">
           <div className="flex items-center gap-2.5 text-xs md:text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-            <span className="p-1.5 rounded-lg bg-[#3170dd]/10 text-[#3170dd] dark:text-blue-400">
+            <span className="p-1.5 rounded-lg bg-primary/10 text-primary-text">
               <Calendar className="w-4 h-4" />
             </span>
             <span>{periodLabel}</span>
-            <span className="text-neutral-400">•</span>
-            <span className="flex items-center gap-1 text-[#3170dd] dark:text-blue-400 font-bold">
+            <span className="text-muted-foreground">•</span>
+            <span className="flex items-center gap-1 text-primary-text font-bold">
               <Clock className="w-3.5 h-3.5" />
               {daysProgressText} ({currentPeriod.daysRemaining}j restants)
             </span>
             <button
               onClick={() => setShowPeriodExplainer(!showPeriodExplainer)}
-              className="p-1 text-neutral-400 hover:text-neutral-600 dark:hover:text-white transition-colors"
+              className="p-1 text-muted-foreground hover:text-neutral-600 dark:hover:text-white transition-colors"
               title="Comprendre le fonctionnement de votre période"
+              aria-label="Comprendre le fonctionnement de votre période"
+              aria-expanded={showPeriodExplainer}
             >
               <HelpCircle className="w-4 h-4" />
             </button>
@@ -117,7 +121,7 @@ export const LivingAllowanceHero: React.FC<LivingAllowanceHeroProps> = ({
             {onOpenPeriodModal && (
               <button
                 onClick={onOpenPeriodModal}
-                className="text-xs text-neutral-400 hover:text-[#3170dd] dark:hover:text-blue-400 font-medium underline transition-colors ml-2"
+                className="text-xs text-muted-foreground hover:text-primary-text font-medium underline transition-colors ml-2"
               >
                 Changer le début
               </button>
@@ -144,48 +148,48 @@ export const LivingAllowanceHero: React.FC<LivingAllowanceHeroProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           {/* Bloc Reste à Vivre */}
           <div className="lg:col-span-7 space-y-2">
-            <span className="text-xs font-semibold uppercase tracking-widest text-neutral-400 dark:text-neutral-500">
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               Reste à Vivre Réel Disponible
             </span>
             <div className="flex items-baseline gap-3 flex-wrap">
               <AnimatedAmount
                 value={metrics.livingAllowance}
-                className="text-4xl md:text-6xl font-black tracking-tight text-neutral-900 dark:text-white"
+                className="text-4xl md:text-6xl font-black tracking-tight text-foreground"
               />
-              <span className="text-xs md:text-sm font-medium text-neutral-500 dark:text-neutral-400">
+              <span className="text-xs md:text-sm font-medium text-muted-foreground">
                 sur le pot commun
               </span>
             </div>
 
-            <p className="text-xs md:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed pt-1">
+            <p className="text-xs md:text-sm text-muted-foreground leading-relaxed pt-1">
               Charges fixes ({formatCurrency(metrics.totalFixedCharges)}) et transferts vers enveloppes déjà déduits.
             </p>
           </div>
 
           {/* Bloc Budget Quotidien & Hebdomadaire */}
           <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-            <div className="p-4 rounded-2xl bg-white/70 dark:bg-neutral-800/60 border border-neutral-200/60 dark:border-white/5 backdrop-blur-md shadow-sm">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block mb-1">
+            <div className="p-4 rounded-2xl bg-white/70 dark:bg-neutral-800/60 border border-border backdrop-blur-md shadow-sm">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block mb-1">
                 Budget / Jour
               </span>
               <AnimatedAmount
                 value={metrics.dailyAllowance}
-                className="text-xl md:text-2xl font-bold text-[#3170dd] dark:text-blue-400 tracking-tight block"
+                className="text-xl md:text-2xl font-bold text-primary-text tracking-tight block"
               />
-              <span className="text-[10px] text-neutral-500 dark:text-neutral-400 mt-1 block">
+              <span className="text-[10px] text-muted-foreground mt-1 block">
                 Recommandé aujourd'hui
               </span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white/70 dark:bg-neutral-800/60 border border-neutral-200/60 dark:border-white/5 backdrop-blur-md shadow-sm">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block mb-1">
+            <div className="p-4 rounded-2xl bg-white/70 dark:bg-neutral-800/60 border border-border backdrop-blur-md shadow-sm">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block mb-1">
                 Budget / Semaine
               </span>
               <AnimatedAmount
                 value={metrics.weeklyAllowance}
                 className="text-xl md:text-2xl font-bold text-indigo-600 dark:text-indigo-400 tracking-tight block"
               />
-              <span className="text-[10px] text-neutral-500 dark:text-neutral-400 mt-1 block">
+              <span className="text-[10px] text-muted-foreground mt-1 block">
                 Pour les 7 prochains jours
               </span>
             </div>
@@ -194,16 +198,16 @@ export const LivingAllowanceHero: React.FC<LivingAllowanceHeroProps> = ({
 
         {/* Jauge de progression & Rythme */}
         <div className="space-y-2 pt-2 border-t border-neutral-100 dark:border-neutral-800/80">
-          <div className="flex justify-between text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+          <div className="flex justify-between text-xs font-semibold text-muted-foreground">
             <span>
               Revenus totaux :{' '}
-              <strong className="text-emerald-600 dark:text-emerald-400">
+              <strong className="text-success">
                 {formatCurrency(metrics.totalIncomes)}
               </strong>
             </span>
             <span>
               Dépenses variables de la période :{' '}
-              <strong className="text-rose-600 dark:text-rose-400">
+              <strong className="text-danger">
                 {formatCurrency(metrics.totalVariableExpensesInPeriod)}
               </strong>{' '}
               ({metrics.spentRatio}%)
@@ -227,7 +231,7 @@ export const LivingAllowanceHero: React.FC<LivingAllowanceHeroProps> = ({
             {onOpenExpenseForm && (
               <button
                 onClick={onOpenExpenseForm}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 transition-all duration-200 active:scale-[0.98] cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border border-danger/40 bg-danger/10 hover:bg-danger/20 text-danger transition-all duration-200 active:scale-[0.98] cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Ajouter Dépense</span>
@@ -236,7 +240,7 @@ export const LivingAllowanceHero: React.FC<LivingAllowanceHeroProps> = ({
             {onOpenIncomeForm && (
               <button
                 onClick={onOpenIncomeForm}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition-all duration-200 active:scale-[0.98] cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border border-success/40 bg-success/10 hover:bg-success/20 text-success transition-all duration-200 active:scale-[0.98] cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Ajouter Revenu</span>
@@ -245,7 +249,7 @@ export const LivingAllowanceHero: React.FC<LivingAllowanceHeroProps> = ({
             {onOpenTransferModal && (
               <button
                 onClick={onOpenTransferModal}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 transition-all duration-200 active:scale-[0.98] cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border border-savings/40 bg-savings/10 hover:bg-savings/20 text-savings transition-all duration-200 active:scale-[0.98] cursor-pointer"
               >
                 <PiggyBank className="w-4 h-4" aria-hidden="true" />
                 <span>Épargne</span>

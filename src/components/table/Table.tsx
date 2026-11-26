@@ -75,7 +75,7 @@ const Table: React.FC<TableProps> = ({
 
   if (sortedTransactions.length === 0) {
     return (
-      <GlassCard className="p-8 text-center text-neutral-400">
+      <GlassCard className="p-8 text-center text-muted-foreground">
         <p className="text-sm">Aucune opération enregistrée pour le moment.</p>
       </GlassCard>
     );
@@ -145,9 +145,9 @@ const Table: React.FC<TableProps> = ({
                   <div
                     className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
                       isExpense || transferContext === 'out'
-                        ? 'bg-rose-500/10 text-rose-500 border-rose-500/20'
+                        ? 'bg-danger/10 text-danger border-danger/20'
                         : isIncome || transferContext === 'in'
-                          ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                          ? 'bg-success/10 text-success border-success/20'
                           : 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20'
                     }`}
                   >
@@ -160,14 +160,14 @@ const Table: React.FC<TableProps> = ({
                     )}
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-neutral-900 dark:text-white">
+                    <h4 className="font-bold text-sm text-foreground">
                       {displayName}
                     </h4>
-                    <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <span className="text-[11px] text-muted-foreground">
                       {formatDateDisplay(transaction.date)}
                     </span>
                     {isRetro(transaction) && (
-                      <span className="block text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                      <span className="block text-[11px] font-medium text-warning">
                         {retroLabel}
                       </span>
                     )}
@@ -177,9 +177,9 @@ const Table: React.FC<TableProps> = ({
                 <span
                   className={`text-base font-bold tracking-tight ${
                     isExpense || transferContext === 'out'
-                      ? 'text-rose-600 dark:text-rose-400'
+                      ? 'text-danger'
                       : isIncome || transferContext === 'in'
-                        ? 'text-emerald-600 dark:text-emerald-400'
+                        ? 'text-success'
                         : 'text-indigo-600 dark:text-indigo-400'
                   }`}
                 >
@@ -192,11 +192,11 @@ const Table: React.FC<TableProps> = ({
                 </span>
               </div>
 
-              <div className="flex justify-between items-center pt-2.5 border-t border-neutral-200/50 dark:border-white/5 text-md">
+              <div className="flex justify-between items-center pt-2.5 border-t border-border text-md">
                 {showCategory && (
                   <Badge variant="neutral" className="px-3 py-1 gap-1.5 text-xs font-semibold">
-                    <Tag className="w-3.5 h-3.5 text-[#3170dd] shrink-0" />
-                    <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">{categoryLabel}</span>
+                    <Tag className="w-3.5 h-3.5 text-primary-text shrink-0" />
+                    <span className="text-xs font-semibold text-foreground">{categoryLabel}</span>
                   </Badge>
                 )}
 
@@ -211,7 +211,7 @@ const Table: React.FC<TableProps> = ({
                             type: transaction.type as TransactionType,
                           })
                         }
-                        className="p-1.5 rounded-lg text-neutral-400 hover:text-[#3170dd] hover:bg-blue-500/10 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-muted-foreground hover:text-primary-text hover:bg-blue-500/10 transition-colors cursor-pointer"
                         title="Modifier"
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -220,7 +220,7 @@ const Table: React.FC<TableProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDelete(transaction.id, transaction.type)}
-                      className="p-1.5 rounded-lg text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg text-muted-foreground hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
                       title="Supprimer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -234,10 +234,10 @@ const Table: React.FC<TableProps> = ({
       </div>
 
       {/* Desktop Glass Table View */}
-      <GlassCard className="hidden md:block overflow-hidden p-0 border border-neutral-200/80 dark:border-white/10 rounded-2xl shadow-sm">
+      <GlassCard className="hidden md:block overflow-hidden p-0 border border-border rounded-2xl shadow-sm">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-neutral-200/80 dark:border-white/10 bg-neutral-100/60 dark:bg-white/[0.03] text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+            <tr className="border-b border-border bg-neutral-100/60 dark:bg-white/[0.03] text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <th className="py-4 px-6">Opération</th>
               {showCategory && <th className="py-4 px-6">Catégorie</th>}
               <th className="py-4 px-6">Date</th>
@@ -306,9 +306,9 @@ const Table: React.FC<TableProps> = ({
                       <div
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
                           isExpense || transferContext === 'out'
-                            ? 'bg-rose-500/10 text-rose-500 border-rose-500/20'
+                            ? 'bg-danger/10 text-danger border-danger/20'
                             : isIncome || transferContext === 'in'
-                              ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                              ? 'bg-success/10 text-success border-success/20'
                               : 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20'
                         }`}
                       >
@@ -320,7 +320,7 @@ const Table: React.FC<TableProps> = ({
                           <ArrowRightLeft className="w-4.5 h-4.5" />
                         )}
                       </div>
-                      <span className="font-semibold text-neutral-900 dark:text-white">
+                      <span className="font-semibold text-foreground">
                         {displayName}
                       </span>
                     </div>
@@ -329,19 +329,19 @@ const Table: React.FC<TableProps> = ({
                   {showCategory && (
                     <td className="py-4 px-6">
                       <Badge variant="neutral" className="px-3 py-1 gap-1.5 text-xs font-semibold">
-                        <Tag className="w-3.5 h-3.5 text-[#3170dd] shrink-0" />
-                        <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">{categoryLabel}</span>
+                        <Tag className="w-3.5 h-3.5 text-primary-text shrink-0" />
+                        <span className="text-xs font-semibold text-foreground">{categoryLabel}</span>
                       </Badge>
                     </td>
                   )}
 
-                  <td className="py-4 px-6 text-xs text-neutral-500 dark:text-neutral-400">
+                  <td className="py-4 px-6 text-xs text-muted-foreground">
                     <div className="flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{formatDateDisplay(transaction.date)}</span>
                     </div>
                     {isRetro(transaction) && (
-                      <span className="mt-1 block font-medium text-amber-700 dark:text-amber-400">
+                      <span className="mt-1 block font-medium text-warning">
                         {retroLabel}
                       </span>
                     )}
@@ -351,9 +351,9 @@ const Table: React.FC<TableProps> = ({
                     <span
                       className={
                         isExpense || transferContext === 'out'
-                          ? 'text-rose-600 dark:text-rose-400'
+                          ? 'text-danger'
                           : isIncome || transferContext === 'in'
-                            ? 'text-emerald-600 dark:text-emerald-400'
+                            ? 'text-success'
                             : 'text-indigo-600 dark:text-indigo-400'
                       }
                     >
@@ -378,7 +378,7 @@ const Table: React.FC<TableProps> = ({
                                 type: transaction.type as TransactionType,
                               })
                             }
-                            className="p-2 rounded-xl text-neutral-400 hover:text-[#3170dd] hover:bg-blue-500/10 transition-colors cursor-pointer"
+                            className="p-2 rounded-xl text-muted-foreground hover:text-primary-text hover:bg-blue-500/10 transition-colors cursor-pointer"
                             title="Modifier"
                           >
                             <Pencil className="w-4 h-4" />
@@ -387,7 +387,7 @@ const Table: React.FC<TableProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDelete(transaction.id, transaction.type)}
-                          className="p-2 rounded-xl text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          className="p-2 rounded-xl text-muted-foreground hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
                           title="Supprimer"
                         >
                           <Trash2 className="w-4 h-4" />

@@ -133,8 +133,8 @@ const TransactionPage = () => {
           onClick={() => handlePeriodChange('thisMonth')}
           className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
             selectedPeriod === 'thisMonth'
-              ? 'bg-[#3170dd] text-white shadow-md shadow-blue-500/20'
-              : 'bg-white/80 dark:bg-white/5 text-neutral-600 dark:text-neutral-400 border border-neutral-200/80 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-white/10'
+              ? 'bg-primary text-white shadow-md shadow-blue-500/20'
+              : 'bg-white/80 dark:bg-white/5 text-muted-foreground border border-border hover:bg-neutral-100 dark:hover:bg-white/10'
           }`}
         >
           Ce mois-ci
@@ -143,8 +143,8 @@ const TransactionPage = () => {
           onClick={() => handlePeriodChange('lastMonth')}
           className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
             selectedPeriod === 'lastMonth'
-              ? 'bg-[#3170dd] text-white shadow-md shadow-blue-500/20'
-              : 'bg-white/80 dark:bg-white/5 text-neutral-600 dark:text-neutral-400 border border-neutral-200/80 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-white/10'
+              ? 'bg-primary text-white shadow-md shadow-blue-500/20'
+              : 'bg-white/80 dark:bg-white/5 text-muted-foreground border border-border hover:bg-neutral-100 dark:hover:bg-white/10'
           }`}
         >
           Mois dernier
@@ -153,28 +153,28 @@ const TransactionPage = () => {
 
       {/* Cartes de résumé */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <GlassCard className="p-5 rounded-2xl border border-neutral-200/80 dark:border-white/10">
-          <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">
+        <GlassCard className="p-5 rounded-2xl border border-border">
+          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
             Total Dépenses
           </div>
-          <div className="text-2xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
+          <div className="text-2xl font-bold text-foreground tracking-tight">
             {formatCurrency(totalExpenses)}
           </div>
         </GlassCard>
-        <GlassCard className="p-5 rounded-2xl border border-neutral-200/80 dark:border-white/10">
-          <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">
+        <GlassCard className="p-5 rounded-2xl border border-border">
+          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
             Total Revenus
           </div>
-          <div className="text-2xl font-bold text-[#3170dd] dark:text-blue-400 tracking-tight">
+          <div className="text-2xl font-bold text-primary-text tracking-tight">
             {formatCurrency(totalIncomes)}
           </div>
         </GlassCard>
-        <GlassCard className="p-5 rounded-2xl border border-neutral-200/80 dark:border-white/10">
-          <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">
+        <GlassCard className="p-5 rounded-2xl border border-border">
+          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
             Solde Net
           </div>
           <div
-            className={`text-2xl font-bold tracking-tight ${balance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}
+            className={`text-2xl font-bold tracking-tight ${balance >= 0 ? 'text-success' : 'text-danger'}`}
           >
             {formatCurrency(balance)}
           </div>
@@ -182,18 +182,18 @@ const TransactionPage = () => {
       </div>
 
       {/* Barre de contrôle */}
-      <GlassCard className="p-5 rounded-2xl border border-neutral-200/80 dark:border-white/10 shadow-sm space-y-4 mb-6">
+      <GlassCard className="p-5 rounded-2xl border border-border shadow-sm space-y-4 mb-6">
         <div className="flex flex-col lg:flex-row lg:items-center gap-4">
           <div className="relative flex-1">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-neutral-400" />
+              <Search className="h-4 w-4 text-muted-foreground" />
             </div>
             <input
               type="text"
               placeholder="Rechercher..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="block w-full pl-10 pr-3 py-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#3170dd] transition-all"
+              className="block w-full pl-10 pr-3 py-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 text-foreground placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-ring transition-all"
             />
           </div>
 
@@ -206,8 +206,8 @@ const TransactionPage = () => {
                 }}
                 className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border text-sm font-medium transition-all ${
                   selectedPeriod === 'custom'
-                    ? 'bg-[#3170dd] text-white border-[#3170dd]'
-                    : 'bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800'
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-card border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800'
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -218,10 +218,10 @@ const TransactionPage = () => {
               </button>
 
               {showDatePicker && (
-                <div className="absolute z-20 mt-2 p-4 bg-white dark:bg-neutral-900 rounded-2xl shadow-xl border border-neutral-200 dark:border-neutral-800 w-full sm:w-80 right-0 animate-in fade-in zoom-in-95 duration-200">
+                <div className="absolute z-20 mt-2 p-4 bg-card rounded-2xl shadow-xl border border-border w-full sm:w-80 right-0 animate-in fade-in zoom-in-95 duration-200">
                   <div className="grid grid-cols-1 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5">
+                      <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
                         Du
                       </label>
                       <input
@@ -237,7 +237,7 @@ const TransactionPage = () => {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5">
+                      <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
                         Au
                       </label>
                       <input
@@ -256,7 +256,7 @@ const TransactionPage = () => {
                   <div className="mt-4 flex justify-end gap-2">
                     <button
                       onClick={() => setShowDatePicker(false)}
-                      className="w-full px-4 py-2.5 bg-[#3170dd] hover:bg-[#2659c0] text-white rounded-xl font-semibold transition-colors"
+                      className="w-full px-4 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-xl font-semibold transition-colors"
                     >
                       Appliquer
                     </button>
@@ -276,14 +276,14 @@ const TransactionPage = () => {
                   setSortBy(sort);
                   setSortOrder(order);
                 }}
-                className="w-full appearance-none pl-4 pr-10 py-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#3170dd] bg-white dark:bg-neutral-900 cursor-pointer transition-all"
+                className="w-full appearance-none pl-4 pr-10 py-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring bg-card cursor-pointer transition-all"
               >
                 <option value="date-desc">Plus récents</option>
                 <option value="date-asc">Plus anciens</option>
                 <option value="amount-desc">Montants ↑</option>
                 <option value="amount-asc">Montants ↓</option>
               </select>
-              <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-neutral-400">
+              <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-muted-foreground">
                 <Filter size={16} />
               </div>
             </div>
@@ -292,15 +292,15 @@ const TransactionPage = () => {
 
         {/* Filtres rapides */}
         <div className="flex flex-wrap items-center gap-2 pt-2">
-          <span className="text-xs font-bold text-neutral-400 uppercase tracking-widest mr-2">
+          <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest mr-2">
             Filtrer par :
           </span>
           <button
             onClick={() => setFilter('all')}
             className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all ${
               filter === 'all'
-                ? 'bg-[#3170dd] text-white shadow-md shadow-blue-500/20'
-                : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+                ? 'bg-primary text-white shadow-md shadow-blue-500/20'
+                : 'bg-muted text-muted-foreground hover:bg-neutral-200 dark:hover:bg-neutral-700'
             }`}
           >
             TOUTES
@@ -310,7 +310,7 @@ const TransactionPage = () => {
             className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all ${
               filter === 'expense'
                 ? 'bg-red-500 text-white shadow-md shadow-red-500/20'
-                : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30'
+                : 'bg-red-50 dark:bg-red-900/20 text-danger hover:bg-red-100 dark:hover:bg-red-900/30'
             }`}
           >
             DÉPENSES
@@ -320,7 +320,7 @@ const TransactionPage = () => {
             className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all ${
               filter === 'income'
                 ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
-                : 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/30'
+                : 'bg-emerald-50 dark:bg-emerald-900/20 text-success hover:bg-emerald-100 dark:hover:bg-emerald-900/30'
             }`}
           >
             REVENUS

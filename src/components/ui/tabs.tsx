@@ -11,7 +11,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      'inline-flex items-center justify-center gap-1.5 rounded-2xl bg-neutral-100 dark:bg-neutral-900/90 p-1.5 text-neutral-500 dark:text-neutral-400 border border-neutral-200/80 dark:border-neutral-800/80 overflow-x-auto no-scrollbar',
+      'inline-flex items-center justify-center gap-1.5 rounded-2xl bg-neutral-100 dark:bg-neutral-900/90 p-1.5 text-muted-foreground border border-neutral-200/80 dark:border-neutral-800/80 overflow-x-auto no-scrollbar',
       className
     )}
     {...props}
@@ -26,7 +26,7 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      'inline-flex items-center justify-center whitespace-nowrap rounded-xl px-3.5 py-2 text-xs md:text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3170dd]/60 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white dark:data-[state=active]:bg-neutral-800 data-[state=active]:text-neutral-900 dark:data-[state=active]:text-white data-[state=active]:shadow-sm data-[state=active]:border data-[state=active]:border-neutral-200/60 dark:data-[state=active]:border-neutral-700/60 select-none cursor-pointer',
+      'inline-flex items-center justify-center whitespace-nowrap rounded-xl px-3.5 py-2 text-xs md:text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white dark:data-[state=active]:bg-neutral-800 data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:border data-[state=active]:border-neutral-200/60 dark:data-[state=active]:border-neutral-700/60 select-none cursor-pointer',
       className
     )}
     {...props}
@@ -41,7 +41,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      'mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3170dd]/60 focus-visible:ring-offset-2',
+      'mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2',
       className
     )}
     {...props}

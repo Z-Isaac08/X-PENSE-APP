@@ -60,20 +60,20 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-neutral-900 w-full max-w-md p-6 sm:p-7 rounded-3xl border border-neutral-200/80 dark:border-white/10 shadow-2xl relative">
+      <div className="bg-card w-full max-w-md p-6 sm:p-7 rounded-3xl border border-border shadow-2xl relative">
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-xl text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+          className="absolute top-5 right-5 p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           title="Fermer"
         >
           <X size={18} />
         </button>
 
         <div className="mb-6">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#3170dd]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-primary-text">
             Gestion du budget
           </span>
-          <h2 className="text-2xl font-bold tracking-tight mt-0.5 text-neutral-900 dark:text-neutral-100">
+          <h2 className="text-2xl font-bold tracking-tight mt-0.5 text-foreground">
             Modifier la catégorie
           </h2>
         </div>
@@ -99,7 +99,7 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
             <select
               value={type}
               onChange={e => setType(e.target.value as BudgetType)}
-              className="w-full h-11 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm focus:border-[#3170dd] focus:ring-2 focus:ring-[#3170dd]/20 outline-none transition-all dark:text-white cursor-pointer"
+              className="w-full h-11 rounded-xl border border-input bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-white cursor-pointer"
             >
               <option value="capped">Budget plafonné (limite de dépense)</option>
               <option value="tracking">Suivi libre (sans plafond)</option>

@@ -92,17 +92,17 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
-      <DialogContent className="w-full max-w-md p-6 bg-white dark:bg-neutral-900 rounded-3xl shadow-xl border border-neutral-200 dark:border-white/10">
+      <DialogContent className="w-full max-w-md p-6 bg-card rounded-3xl shadow-xl border border-border">
         <DialogHeader className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500">
+            <div className="p-2 rounded-xl bg-danger/10 border border-danger/20 text-danger">
               <CircleMinus className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-500 block">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-danger block">
                 Sortie d'argent
               </span>
-              <DialogTitle className="text-xl font-bold text-neutral-900 dark:text-white">
+              <DialogTitle className="text-xl font-bold text-foreground">
                 Nouvelle dépense
               </DialogTitle>
             </div>
@@ -110,14 +110,14 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
         </DialogHeader>
 
         {error && (
-          <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-600 dark:text-red-400 text-sm">
+          <div className="p-3 bg-danger/10 border border-danger/30 rounded-xl text-danger text-sm">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           <div>
-            <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1.5 ml-1">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Description
             </label>
             <input
@@ -125,12 +125,12 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
               placeholder="Ex : Courses, Restaurant, Transport..."
               value={name}
               onChange={e => setName(e.target.value)}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-rose-500/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1.5 ml-1">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Montant
             </label>
             <input
@@ -139,18 +139,18 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
               placeholder="0,00"
               value={amount}
               onChange={e => setAmount(formatAmountInput(e.target.value))}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-rose-500/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1.5 ml-1">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Catégorie (facultatif)
             </label>
             <select
               value={budgetId}
               onChange={e => setBudgetId(e.target.value)}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white appearance-none focus:outline-none focus:ring-2 focus:ring-rose-500/60 focus:border-transparent transition-all cursor-pointer"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all cursor-pointer"
             >
               <option value="">Sélectionner une catégorie...</option>
               {budgets
@@ -159,7 +159,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
                   <option
                     key={b.id}
                     value={b.id}
-                    className="text-neutral-900 dark:text-white bg-white dark:bg-neutral-900"
+                    className="text-foreground bg-card"
                   >
                     {b.name}
                     {b.type === 'capped'
@@ -173,18 +173,18 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1.5 ml-1">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 ml-1">
               Date
             </label>
             <input
               type="date"
               value={date}
               onChange={e => setDate(e.target.value)}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
             />
           </div>
 
-          <div className="p-3 bg-rose-500/8 border border-rose-500/20 rounded-xl text-rose-700 dark:text-rose-300 text-xs leading-relaxed">
+          <div className="p-3 bg-danger/8 border border-danger/20 rounded-xl text-danger text-xs leading-relaxed">
             <strong>Fonctionnement :</strong> Cette dépense sera déduite de votre Reste à Vivre.
             Pour une catégorie plafonnée, elle s'ajoute aussi au suivi du plafond; le dépasser ne
             crée aucun transfert automatique.
