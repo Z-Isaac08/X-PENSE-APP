@@ -53,18 +53,17 @@ const syncPreferencesFromProfile = (profile: UserProfile | null) => {
     useCurrencyStore.getState().setCurrency(userCurrency);
 
     // 2. Préférences utilisateur
+    // Le profil fait foi : un champ absent (compte neuf ou réinitialisé) reprend sa valeur
+    // par défaut au lieu de garder une ancienne valeur en cache dans le navigateur.
     const prefs = usePreferencesStore.getState();
-    if (profile.fiscalMonthStart !== undefined) {
-      prefs.setFiscalMonthStart(profile.fiscalMonthStart);
-    }
-    if (profile.initialBalance !== undefined) {
-      prefs.setInitialBalance(profile.initialBalance);
-    }
-    if (profile.profileType !== undefined) {
-      prefs.setProfileType(profile.profileType);
-    }
+    prefs.setFiscalMonthStart(profile.fiscalMonthStart ?? 1);
+    prefs.setInitialBalance(profile.initialBalance ?? 0);
+    prefs.setProfileType(profile.profileType ?? "student");
     if (profile.ledgerStartDate !== undefined) {
       prefs.setLedgerStartDate(profile.ledgerStartDate);
+    } else {
+      localStorage.removeItem("pref_ledgerStartDate");
+      usePreferencesStore.setState({ ledgerStartDate: undefined });
     }
     prefs.setHasCompletedOnboarding(profile.hasCompletedOnboarding === true);
   }
