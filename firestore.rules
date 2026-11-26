@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// Chaque utilisateur n'accède qu'à son propre document et à ses sous-collections.
+// Tout le reste est refusé. La suppression en cascade (réinitialisation, suppression de compte)
+// passe par /api/account avec les droits admin, qui ne sont pas soumis à ces règles.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /{collection}/{docId} {
+        allow read, write: if request.auth != null
+          && request.auth.uid == userId
+          && collection in ['budgets', 'expenses', 'incomes', 'transfers',
+                            'fixedCharges', 'notifications', 'chats'];
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

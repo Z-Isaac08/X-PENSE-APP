@@ -1,20 +1,42 @@
-import { Bell, Check, Coins, Download, Hash, ShieldAlert, Trash2 } from 'lucide-react';
+import {
+  Bell,
+  Check,
+  Coins,
+  Download,
+  FileSpreadsheet,
+  Hash,
+  ShieldAlert,
+  Trash2,
+  UserX,
+} from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
 import PageWrapper from '../components/layout/PageWrapper';
 import SEO from '../components/SEO';
 import { Button } from '../components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../components/ui/dialog';
 import { GlassCard } from '../components/ui/glass-card';
 import { Input } from '../components/ui/input';
+import { AccountApiError, deleteAccount, resetAllData } from '../services/accountService';
 import { useBudgetStore } from '../stores/budgetStore';
 import { useCurrencyStore } from '../stores/currencyStore';
 import { useExpenseStore } from '../stores/expenseStore';
+import { useFixedChargeStore } from '../stores/fixedChargeStore';
 import { useIncomeStore } from '../stores/incomeStore';
+import { useTransferStore } from '../stores/transferStore';
 import {
   usePreferencesStore,
   type DateFormatType,
   type NumberFormatType,
 } from '../stores/preferencesStore';
-import { useUserStore } from '../stores/userStore';
 
 const SettingsPage = () => {
   const { currency, setCurrency } = useCurrencyStore();
@@ -31,10 +53,56 @@ const SettingsPage = () => {
     setInitialBalance,
   } = usePreferencesStore();
 
-  const { budgets, deleteAllBudgets } = useBudgetStore();
-  const { expenses, deleteAllExpenses } = useExpenseStore();
-  const { incomes, deleteAllIncomes } = useIncomeStore();
-  const { user } = useUserStore();
+  const { budgets } = useBudgetStore();
+  const { expenses } = useExpenseStore();
+  const { incomes } = useIncomeStore();
+  const { transfers } = useTransferStore();
+  const { fixedCharges } = useFixedChargeStore();
+  const navigate = useNavigate();
+
+  // Confirmation des actions irréversibles (§9.1)
+  const CONFIRM_WORD = 'SUPPRIMER';
+  const [dangerAction, setDangerAction] = useState<'reset' | 'delete' | null>(null);
+  const [confirmText, setConfirmText] = useState('');
+  const [password, setPassword] = useState('');
+  const [dangerError, setDangerError] = useState('');
+  const [dangerLoading, setDangerLoading] = useState(false);
+
+  const openDanger = (action: 'reset' | 'delete') => {
+    setDangerAction(action);
+    setConfirmText('');
+    setPassword('');
+    setDangerError('');
+  };
+
+  const handleConfirmDanger = async () => {
+    if (!dangerAction) return;
+    setDangerLoading(true);
+    setDangerError('');
+    try {
+      if (dangerAction === 'reset') {
+        await resetAllData();
+        setDangerAction(null);
+        toast.success('Toutes vos données ont été supprimées. Reprenons la configuration.');
+        navigate('/h');
+      } else {
+        await deleteAccount(password);
+        setDangerAction(null);
+        toast.success('Votre compte a été supprimé.');
+        navigate('/');
+      }
+    } catch (error) {
+      setDangerError(
+        error instanceof AccountApiError ? error.message : 'La suppression a échoué. Réessayez.'
+      );
+    } finally {
+      setDangerLoading(false);
+    }
+  };
+
+  const canConfirmDanger =
+    confirmText.trim().toUpperCase() === CONFIRM_WORD &&
+    (dangerAction !== 'delete' || password.length > 0);
 
   const handleNotificationToggle = async () => {
     if (!notificationsEnabled) {
@@ -64,11 +132,22 @@ const SettingsPage = () => {
 
   const handleExportData = () => {
     try {
+      // Export complet (§9.3) : tout ce qui sert au calcul du Reste à Vivre
+      const prefs = usePreferencesStore.getState();
       const data = {
+        exportDate: new Date().toISOString(),
+        currency,
+        preferences: {
+          initialBalance: prefs.initialBalance,
+          fiscalMonthStart: prefs.fiscalMonthStart,
+          ledgerStartDate: prefs.ledgerStartDate,
+          profileType: prefs.profileType,
+        },
         budgets,
         expenses,
         incomes,
-        exportDate: new Date().toISOString(),
+        transfers,
+        fixedCharges,
       };
 
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -82,36 +161,43 @@ const SettingsPage = () => {
       URL.revokeObjectURL(url);
 
       toast.success('Données exportées avec succès !');
-    } catch (error) {
+    } catch {
       toast.error("Erreur lors de l'exportation des données");
     }
   };
 
-  const handleResetData = async () => {
-    if (!user) {
-      toast.error('Vous devez être connecté pour effectuer cette action');
-      return;
-    }
+  // CSV des transactions (§9.3), lisible dans Excel / LibreOffice (séparateur « ; »)
+  const handleExportCsv = () => {
+    const budgetName = (id?: string) => budgets.find(b => b.id === id)?.name ?? '';
+    const escape = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+    const rows: (string | number)[][] = [
+      ['Date', 'Type', 'Libellé', 'Catégorie', 'Montant'],
+      ...expenses.map(e => [e.date, 'Dépense', e.name, budgetName(e.budget), -e.amount]),
+      ...incomes.map(i => [i.date, 'Revenu', i.source || i.name || '', '', i.amount]),
+      ...transfers.map(t => [
+        t.date,
+        t.direction === 'pot_to_envelope' ? 'Versement épargne' : "Retrait d'épargne",
+        t.description || '',
+        budgetName(t.budgetId),
+        t.direction === 'pot_to_envelope' ? -t.amount : t.direction === 'envelope_to_pot' ? t.amount : 0,
+      ]),
+    ];
+    rows.sort((x, y) => (x[0] === 'Date' ? -1 : y[0] === 'Date' ? 1 : String(y[0]).localeCompare(String(x[0]))));
 
-    const confirmation = window.confirm(
-      'ATTENTION ! Vous êtes sur le point de supprimer DÉFINITIVEMENT tous vos budgets, dépenses et revenus. Cette action est irréversible. Voulez-vous vraiment continuer ?'
-    );
-
-    if (confirmation) {
-      const secondConfirmation = window.prompt('Pour confirmer la suppression, tapez "SUPPRIMER"');
-      if (secondConfirmation === 'SUPPRIMER') {
-        try {
-          await deleteAllExpenses(user.id);
-          await deleteAllIncomes(user.id);
-          await deleteAllBudgets(user.id);
-          toast.success('Toutes les données ont été supprimées');
-        } catch (error) {
-          console.error('Erreur de suppression:', error);
-          toast.error('Échec lors de la suppression des données');
-        }
-      } else {
-        toast.info('Suppression annulée');
-      }
+    try {
+      // BOM pour que les accents s'affichent correctement dans Excel
+      const csv = '\ufeff' + rows.map(row => row.map(escape).join(';')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `xpense_transactions_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success('Transactions exportées en CSV');
+    } catch {
+      toast.error("Erreur lors de l'exportation CSV");
     }
   };
 
@@ -355,17 +441,106 @@ const SettingsPage = () => {
               </Button>
 
               <Button
+                variant="outline"
+                onClick={handleExportCsv}
+                className="gap-2 font-semibold text-xs h-11"
+              >
+                <FileSpreadsheet size={16} />
+                Exporter mes transactions (CSV)
+              </Button>
+
+              <Button
                 variant="destructive"
-                onClick={handleResetData}
+                onClick={() => openDanger('reset')}
                 className="gap-2 font-semibold text-xs h-11"
               >
                 <Trash2 size={16} />
                 Réinitialiser toutes mes données
               </Button>
+
+              <Button
+                variant="destructive"
+                onClick={() => openDanger('delete')}
+                className="gap-2 font-semibold text-xs h-11"
+              >
+                <UserX size={16} />
+                Supprimer mon compte
+              </Button>
             </div>
           </GlassCard>
         </div>
       </div>
+
+      <Dialog open={dangerAction !== null} onOpenChange={open => !open && setDangerAction(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {dangerAction === 'delete' ? 'Supprimer mon compte' : 'Réinitialiser toutes mes données'}
+            </DialogTitle>
+            <DialogDescription>
+              {dangerAction === 'delete'
+                ? 'Votre compte et toutes vos données (catégories, dépenses, revenus, épargne, charges fixes, notifications, conversations) seront supprimés définitivement.'
+                : 'Catégories, dépenses, revenus, épargne, charges fixes, notifications et conversations seront supprimés définitivement. Votre compte reste actif et la configuration initiale sera relancée.'}{' '}
+              Pensez à exporter vos données avant.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form
+            className="space-y-4"
+            onSubmit={e => {
+              e.preventDefault();
+              if (canConfirmDanger && !dangerLoading) handleConfirmDanger();
+            }}
+          >
+            <div className="space-y-1.5">
+              <label htmlFor="danger-confirm" className="block text-sm font-medium">
+                Tapez {CONFIRM_WORD} pour confirmer
+              </label>
+              <Input
+                id="danger-confirm"
+                value={confirmText}
+                onChange={e => setConfirmText(e.target.value)}
+                autoComplete="off"
+              />
+            </div>
+
+            {dangerAction === 'delete' && (
+              <div className="space-y-1.5">
+                <label htmlFor="danger-password" className="block text-sm font-medium">
+                  Mot de passe
+                </label>
+                <Input
+                  id="danger-password"
+                  type="password"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                />
+              </div>
+            )}
+
+            {dangerError && (
+              <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+                {dangerError}
+              </p>
+            )}
+
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setDangerAction(null)}>
+                Annuler
+              </Button>
+              <Button
+                type="submit"
+                variant="destructive"
+                disabled={!canConfirmDanger}
+                isLoading={dangerLoading}
+              >
+                {dangerAction === 'delete' ? 'Supprimer définitivement' : 'Tout supprimer'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </PageWrapper>
   );
 };

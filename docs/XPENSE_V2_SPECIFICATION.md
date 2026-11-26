@@ -45,11 +45,12 @@ Rien ne change ici par rapport à la version initiale.
 │  1. SYSTÈME DES REVENUS (INCOMES) : indispensable au calcul du reste    │
 │     à vivre.                                                             │
 │  2. SYSTÈME DES DÉPENSES (EXPENSES) : CRUD complet, filtres, tags.      │
-│  3. FIRESTORE : users/{userId}/(budgets, expenses, incomes,             │
-│     notifications, profile, fixedCharges).                              │
+│  3. FIRESTORE : users/{userId} (profil et préférences dans le document) │
+│     + sous-collections budgets, expenses, incomes, transfers,           │
+│     fixedCharges, notifications, chats.                                 │
 │  4. AUTHENTIFICATION : Firebase Auth (Google + Email/Pass).             │
-│  5. MULTI-DEVISES : FCFA (XOF/XAF), EUR (€), USD ($). GBP retiré tant   │
-│     qu'il n'est pas confirmé nécessaire (voir §9.2).                    │
+│  5. MULTI-DEVISES : FCFA (XOF/XAF) et EUR (€). USD et GBP ne sont pas   │
+│     retenus (décision du 26/11/2026, voir §9.2).                        │
 │  6. EXPORT / RAPPORTS PDF : conservé et enrichi.                        │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
@@ -140,7 +141,7 @@ interface FixedChargeInterface {
   name: string; // "Loyer", "Forfait mobile", "Netflix"
   amount: number;
   dueDay: number; // jour du mois où la charge est prélevée (1-28)
-  isPaid: boolean; // pour la période courante
+  paidPeriods?: string[]; // périodes (clé de début, ex. "2026-09-05") où la charge est payée
   category?: string; // pour l'affichage / les rapports uniquement
 }
 ```
@@ -259,11 +260,11 @@ Les filtres de l'UI se branchent sur `category`, pas sur `type`.
 
 ### 6.2 Le moteur de déclencheurs (rappel du fichier déjà consolidé)
 
-- **Rythme d'un budget plafonné** : un seul palier notifié par période (80 % / 90 % du plafond), calculé sur les dépenses de la catégorie via `getCurrentPeriod()`.
+- **Rythme d'un budget plafonné** : deux paliers, 80 % puis 90 % du plafond, chacun notifié une seule fois par période (si le premier palier franchi est 90 %, seul celui-ci est notifié). Calculé sur les dépenses de la catégorie via `getCurrentPeriod()`.
 - **Dépassement de plafond** : notifié dès que les dépenses de la période dépassent le plafond. Le message indique l'excédent et propose l'action « Augmenter le plafond ». C'est un signal, pas un mouvement d'argent : le Reste à Vivre a déjà été débité (§5.3).
 - **Épargne** : objectif atteint (`netSaved >= goal`), ou recul suite à un retrait — une fois par période.
-- **Bilan périodique** : dernier jour ouvré de la période, pas figé sur "dimanche" si la période personnalisée ne tombe pas un dimanche.
-- **Rappel charge fixe** : J-3 avant `dueDay`, une fois.
+- **Bilan périodique** : dernier jour ouvré de la période, pas figé sur "dimanche" si la période personnalisée ne tombe pas un dimanche. Il affiche le vrai Reste à Vivre. Si l'app n'a pas été ouverte ce jour-là, un bilan de rattrapage de la période écoulée est envoyé dans les 7 premiers jours de la suivante.
+- **Rappel charge fixe** : J-3 avant la prochaine échéance (y compris d'un mois sur l'autre), une fois par échéance, sauf si la charge est marquée payée pour la période de cette échéance. Rattrapé jusqu'au jour J si l'app n'a pas été ouverte à J-3.
 - **Dépense ponctuelle importante** : dédoublonnée par ID de dépense, pas par date.
 
 ---
@@ -320,15 +321,21 @@ La suppression en cascade (`budgets`, `expenses`, `incomes`, `notifications`, `f
 - Firestore limite un batch à 500 écritures — un utilisateur avec un historique long peut dépasser cette limite.
 - Un client authentifié ne devrait pas avoir de droit d'écriture large sur des collections entières, même les siennes, pour limiter la surface d'un bug ou d'une faille XSS.
 
-**Recommandation** : une Cloud Function `onCall` (ou déclenchée sur la suppression du compte Auth) qui exécute la suppression en cascade côté serveur, par lots, avec les droits admin.
+**Implémentation retenue** : une fonction serverless Vercel, `api/account.js`, qui exécute la suppression en cascade côté serveur avec les droits admin (`firebase-admin`, suppression récursive sans limite de lot). Les Cloud Functions Firebase demandent le forfait payant Blaze ; l'app est déjà déployée sur Vercel.
+
+- Le navigateur envoie seulement son jeton Firebase ; l'identifiant de l'utilisateur est lu dans le jeton, jamais dans la requête.
+- Deux actions : `reset_data` (toutes les sous-collections, l'onboarding est relancé, le compte reste) et `delete_account` (document, sous-collections et compte Auth).
+- La suppression du compte exige une connexion de moins de 5 minutes : le mot de passe est redemandé.
+- La clé du compte de service est stockée dans la variable d'environnement Vercel `FIREBASE_SERVICE_ACCOUNT`, jamais dans le dépôt.
+- Les règles Firestore (`firestore.rules`) limitent chaque utilisateur à `users/{uid}` et à ses sous-collections connues.
 
 ### 9.2 Devises supportées
 
-FCFA (XOF/XAF), EUR, USD sont confirmés dans le socle intangible (§2). GBP apparaissait uniquement dans la section Paramètres de la spec initiale sans justification — à confirmer explicitement avant de l'ajouter à `formatCurrency` et aux sélecteurs, ou à retirer si ce n'est pas un besoin réel identifié.
+Seules FCFA (XOF/XAF) et EUR sont supportées. USD et GBP ne sont pas retenus (décision du 26/11/2026) : ils ne correspondent pas à un besoin identifié du public visé.
 
 ### 9.3 Export & portabilité (inchangé)
 
-Export JSON complet, CSV des transactions, rapport PDF.
+Export JSON complet (préférences, catégories, dépenses, revenus, transferts, charges fixes), CSV des transactions, rapport PDF par période budgétaire.
 
 > **À préciser plus tard** : comment le PDF gère une transaction ajoutée rétroactivement dans une période déjà exportée (§3.2ter). Piste de départ : le PDF reflète l'état des données au moment de la génération, avec une mention explicite de la date d'export — pas de régénération automatique. Le format exact (recalcul à la demande ou export figé définitivement) reste à trancher.
 
@@ -388,8 +395,8 @@ Pas de section "Masterplan Rank #1" dans la roadmap produit.
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ PHASE 3 : PARAMÈTRES, RGPD & CHATBOT                                        │
 ├─────────────────────────────────────────────────────────────────────────────┤
-│ 1. Cloud Function de suppression en cascade (§9.1).                        │
-│ 2. Confirmation du support GBP ou retrait (§9.2).                          │
+│ 1. Suppression en cascade côté serveur via api/account (§9.1).             │
+│ 2. Devises : FCFA et EUR uniquement (§9.2).                                │
 │ 3. Fonction de simulation isolée pour le chatbot (§10).                    │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ PHASE 4 : MODULES & SEO RÉALISTE                                            │
