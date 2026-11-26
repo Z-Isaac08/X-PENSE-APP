@@ -148,3 +148,37 @@ describe('local dates and ledger start', () => {
     expect(isInLedger(new Date(2020, 0, 1).toISOString(), undefined)).toBe(true);
   });
 });
+
+describe('daylight saving time (Brest, Paris…)', () => {
+  const inParis = process.env.TEST_TZ === 'Europe/Paris';
+
+  it.runIf(inParis)('the suite really runs with DST (setup check)', () => {
+    // 25 Oct 2026: clocks go back one hour in France
+    expect(new Date(2026, 9, 24, 12).getTimezoneOffset()).toBe(-120);
+    expect(new Date(2026, 9, 26, 12).getTimezoneOffset()).toBe(-60);
+  });
+
+  it('a period spanning the October change has the right day counts', () => {
+    // Period 5 Oct - 4 Nov 2026 contains the 25 Oct change (25-hour day)
+    const before = getCurrentPeriod(5, d(2026, 10, 24));
+    const after = getCurrentPeriod(5, d(2026, 10, 26));
+    expect(before.daysTotal).toBe(31);
+    expect(before.daysElapsed).toBe(20);
+    expect(after.daysElapsed).toBe(22);
+    expect(after.daysRemaining).toBe(10);
+  });
+
+  it('a period spanning the March change has the right day counts', () => {
+    // 29 Mar 2026: clocks go forward (23-hour day)
+    const p = getCurrentPeriod(25, d(2026, 3, 30));
+    expect(p.start).toEqual(d(2026, 3, 25));
+    expect(p.daysElapsed).toBe(6);
+    expect(p.daysTotal).toBe(31);
+  });
+
+  it('an expense at 00:30 on the night of the change stays on its day', () => {
+    const p = getCurrentPeriod(1, d(2026, 10, 12));
+    expect(getDayIndexInPeriod(new Date(2026, 9, 25, 0, 30), p)).toBe(25);
+    expect(getDayIndexInPeriod(new Date(2026, 9, 25, 23, 30), p)).toBe(25);
+  });
+});

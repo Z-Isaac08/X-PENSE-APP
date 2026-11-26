@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:timezones": "node scripts/test-timezones.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
