@@ -1,7 +1,9 @@
 import { useBudgetStore } from '../../stores/budgetStore';
 import { useDashboardStore } from '../../stores/dashboardStore';
 import { useExpenseStore } from '../../stores/expenseStore';
+import { useFixedChargeStore } from '../../stores/fixedChargeStore';
 import { useIncomeStore } from '../../stores/incomeStore';
+import { usePreferencesStore } from '../../stores/preferencesStore';
 import { useTransferStore } from '../../stores/transferStore';
 import type {
   Alert,
@@ -14,6 +16,14 @@ import type {
   TrendAnalysis,
 } from '../../types/agent';
 import { formatCurrency } from '../../utils';
+import { calculateLivingAllowance } from '../../utils/livingAllowanceCalculator';
+import {
+  filterByPeriod,
+  formatPeriodLabel,
+  getCurrentPeriod,
+  getPeriodAt,
+  type PeriodType,
+} from '../../utils/period';
 
 /**
  * Construit le contexte financier complet pour l'agent IA
@@ -26,10 +36,11 @@ export const buildFinancialContext = async (): Promise<FinancialContext> => {
   const dashboardStore = useDashboardStore.getState();
 
   const currentDate = new Date();
-  const currentMonth = currentDate.getMonth();
-  const currentYear = currentDate.getFullYear();
-  const dayOfMonth = currentDate.getDate();
-  const totalDaysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const { fiscalMonthStart, initialBalance, ledgerStartDate } = usePreferencesStore.getState();
+  const startDay = fiscalMonthStart || 1;
+  const period = getCurrentPeriod(startDay, currentDate);
+  const dayOfMonth = period.daysElapsed;
+  const totalDaysInMonth = period.daysTotal;
 
   // Récupérer les données
   const budgets = budgetStore.budgets;
@@ -38,10 +49,20 @@ export const buildFinancialContext = async (): Promise<FinancialContext> => {
 
   // Construire les résumés
   const budgetSummaries = buildBudgetSummaries(budgets, expenses, transferStore, dashboardStore);
-  const expenseSummary = buildExpenseSummary(expenses, budgets, currentMonth, currentYear);
-  const incomeSummary = buildIncomeSummary(incomes, budgets, currentMonth, currentYear);
-  const balance = incomeSummary.total - expenseSummary.total;
-  const historical = buildHistoricalData(expenses, incomes, budgets, currentMonth, currentYear);
+  const expenseSummary = buildExpenseSummary(expenses, budgets, period);
+  const incomeSummary = buildIncomeSummary(incomes, budgets, period);
+  // Même moteur que le Dashboard : le chatbot ne doit jamais annoncer un autre chiffre
+  const metrics = calculateLivingAllowance(
+    initialBalance || 0,
+    period,
+    incomes,
+    expenses,
+    transferStore.transfers,
+    useFixedChargeStore.getState().fixedCharges,
+    budgets,
+    ledgerStartDate
+  );
+  const historical = buildHistoricalData(expenses, incomes, budgets, startDay);
   const trends = buildTrendAnalysis(expenseSummary, historical);
   const alerts = buildAlerts(budgetSummaries, expenseSummary, dayOfMonth, totalDaysInMonth);
 
@@ -49,10 +70,14 @@ export const buildFinancialContext = async (): Promise<FinancialContext> => {
     currentDate: currentDate.toLocaleDateString('fr-FR'),
     dayOfMonth,
     totalDaysInMonth,
+    periodLabel: formatPeriodLabel(period),
+    daysRemaining: period.daysRemaining,
+    livingAllowance: metrics.livingAllowance,
+    dailyAllowance: metrics.dailyAllowance,
     budgets: budgetSummaries,
     currentMonthExpenses: expenseSummary,
     currentMonthIncomes: incomeSummary,
-    balance,
+    balance: metrics.livingAllowance,
     historical,
     trends,
     alerts,
@@ -68,21 +93,10 @@ const buildBudgetSummaries = (
   transferStore: ReturnType<typeof useTransferStore.getState>,
   dashboardStore: ReturnType<typeof useDashboardStore.getState>
 ): BudgetSummary[] => {
-  const currentMonth = new Date().getMonth();
-  const currentYear = new Date().getFullYear();
-
   return budgets.map(budget => {
-    // Tracking stays observational; capped limits use current-period spending.
-    const budgetExpenses = expenses.filter(
-      exp =>
-        exp.budget === budget.id &&
-        new Date(exp.date).getMonth() === currentMonth &&
-        new Date(exp.date).getFullYear() === currentYear
-    );
+    // Tracking and capped both read current-period spending (§3.2).
     const spent =
-      budget.type === 'tracking'
-        ? budgetExpenses.reduce((sum, exp) => sum + exp.amount, 0)
-        : budget.type === 'capped'
+      budget.type === 'tracking' || budget.type === 'capped'
           ? dashboardStore.getBudgetUsage(budget.id).spent
           : transferStore.getEnvelopeSpent(budget.id, expenses);
     const added =
@@ -124,13 +138,9 @@ const buildBudgetSummaries = (
 const buildExpenseSummary = (
   expenses: any[],
   budgets: any[],
-  month: number,
-  year: number
+  period: PeriodType
 ): ExpenseSummary => {
-  const monthExpenses = expenses.filter(exp => {
-    const expDate = new Date(exp.date);
-    return expDate.getMonth() === month && expDate.getFullYear() === year;
-  });
+  const monthExpenses = filterByPeriod(expenses, period);
 
   const total = monthExpenses.reduce((sum, exp) => sum + exp.amount, 0);
   const count = monthExpenses.length;
@@ -158,8 +168,8 @@ const buildExpenseSummary = (
       };
     });
 
-  const dayOfMonth = new Date().getDate();
-  const averagePerDay = dayOfMonth > 0 ? total / dayOfMonth : 0;
+  // Rythme actuel (§3.3) : dépenses de la période / jours écoulés
+  const averagePerDay = period.daysElapsed > 0 ? total / period.daysElapsed : 0;
 
   return {
     total,
@@ -176,13 +186,9 @@ const buildExpenseSummary = (
 const buildIncomeSummary = (
   incomes: any[],
   budgets: any[],
-  month: number,
-  year: number
+  period: PeriodType
 ): IncomeSummary => {
-  const monthIncomes = incomes.filter(inc => {
-    const incDate = new Date(inc.date);
-    return incDate.getMonth() === month && incDate.getFullYear() === year;
-  });
+  const monthIncomes = filterByPeriod(incomes, period);
 
   const total = monthIncomes.reduce((sum, inc) => sum + inc.amount, 0);
   const count = monthIncomes.length;
@@ -191,7 +197,7 @@ const buildIncomeSummary = (
   const bySources: Record<string, number> = {};
   monthIncomes.forEach(inc => {
     const budget = budgets.find(b => b.id === inc.budget);
-    const source = budget?.name || inc.name;
+    const source = inc.source || budget?.name || inc.name;
     bySources[source] = (bySources[source] || 0) + inc.amount;
   });
 
@@ -225,44 +231,15 @@ const buildHistoricalData = (
   expenses: any[],
   incomes: any[],
   budgets: any[],
-  currentMonth: number,
-  currentYear: number
+  startDay: number
 ): HistoricalData => {
   const months: MonthData[] = [];
-  const monthNames = [
-    'Janvier',
-    'Février',
-    'Mars',
-    'Avril',
-    'Mai',
-    'Juin',
-    'Juillet',
-    'Août',
-    'Septembre',
-    'Octobre',
-    'Novembre',
-    'Décembre',
-  ];
 
-  // Récupérer les 3 derniers mois (sans le mois en cours)
+  // Les 3 périodes budgétaires précédentes (sans la période en cours)
   for (let i = 1; i <= 3; i++) {
-    let month = currentMonth - i;
-    let year = currentYear;
-
-    if (month < 0) {
-      month += 12;
-      year -= 1;
-    }
-
-    const monthExpenses = expenses.filter(exp => {
-      const expDate = new Date(exp.date);
-      return expDate.getMonth() === month && expDate.getFullYear() === year;
-    });
-
-    const monthIncomes = incomes.filter(inc => {
-      const incDate = new Date(inc.date);
-      return incDate.getMonth() === month && incDate.getFullYear() === year;
-    });
+    const period = getPeriodAt(startDay, -i);
+    const monthExpenses = filterByPeriod(expenses, period);
+    const monthIncomes = filterByPeriod(incomes, period);
 
     const totalExpenses = monthExpenses.reduce((sum, exp) => sum + exp.amount, 0);
     const totalIncomes = monthIncomes.reduce((sum, inc) => sum + inc.amount, 0);
@@ -279,8 +256,8 @@ const buildHistoricalData = (
       Object.entries(byCategory).sort(([, a], [, b]) => b - a)[0]?.[0] || 'Aucune';
 
     months.unshift({
-      month: monthNames[month],
-      year,
+      month: formatPeriodLabel(period),
+      year: period.start.getFullYear(),
       expenses: totalExpenses,
       incomes: totalIncomes,
       balance: totalIncomes - totalExpenses,
@@ -333,7 +310,7 @@ const buildTrendAnalysis = (
     byCategory[cat] = {
       direction: 'stable' as const,
       percentage: 0,
-      comparison: `${formatCurrency(current)} ce mois`,
+      comparison: `${formatCurrency(current)} cette période`,
     };
   });
 
@@ -386,7 +363,7 @@ const buildAlerts = (
     alerts.push({
       type: 'warning',
       category: 'Général',
-      message: `Rythme de dépense élevé : vous êtes à ${Math.round(monthProgress * 100)}% du mois mais avez dépensé ${Math.round((expenses.total / totalBudget) * 100)}% de vos budgets`,
+      message: `Rythme de dépense élevé : vous êtes à ${Math.round(monthProgress * 100)}% de la période mais avez dépensé ${Math.round((expenses.total / totalBudget) * 100)}% de vos budgets`,
     });
   }
 

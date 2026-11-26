@@ -28,8 +28,12 @@ export interface Intent {
 
 export interface FinancialContext {
   currentDate: string;
-  dayOfMonth: number;
-  totalDaysInMonth: number;
+  dayOfMonth: number; // jour dans la période budgétaire (1 = premier jour)
+  totalDaysInMonth: number; // nombre de jours de la période budgétaire
+  periodLabel: string;
+  daysRemaining: number; // aujourd'hui inclus
+  livingAllowance: number; // Reste à Vivre réel (grand livre, §3.1)
+  dailyAllowance: number; // budget quotidien recommandé
   budgets: BudgetSummary[];
   currentMonthExpenses: ExpenseSummary;
   currentMonthIncomes: IncomeSummary;

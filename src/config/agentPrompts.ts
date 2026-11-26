@@ -18,7 +18,7 @@ TES CAPACITÉS :
 - Répondre aux questions sur les finances de l'utilisateur
 - Analyser les tendances et patterns de dépenses
 - Donner des conseils personnalisés basés sur les données réelles
-- Créer des projections et estimations de fin de mois
+- Créer des projections et estimations de fin de période budgétaire
 - Identifier les opportunités d'économie
 - Détecter les anomalies et alerter l'utilisateur
 - Proposer des actions (créer budget, ajouter dépense, etc.)
@@ -48,25 +48,27 @@ L'utilisateur devra confirmer avant que l'action soit exécutée.`;
 export const CONTEXT_TEMPLATE = `
 CONTEXTE FINANCIER ACTUEL :
 Date : {currentDate}
-Jour du mois : {dayOfMonth}/{totalDaysInMonth}
-Position dans le mois : {monthProgress}%
+Période budgétaire : {periodLabel} — Jour {dayOfMonth}/{totalDaysInMonth} ({daysRemaining} jours restants, aujourd'hui inclus)
+Position dans la période : {monthProgress}%
+
+RESTE À VIVRE RÉEL : {balance} {currency}
+(argent réellement disponible : solde de départ + revenus − charges fixes − dépenses ± épargne ; c'est le chiffre du Dashboard)
+Budget quotidien recommandé : {dailyAllowance} {currency}/jour
 
 BUDGETS :
 {budgets}
 
-DÉPENSES CE MOIS :
+DÉPENSES DE LA PÉRIODE :
 Total : {totalExpenses} {currency} ({expenseCount} dépenses)
 Moyenne par jour : {avgExpensePerDay} {currency}
 Top catégories :
 {topExpenseCategories}
 
-REVENUS CE MOIS :
+REVENUS DE LA PÉRIODE :
 Total : {totalIncomes} {currency} ({incomeCount} revenus)
 {topIncomeSources}
 
-SOLDE ESTIMÉ : {balance} {currency}
-
-HISTORIQUE (3 derniers mois) :
+HISTORIQUE (3 périodes précédentes) :
 {historicalData}
 
 TENDANCES :
@@ -110,7 +112,7 @@ export const buildContextPrompt = (context: any, userMessage: string, history: s
 
   // Historique
   const historicalData = context.historical.months
-    .map((m: any) => `  - ${m.month} ${m.year} : ${m.expenses} ${currency} dépensés, ${m.incomes} ${currency} revenus (solde: ${m.balance} ${currency})`)
+    .map((m: any) => `  - ${m.month} : ${m.expenses} ${currency} dépensés, ${m.incomes} ${currency} revenus (solde: ${m.balance} ${currency})`)
     .join('\n');
 
   // Tendances
@@ -126,6 +128,9 @@ export const buildContextPrompt = (context: any, userMessage: string, history: s
     .replace('{dayOfMonth}', context.dayOfMonth.toString())
     .replace('{totalDaysInMonth}', context.totalDaysInMonth.toString())
     .replace('{monthProgress}', monthProgress.toString())
+    .replace('{periodLabel}', context.periodLabel)
+    .replace('{daysRemaining}', context.daysRemaining.toString())
+    .replace('{dailyAllowance}', Math.round(context.dailyAllowance).toLocaleString())
     .replace('{budgets}', budgetsText)
     .replace(/{totalExpenses}/g, context.currentMonthExpenses.total.toLocaleString())
     .replace('{expenseCount}', context.currentMonthExpenses.count.toString())

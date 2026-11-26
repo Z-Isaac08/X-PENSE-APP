@@ -9,15 +9,14 @@ import {
   YAxis,
 } from 'recharts';
 import { useDashboardStore } from '../../../stores/dashboardStore';
-import { formatCurrency, getCurrentMonth } from '../../../utils';
+import { formatCurrency } from '../../../utils';
+import { formatPeriodLabel } from '../../../utils/period';
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
       <div className="bg-white dark:bg-gray-800 p-3 border rounded-lg shadow-lg">
-        <p className="font-semibold">
-          {label} {new Date().toLocaleString('fr-FR', { month: 'long' })}
-        </p>
+        <p className="font-semibold">{label}</p>
         <p className="text-sm text-[#3170dd]">Dépensé : {formatCurrency(payload[0].value)}</p>
       </div>
     );
@@ -26,14 +25,9 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 const DailySpendingChart = () => {
-  const { getDailyExpenses } = useDashboardStore();
+  const { getDailyExpenses, getCurrentUserPeriod } = useDashboardStore();
   const dailyData = getDailyExpenses();
-  const { month, year } = getCurrentMonth();
-
-  const monthName = new Date(year, month, 1).toLocaleString('fr-FR', {
-    month: 'long',
-    year: 'numeric',
-  });
+  const monthName = formatPeriodLabel(getCurrentUserPeriod());
 
   return (
     <div className="w-full">
@@ -44,14 +38,14 @@ const DailySpendingChart = () => {
           <div className="mb-4">
             <Calendar size={48} strokeWidth={1.5} />
           </div>
-          <p className="font-medium">Aucune donnée ce mois-ci</p>
+          <p className="font-medium">Aucune donnée sur cette période</p>
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={350}>
           <LineChart data={dailyData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
             <XAxis
-              dataKey="day"
+              dataKey="label"
               tick={{ fontSize: 12 }}
               tickLine={{ stroke: '#9ca3af' }}
               interval={2} // Show every 3rd day to avoid clutter

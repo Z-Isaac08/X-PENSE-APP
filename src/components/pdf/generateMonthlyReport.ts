@@ -1,9 +1,33 @@
 import jsPDF from "jspdf";
 import autoTable, { type Styles } from "jspdf-autotable";
 import logoImage from "../../assets/logo.png";
-import { type ExpenseInterface } from "../../stores/expenseStore";
-import { type IncomeInterface } from "../../stores/incomeStore";
+import type { BudgetInterface } from "../../stores/budgetStore";
+import type { ExpenseInterface } from "../../stores/expenseStore";
+import type { FixedChargeInterface } from "../../stores/fixedChargeStore";
+import type { IncomeInterface } from "../../stores/incomeStore";
+import type { TransferInterface } from "../../stores/transferStore";
 import { formatCurrency } from "../../utils";
+import {
+  calculateLivingAllowance,
+  getNextFixedChargeDueDate,
+} from "../../utils/livingAllowanceCalculator";
+import {
+  filterByPeriod,
+  formatPeriodLabel,
+  getPeriodKey,
+  type PeriodType,
+} from "../../utils/period";
+
+export interface PeriodReportInput {
+  period: PeriodType;
+  expenses: ExpenseInterface[];
+  incomes: IncomeInterface[];
+  transfers: TransferInterface[];
+  fixedCharges: FixedChargeInterface[];
+  budgets: BudgetInterface[];
+  initialBalance: number;
+  ledgerStartDate?: string;
+}
 
 // Refined color palette - more sophisticated and cohesive
 const COLORS = {
@@ -38,33 +62,68 @@ const loadImage = async (src: string): Promise<string> => {
   }
 };
 
-export const generateMonthlyReport = async (
-  expenses: ExpenseInterface[],
-  incomes: IncomeInterface[],
-  selectedMonth?: number,
-  selectedYear?: number,
-) => {
+/**
+ * Rapport PDF d'une période budgétaire (§3.2, §9.3).
+ * Il reflète l'état des données au moment de la génération : un ajout rétroactif
+ * ultérieur ne modifie pas un PDF déjà exporté.
+ */
+export const generateMonthlyReport = async ({
+  period,
+  expenses,
+  incomes,
+  transfers,
+  fixedCharges,
+  budgets,
+  initialBalance,
+  ledgerStartDate,
+}: PeriodReportInput) => {
   const now = new Date();
-  const month = selectedMonth !== undefined ? selectedMonth : now.getMonth();
-  const year = selectedYear !== undefined ? selectedYear : now.getFullYear();
-  const selectedDate = new Date(year, month, 1);
-  const monthName = selectedDate.toLocaleString("fr-FR", {
-    month: "long",
-    year: "numeric",
-  });
-  const monthNameCapitalized =
-    monthName.charAt(0).toUpperCase() + monthName.slice(1);
+  const monthNameCapitalized = `Période : ${formatPeriodLabel(period)}`;
 
   // Filter data
-  const currentMonthExpenses = expenses.filter((e) => {
-    const d = new Date(e.date);
-    return d.getMonth() === month && d.getFullYear() === year;
-  });
+  const currentMonthExpenses = filterByPeriod(expenses, period);
+  const currentMonthIncomes = filterByPeriod(incomes, period);
 
-  const currentMonthIncomes = incomes.filter((i) => {
-    const d = new Date(i.date);
-    return d.getMonth() === month && d.getFullYear() === year;
-  });
+  // Reste à Vivre réel en fin de période (ou à aujourd'hui pour la période en cours) :
+  // le grand livre jusqu'à cette date, avec le même moteur que le Dashboard.
+  const cutoff = period.end < now ? period.end : now;
+  const upTo = <T extends { date: string }>(items: T[]) =>
+    items.filter((item) => new Date(item.date) <= cutoff);
+  const { livingAllowance } = calculateLivingAllowance(
+    initialBalance,
+    period,
+    upTo(incomes),
+    upTo(expenses),
+    upTo(transfers),
+    fixedCharges,
+    budgets,
+    ledgerStartDate,
+  );
+  const livingAllowanceLabel =
+    period.end < now ? "Reste à Vivre (fin de période)" : "Reste à Vivre (aujourd'hui)";
+
+  // Charges fixes dues dans la période
+  const ledgerStart = ledgerStartDate ? new Date(ledgerStartDate) : null;
+  const fixedChargeRows = fixedCharges
+    .map((charge) => {
+      const anchors = [period.start, ledgerStart, charge.createdAt ? new Date(charge.createdAt) : null]
+        .filter((date): date is Date => date !== null && !Number.isNaN(date.getTime()));
+      const from = new Date(Math.max(...anchors.map((date) => date.getTime())));
+      const dueDate = getNextFixedChargeDueDate(charge.dueDay, from, period.end);
+      return dueDate ? { charge, dueDate } : null;
+    })
+    .filter((row): row is { charge: FixedChargeInterface; dueDate: Date } => row !== null);
+  const totalFixedCharges = fixedChargeRows.reduce((sum, row) => sum + row.charge.amount, 0);
+
+  // Mouvements d'épargne de la période
+  const savingsIds = new Set(budgets.filter((b) => b.type === "savings").map((b) => b.id));
+  const periodTransfers = filterByPeriod(transfers, period).filter((t) => savingsIds.has(t.budgetId));
+  const deposits = periodTransfers
+    .filter((t) => t.direction === "pot_to_envelope")
+    .reduce((sum, t) => sum + t.amount, 0);
+  const withdrawals = periodTransfers
+    .filter((t) => t.direction === "envelope_to_pot")
+    .reduce((sum, t) => sum + t.amount, 0);
 
   const totalExpenses = currentMonthExpenses.reduce(
     (sum, e) => sum + e.amount,
@@ -74,11 +133,12 @@ export const generateMonthlyReport = async (
     (sum, i) => sum + i.amount,
     0,
   );
-  const balance = totalIncomes - totalExpenses;
+  const balance = livingAllowance;
 
   const expenseByCategory: Record<string, number> = {};
   currentMonthExpenses.forEach((e) => {
-    expenseByCategory[e.name] = (expenseByCategory[e.name] || 0) + e.amount;
+    const category = budgets.find((b) => b.id === e.budget)?.name || "Sans catégorie";
+    expenseByCategory[category] = (expenseByCategory[category] || 0) + e.amount;
   });
 
   const incomeByCategory: Record<string, number> = {};
@@ -162,10 +222,12 @@ export const generateMonthlyReport = async (
   // Generation date on the right
   doc.setFontSize(8);
   doc.setTextColor(COLORS.white);
-  const generatedText = `Généré le ${now.toLocaleDateString("fr-FR", {
+  const generatedText = `Données au ${now.toLocaleString("fr-FR", {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   })}`;
   doc.text(generatedText, pageWidth - margin, 28, { align: "right" });
 
@@ -176,7 +238,7 @@ export const generateMonthlyReport = async (
   doc.setFontSize(12);
   doc.setTextColor(COLORS.text);
   doc.setFont("helvetica", "bold");
-  doc.text("Résumé du mois", margin, y);
+  doc.text("Résumé de la période", margin, y);
   y += 8;
 
   const cardWidth = (contentWidth - 8) / 3;
@@ -195,7 +257,7 @@ export const generateMonthlyReport = async (
       lightColor: COLORS.dangerLight,
     },
     {
-      label: "Solde",
+      label: livingAllowanceLabel,
       value: balance,
       color: balance >= 0 ? COLORS.success : COLORS.danger,
       lightColor: balance >= 0 ? COLORS.successLight : COLORS.dangerLight,
@@ -230,6 +292,44 @@ export const generateMonthlyReport = async (
   });
 
   y += cardHeight + 15;
+
+  // ========== FIXED CHARGES & SAVINGS ==========
+  y = checkPageBreak(y, 40);
+  doc.setFillColor(COLORS.primaryLight);
+  doc.roundedRect(margin, y, contentWidth, 10, 2, 2, "F");
+  doc.setFontSize(10);
+  doc.setTextColor(COLORS.primaryDark);
+  doc.setFont("helvetica", "bold");
+  doc.text("Charges fixes et épargne", margin + 4, y + 7);
+  y += 14;
+
+  const movementRows = [
+    ...fixedChargeRows.map(({ charge, dueDate }) => [
+      `Charge fixe · ${charge.name} (le ${dueDate.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })})`,
+      formatCurrency(-charge.amount),
+    ]),
+    ["Total charges fixes", formatCurrency(-totalFixedCharges)],
+    ["Versements vers l'épargne", formatCurrency(-deposits)],
+    ["Retraits de l'épargne", formatCurrency(withdrawals)],
+  ];
+
+  autoTable(doc, {
+    startY: y,
+    head: [["Mouvement", "Effet sur le Reste à Vivre"]],
+    body: movementRows,
+    styles: tableStyles,
+    headStyles,
+    columnStyles: {
+      0: { cellWidth: contentWidth * 0.65 },
+      1: { cellWidth: contentWidth * 0.35, halign: "right" },
+    },
+    alternateRowStyles: { fillColor: COLORS.background },
+    margin: { left: margin, right: margin },
+  });
+  y =
+    (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable
+      ?.finalY || y;
+  y += 12;
 
   // ========== EXPENSES TABLE ==========
   y = checkPageBreak(y, 40);
@@ -275,7 +375,7 @@ export const generateMonthlyReport = async (
     doc.setFontSize(9);
     doc.setTextColor(COLORS.textMuted);
     doc.setFont("helvetica", "italic");
-    doc.text("Aucune dépense enregistrée ce mois-ci", margin + 4, y + 5);
+    doc.text("Aucune dépense enregistrée sur cette période", margin + 4, y + 5);
     y += 12;
   }
 
@@ -290,7 +390,7 @@ export const generateMonthlyReport = async (
   doc.setFontSize(10);
   doc.setTextColor(COLORS.success);
   doc.setFont("helvetica", "bold");
-  doc.text("Revenus par catégorie", margin + 4, y + 7);
+  doc.text("Revenus par source", margin + 4, y + 7);
   y += 14;
 
   if (Object.keys(incomeByCategory).length > 0) {
@@ -300,7 +400,7 @@ export const generateMonthlyReport = async (
 
     autoTable(doc, {
       startY: y,
-      head: [["Catégorie", "Montant"]],
+      head: [["Source", "Montant"]],
       body: incomeData,
       styles: tableStyles,
       headStyles: {
@@ -322,7 +422,7 @@ export const generateMonthlyReport = async (
     doc.setFontSize(9);
     doc.setTextColor(COLORS.textMuted);
     doc.setFont("helvetica", "italic");
-    doc.text("Aucun revenu enregistré ce mois-ci", margin + 4, y + 5);
+    doc.text("Aucun revenu enregistré sur cette période", margin + 4, y + 5);
   }
 
   // ========== FOOTER ==========
@@ -334,6 +434,17 @@ export const generateMonthlyReport = async (
     doc.setDrawColor(COLORS.border);
     doc.setLineWidth(0.5);
     doc.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
+
+    // Export note (§9.3): the PDF is a snapshot, not regenerated afterwards
+    doc.setFontSize(7);
+    doc.setTextColor(COLORS.textMuted);
+    doc.setFont("helvetica", "normal");
+    doc.text(
+      `Ce rapport reflète vos données au ${now.toLocaleDateString("fr-FR")}. Une transaction ajoutée ensuite n'y figure pas.`,
+      pageWidth / 2,
+      pageHeight - 18,
+      { align: "center" },
+    );
 
     // Copyright
     doc.setFontSize(7);
@@ -352,5 +463,5 @@ export const generateMonthlyReport = async (
     });
   }
 
-  doc.save(`rapport-${monthName}.pdf`);
+  doc.save(`rapport-xpense-${getPeriodKey(period)}.pdf`);
 };

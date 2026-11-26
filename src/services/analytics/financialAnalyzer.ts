@@ -1,9 +1,16 @@
 import { useBudgetStore } from '../../stores/budgetStore';
 import { useExpenseStore } from '../../stores/expenseStore';
+import { useFixedChargeStore } from '../../stores/fixedChargeStore';
 import { useIncomeStore } from '../../stores/incomeStore';
+import { usePreferencesStore } from '../../stores/preferencesStore';
 import { useTransferStore } from '../../stores/transferStore';
 import type { Opportunity, Pattern, Prediction, TrendAnalysis } from '../../types/agent';
 import { formatCurrency } from '../../utils';
+import { calculateLivingAllowance } from '../../utils/livingAllowanceCalculator';
+import { filterByPeriod, getCurrentPeriod, getPeriodAt } from '../../utils/period';
+
+// Toutes les analyses raisonnent par période budgétaire de l'utilisateur (§3.2)
+const getStartDay = () => usePreferencesStore.getState().fiscalMonthStart || 1;
 
 /**
  * Calcule les tendances de dépenses sur plusieurs mois
@@ -14,40 +21,19 @@ export const calculateTrends = (months: number = 3): TrendAnalysis => {
   const expenses = expenseStore.expenses;
   const budgets = budgetStore.budgets;
 
-  const currentDate = new Date();
-  const currentMonth = currentDate.getMonth();
-  const currentYear = currentDate.getFullYear();
+  const startDay = getStartDay();
+  const previousPeriods = Array.from({ length: months }, (_, i) => getPeriodAt(startDay, -(i + 1)));
 
-  // Calculer les dépenses du mois en cours
-  const currentMonthExpenses = expenses.filter(exp => {
-    const expDate = new Date(exp.date);
-    return expDate.getMonth() === currentMonth && expDate.getFullYear() === currentYear;
-  });
+  // Dépenses de la période en cours
+  const currentMonthExpenses = filterByPeriod(expenses, getCurrentPeriod(startDay));
   const currentTotal = currentMonthExpenses.reduce((sum, exp) => sum + exp.amount, 0);
 
-  // Calculer la moyenne des mois précédents
-  let totalPreviousMonths = 0;
-  let countMonths = 0;
-
-  for (let i = 1; i <= months; i++) {
-    let month = currentMonth - i;
-    let year = currentYear;
-
-    if (month < 0) {
-      month += 12;
-      year -= 1;
-    }
-
-    const monthExpenses = expenses.filter(exp => {
-      const expDate = new Date(exp.date);
-      return expDate.getMonth() === month && expDate.getFullYear() === year;
-    });
-
-    totalPreviousMonths += monthExpenses.reduce((sum, exp) => sum + exp.amount, 0);
-    countMonths++;
-  }
-
-  const avgPrevious = countMonths > 0 ? totalPreviousMonths / countMonths : 0;
+  // Moyenne des périodes précédentes
+  const totalPreviousMonths = previousPeriods.reduce(
+    (sum, period) => sum + filterByPeriod(expenses, period).reduce((s, exp) => s + exp.amount, 0),
+    0
+  );
+  const avgPrevious = months > 0 ? totalPreviousMonths / months : 0;
 
   // Calculer la tendance globale
   let overall: 'increasing' | 'decreasing' | 'stable' = 'stable';
@@ -70,31 +56,14 @@ export const calculateTrends = (months: number = 3): TrendAnalysis => {
     const currentCategoryExpenses = currentMonthExpenses.filter(exp => exp.budget === budget.id);
     const currentCategoryTotal = currentCategoryExpenses.reduce((sum, exp) => sum + exp.amount, 0);
 
-    // Moyenne des mois précédents pour cette catégorie
-    let totalPreviousCat = 0;
-    let countCat = 0;
-
-    for (let i = 1; i <= months; i++) {
-      let month = currentMonth - i;
-      let year = currentYear;
-
-      if (month < 0) {
-        month += 12;
-        year -= 1;
-      }
-
-      const monthCatExpenses = expenses.filter(exp => {
-        const expDate = new Date(exp.date);
-        return (
-          exp.budget === budget.id && expDate.getMonth() === month && expDate.getFullYear() === year
-        );
-      });
-
-      totalPreviousCat += monthCatExpenses.reduce((sum, exp) => sum + exp.amount, 0);
-      countCat++;
-    }
-
-    const avgPreviousCat = countCat > 0 ? totalPreviousCat / countCat : 0;
+    // Moyenne des périodes précédentes pour cette catégorie
+    const budgetExpenses = expenses.filter(exp => exp.budget === budget.id);
+    const totalPreviousCat = previousPeriods.reduce(
+      (sum, period) =>
+        sum + filterByPeriod(budgetExpenses, period).reduce((s, exp) => s + exp.amount, 0),
+      0
+    );
+    const avgPreviousCat = months > 0 ? totalPreviousCat / months : 0;
     let catPercentage = 0;
     let direction: 'up' | 'down' | 'stable' = 'stable';
 
@@ -111,7 +80,7 @@ export const calculateTrends = (months: number = 3): TrendAnalysis => {
     byCategory[budget.name] = {
       direction,
       percentage: catPercentage,
-      comparison: `${formatCurrency(currentCategoryTotal)} ce mois vs ${formatCurrency(Math.round(avgPreviousCat))} en moyenne`,
+      comparison: `${formatCurrency(currentCategoryTotal)} cette période vs ${formatCurrency(Math.round(avgPreviousCat))} en moyenne`,
     };
   });
 
@@ -208,34 +177,16 @@ export const identifySavingsOpportunities = (): Opportunity[] => {
   const expenses = expenseStore.expenses;
 
   const opportunities: Opportunity[] = [];
-  const currentDate = new Date();
-  const currentMonth = currentDate.getMonth();
-  const currentYear = currentDate.getFullYear();
+  const startDay = getStartDay();
+  const last3Periods = [0, -1, -2].map(offset => getPeriodAt(startDay, offset));
 
   // Analyser chaque budget
   budgets.forEach(budget => {
-    // Calculer les dépenses des 3 derniers mois
-    const last3MonthsExpenses: number[] = [];
-
-    for (let i = 0; i < 3; i++) {
-      let month = currentMonth - i;
-      let year = currentYear;
-
-      if (month < 0) {
-        month += 12;
-        year -= 1;
-      }
-
-      const monthExpenses = expenses.filter(exp => {
-        const expDate = new Date(exp.date);
-        return (
-          exp.budget === budget.id && expDate.getMonth() === month && expDate.getFullYear() === year
-        );
-      });
-
-      const total = monthExpenses.reduce((sum, exp) => sum + exp.amount, 0);
-      last3MonthsExpenses.push(total);
-    }
+    // Dépenses des 3 dernières périodes (en cours incluse)
+    const budgetExpenses = expenses.filter(exp => exp.budget === budget.id);
+    const last3MonthsExpenses = last3Periods.map(period =>
+      filterByPeriod(budgetExpenses, period).reduce((sum, exp) => sum + exp.amount, 0)
+    );
 
     const avgSpending = last3MonthsExpenses.reduce((sum, a) => sum + a, 0) / 3;
 
@@ -248,7 +199,7 @@ export const identifySavingsOpportunities = (): Opportunity[] => {
         suggestedTarget,
         potentialSavings: avgSpending - suggestedTarget,
         confidence: 0.7,
-        reasoning: `Catégorie sans limite. En réduisant de 20%, vous économiseriez ${formatCurrency(avgSpending - suggestedTarget)}/mois`,
+        reasoning: `Catégorie sans limite. En réduisant de 20%, vous économiseriez ${formatCurrency(avgSpending - suggestedTarget)} par période`,
       });
     }
 
@@ -264,7 +215,7 @@ export const identifySavingsOpportunities = (): Opportunity[] => {
           suggestedTarget,
           potentialSavings: 0,
           confidence: 0.9,
-          reasoning: `Budget régulièrement dépassé (${exceedCount}/3 mois). Augmentez le plafond à ${formatCurrency(suggestedTarget)} ou réduisez vos dépenses`,
+          reasoning: `Budget régulièrement dépassé (${exceedCount}/3 périodes). Augmentez le plafond à ${formatCurrency(suggestedTarget)} ou réduisez vos dépenses`,
         });
       }
     }
@@ -288,7 +239,7 @@ export const identifySavingsOpportunities = (): Opportunity[] => {
           suggestedTarget: monthlyNeeded,
           potentialSavings: goal - netSaved,
           confidence: 0.8,
-          reasoning: `Épargne "${budget.name}" à ${Math.round(progress)}% de l'objectif. Épargnez ${formatCurrency(monthlyNeeded)}/mois pour atteindre ${formatCurrency(goal)} d'ici 3 mois`,
+          reasoning: `Épargne "${budget.name}" à ${Math.round(progress)}% de l'objectif. Épargnez ${formatCurrency(monthlyNeeded)} par période pour atteindre ${formatCurrency(goal)} en 3 périodes`,
         });
       }
     }
@@ -309,33 +260,32 @@ export const predictMonthEnd = (): Prediction => {
   const incomes = incomeStore.incomes;
   const budgets = budgetStore.budgets;
 
-  const currentDate = new Date();
-  const currentMonth = currentDate.getMonth();
-  const currentYear = currentDate.getFullYear();
-  const dayOfMonth = currentDate.getDate();
-  const totalDaysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const period = getCurrentPeriod(getStartDay());
+  const dayOfMonth = period.daysElapsed;
+  // Jours restants après aujourd'hui (le rythme du jour est déjà dans la moyenne)
+  const daysRemaining = period.daysRemaining - 1;
 
-  // Dépenses et revenus du mois en cours
-  const currentMonthExpenses = expenses.filter(exp => {
-    const expDate = new Date(exp.date);
-    return expDate.getMonth() === currentMonth && expDate.getFullYear() === currentYear;
-  });
-
-  const currentMonthIncomes = incomes.filter(inc => {
-    const incDate = new Date(inc.date);
-    return incDate.getMonth() === currentMonth && incDate.getFullYear() === currentYear;
-  });
-
+  // Dépenses de la période en cours
+  const currentMonthExpenses = filterByPeriod(expenses, period);
   const currentExpensesTotal = currentMonthExpenses.reduce((sum, exp) => sum + exp.amount, 0);
-  const currentIncomesTotal = currentMonthIncomes.reduce((sum, inc) => sum + inc.amount, 0);
 
-  // Calculer le rythme de dépense
+  // Rythme actuel (§3.3) projeté jusqu'à la fin de la période
   const dailyRate = dayOfMonth > 0 ? currentExpensesTotal / dayOfMonth : 0;
-  const daysRemaining = totalDaysInMonth - dayOfMonth;
   const estimatedEndOfMonthExpenses = currentExpensesTotal + dailyRate * daysRemaining;
 
-  // Revenus estimés (on suppose qu'ils ne changeront pas beaucoup)
-  const estimatedBalance = currentIncomesTotal - estimatedEndOfMonthExpenses;
+  // Solde estimé = Reste à Vivre réel (grand livre) − dépenses projetées d'ici la fin
+  const { initialBalance, ledgerStartDate } = usePreferencesStore.getState();
+  const { livingAllowance } = calculateLivingAllowance(
+    initialBalance || 0,
+    period,
+    incomes,
+    expenses,
+    useTransferStore.getState().transfers,
+    useFixedChargeStore.getState().fixedCharges,
+    budgets,
+    ledgerStartDate
+  );
+  const estimatedBalance = livingAllowance - dailyRate * daysRemaining;
 
   // Budgets à risque
   const budgetsAtRisk: string[] = [];
@@ -371,14 +321,14 @@ export const predictMonthEnd = (): Prediction => {
   });
 
   // Confiance basée sur la régularité des dépenses
-  const confidence = dayOfMonth > 15 ? 0.8 : 0.6;
+  const confidence = dayOfMonth > period.daysTotal / 2 ? 0.8 : 0.6;
 
   return {
     estimatedEndOfMonthExpenses: Math.round(estimatedEndOfMonthExpenses),
     estimatedBalance: Math.round(estimatedBalance),
     budgetsAtRisk,
     confidence,
-    projectedDate: new Date(currentYear, currentMonth + 1, 0),
+    projectedDate: period.end,
   };
 };
 

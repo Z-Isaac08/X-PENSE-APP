@@ -5,8 +5,13 @@ import CategorySpendingChart from '../components/dashboard/graphics/CategorySpen
 import DailySpendingChart from '../components/dashboard/graphics/DailySpendingChart';
 import MonthlyTrendsChart from '../components/dashboard/graphics/MonthlyTrendsChart';
 import { generateMonthlyReport } from '../components/pdf/generateMonthlyReport';
+import { useBudgetStore } from '../stores/budgetStore';
 import { useExpenseStore } from '../stores/expenseStore';
+import { useFixedChargeStore } from '../stores/fixedChargeStore';
 import { useIncomeStore } from '../stores/incomeStore';
+import { usePreferencesStore } from '../stores/preferencesStore';
+import { useTransferStore } from '../stores/transferStore';
+import { formatPeriodLabel, getPeriodAt } from '../utils/period';
 import PageWrapper from '../components/layout/PageWrapper';
 import { Button, GlassCard } from '../components/ui';
 import SEO from '../components/SEO';
@@ -14,27 +19,17 @@ import SEO from '../components/SEO';
 const DashboardPage = () => {
   const { incomes } = useIncomeStore();
   const { expenses } = useExpenseStore();
-  const now = new Date();
+  const { transfers } = useTransferStore();
+  const { fixedCharges } = useFixedChargeStore();
+  const { budgets } = useBudgetStore();
+  const { fiscalMonthStart, initialBalance, ledgerStartDate } = usePreferencesStore();
 
-  // State for PDF report month selection
-  const [selectedPdfMonth, setSelectedPdfMonth] = useState<number>(now.getMonth());
-  const [selectedPdfYear, setSelectedPdfYear] = useState<number>(now.getFullYear());
-
-  // Generate list of available months (last 12 months + current)
-  const getAvailableMonths = () => {
-    const months = [];
-    for (let i = 0; i <= 12; i++) {
-      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      months.push({
-        month: date.getMonth(),
-        year: date.getFullYear(),
-        label: date.toLocaleString('fr-FR', { month: 'long', year: 'numeric' }),
-      });
-    }
-    return months;
-  };
-
-  const availableMonths = getAvailableMonths();
+  // PDF report: the current budget period and the 12 before it (§3.2)
+  const [selectedPeriodOffset, setSelectedPeriodOffset] = useState(0);
+  const availablePeriods = Array.from({ length: 13 }, (_, i) => {
+    const period = getPeriodAt(fiscalMonthStart || 1, -i);
+    return { offset: -i, period, label: formatPeriodLabel(period) };
+  });
 
   return (
     <PageWrapper
@@ -43,16 +38,13 @@ const DashboardPage = () => {
       action={
         <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center w-full sm:w-auto">
           <select
-            value={`${selectedPdfYear}-${selectedPdfMonth}`}
-            onChange={e => {
-              const [year, month] = e.target.value.split('-');
-              setSelectedPdfYear(Number(year));
-              setSelectedPdfMonth(Number(month));
-            }}
+            aria-label="Période du rapport"
+            value={selectedPeriodOffset}
+            onChange={e => setSelectedPeriodOffset(Number(e.target.value))}
             className="h-10 px-4 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white/80 dark:bg-neutral-900 text-xs font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[#3170dd]/60 cursor-pointer transition-all"
           >
-            {availableMonths.map(({ month, year, label }) => (
-              <option key={`${year}-${month}`} value={`${year}-${month}`}>
+            {availablePeriods.map(({ offset, label }) => (
+              <option key={offset} value={offset}>
                 {label}
               </option>
             ))}
@@ -60,7 +52,18 @@ const DashboardPage = () => {
 
           <Button
             onClick={() => {
-              generateMonthlyReport(expenses, incomes, selectedPdfMonth, selectedPdfYear);
+              const selected =
+                availablePeriods.find(p => p.offset === selectedPeriodOffset) ?? availablePeriods[0];
+              generateMonthlyReport({
+                period: selected.period,
+                expenses,
+                incomes,
+                transfers,
+                fixedCharges,
+                budgets,
+                initialBalance: initialBalance || 0,
+                ledgerStartDate,
+              });
             }}
             className="gap-2 text-xs"
           >

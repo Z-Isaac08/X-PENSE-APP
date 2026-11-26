@@ -162,7 +162,7 @@ export const checkMonthlyTriggers = async (
     // Résumé catégories de suivi avec tendances (basé sur mois précédent)
     if (trackingBudgets.length > 0) {
       for (const budget of trackingBudgets) {
-        const trend = calculateTrackingTrend(budget.id, expenses, prevMonth, prevYear);
+        const trend = calculateTrackingTrend(budget.id, expenses, 1, new Date(prevYear, prevMonth, 15));
         if (trend.currentMonth > 0) {
           const trendText =
             trend.trend === 'up'

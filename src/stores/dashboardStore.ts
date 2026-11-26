@@ -1,9 +1,17 @@
 import { create } from 'zustand';
-import { getMonthLabel } from '../utils';
-import { getCurrentPeriod, isDateInPeriod, type PeriodType } from '../utils/period';
+import {
+  filterByPeriod,
+  formatPeriodShortLabel,
+  getCurrentPeriod,
+  getDayIndexInPeriod,
+  getPeriodForDate,
+  getPeriodKey,
+  getPreviousPeriod,
+  isDateInPeriod,
+  type PeriodType,
+} from '../utils/period';
 import { useBudgetStore, type BudgetInterface } from './budgetStore';
 import { useExpenseStore } from './expenseStore';
-import { useFixedChargeStore } from './fixedChargeStore';
 import { useIncomeStore } from './incomeStore';
 import { usePreferencesStore } from './preferencesStore';
 import { useTransferStore } from './transferStore';
@@ -11,7 +19,6 @@ import { useTransferStore } from './transferStore';
 export interface DashboardStore {
   getTotalExpenses: () => number;
   getTotalIncomes: () => number;
-  getBalance: () => number;
   getTopBudgets: () => BudgetInterface[];
   getTopExpensesCategories: () => { budget: string; total: number }[];
   getBudgetUsage: (budgetId: string) => {
@@ -47,15 +54,27 @@ export interface DashboardStore {
     incomes: { current: number; previous: number; change: number };
     balance: { current: number; previous: number; change: number };
   };
-  getDailyExpenses: () => { day: number; amount: number }[];
+  getDailyExpenses: () => { day: number; label: string; amount: number }[];
   getCurrentUserPeriod: () => PeriodType;
 }
 
+const getStartDay = () => usePreferencesStore.getState().fiscalMonthStart || 1;
+
+const summarize = (period: PeriodType) => {
+  const expenses = filterByPeriod(useExpenseStore.getState().expenses, period);
+  const incomes = filterByPeriod(useIncomeStore.getState().incomes, period);
+  const totalExpenses = expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
+  const totalIncomes = incomes.reduce((sum, i) => sum + (i.amount || 0), 0);
+  return {
+    expenses: totalExpenses,
+    incomes: totalIncomes,
+    balance: totalIncomes - totalExpenses,
+    transactions: expenses.length + incomes.length,
+  };
+};
+
 export const useDashboardStore = create<DashboardStore>(() => ({
-  getCurrentUserPeriod: () => {
-    const fiscalDay = usePreferencesStore.getState().fiscalMonthStart || 1;
-    return getCurrentPeriod(fiscalDay);
-  },
+  getCurrentUserPeriod: () => getCurrentPeriod(getStartDay()),
 
   getTotalExpenses: () => {
     const expenses = useExpenseStore.getState().expenses;
@@ -65,18 +84,6 @@ export const useDashboardStore = create<DashboardStore>(() => ({
   getTotalIncomes: () => {
     const incomes = useIncomeStore.getState().incomes;
     return incomes.reduce((sum, inc) => sum + (inc.amount || 0), 0);
-  },
-
-  getBalance: () => {
-    const incomes = useIncomeStore.getState().incomes;
-    const expenses = useExpenseStore.getState().expenses;
-    const fixedCharges = useFixedChargeStore.getState().fixedCharges;
-
-    const totalIncomes = incomes.reduce((sum, inc) => sum + (inc.amount || 0), 0);
-    const totalExpenses = expenses.reduce((sum, exp) => sum + (exp.amount || 0), 0);
-    const totalFixed = fixedCharges.reduce((sum, fc) => sum + (fc.amount || 0), 0);
-
-    return totalIncomes - totalExpenses - totalFixed;
   },
 
   getTopBudgets: () => {
@@ -153,35 +160,32 @@ export const useDashboardStore = create<DashboardStore>(() => ({
     return { spent, remaining, percentage };
   },
 
+  // Totaux par période budgétaire (pas par mois calendaire), dans l'ordre chronologique
   getMonthlyReport: () => {
-    const expenses = useExpenseStore.getState().expenses;
-    const incomes = useIncomeStore.getState().incomes;
+    const startDay = getStartDay();
+    const reportMap = new Map<
+      string,
+      { period: PeriodType; totalExpenses: number; totalIncomes: number }
+    >();
 
-    const reportMap: Record<string, { totalExpenses: number; totalIncomes: number }> = {};
+    const add = (date: string, field: 'totalExpenses' | 'totalIncomes', amount: number) => {
+      const period = getPeriodForDate(startDay, date);
+      const key = getPeriodKey(period);
+      const entry = reportMap.get(key) || { period, totalExpenses: 0, totalIncomes: 0 };
+      entry[field] += amount || 0;
+      reportMap.set(key, entry);
+    };
 
-    expenses.forEach(exp => {
-      const month = getMonthLabel(exp.date);
-      reportMap[month] = reportMap[month] || {
-        totalExpenses: 0,
-        totalIncomes: 0,
-      };
-      reportMap[month].totalExpenses += exp.amount || 0;
-    });
+    useExpenseStore.getState().expenses.forEach(exp => add(exp.date, 'totalExpenses', exp.amount));
+    useIncomeStore.getState().incomes.forEach(inc => add(inc.date, 'totalIncomes', inc.amount));
 
-    incomes.forEach(inc => {
-      const month = getMonthLabel(inc.date);
-      reportMap[month] = reportMap[month] || {
-        totalExpenses: 0,
-        totalIncomes: 0,
-      };
-      reportMap[month].totalIncomes += inc.amount || 0;
-    });
-
-    return Object.entries(reportMap).map(([month, { totalExpenses, totalIncomes }]) => ({
-      month,
-      totalExpenses,
-      totalIncomes,
-    }));
+    return [...reportMap.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, { period, totalExpenses, totalIncomes }]) => ({
+        month: formatPeriodShortLabel(period),
+        totalExpenses,
+        totalIncomes,
+      }));
   },
 
   getTotalTransactions: () => {
@@ -204,10 +208,11 @@ export const useDashboardStore = create<DashboardStore>(() => ({
     const expenses = useExpenseStore.getState().expenses;
     if (expenses.length === 0) return 0;
 
+    const startDay = getStartDay();
     const monthlyTotals: Record<string, number> = {};
     expenses.forEach(exp => {
-      const monthKey = getMonthLabel(exp.date);
-      monthlyTotals[monthKey] = (monthlyTotals[monthKey] || 0) + (exp.amount || 0);
+      const periodKey = getPeriodKey(getPeriodForDate(startDay, exp.date));
+      monthlyTotals[periodKey] = (monthlyTotals[periodKey] || 0) + (exp.amount || 0);
     });
 
     const months = Object.keys(monthlyTotals);
@@ -219,7 +224,11 @@ export const useDashboardStore = create<DashboardStore>(() => ({
 
   getBudgetUtilizationRate: () => {
     const budgets = useBudgetStore.getState().budgets;
-    const expenses = useExpenseStore.getState().expenses;
+    // Les plafonds valent pour la période en cours (§5.3)
+    const expenses = filterByPeriod(
+      useExpenseStore.getState().expenses,
+      getCurrentPeriod(getStartDay())
+    );
     const transfers = useTransferStore.getState().transfers;
 
     if (budgets.length === 0) return 0;
@@ -259,57 +268,9 @@ export const useDashboardStore = create<DashboardStore>(() => ({
     return ((current.expenses - previous.expenses) / previous.expenses) * 100;
   },
 
-  getCurrentMonthData: () => {
-    const fiscalDay = usePreferencesStore.getState().fiscalMonthStart || 1;
-    const currentPeriod = getCurrentPeriod(fiscalDay);
-    const expenses = useExpenseStore.getState().expenses;
-    const incomes = useIncomeStore.getState().incomes;
+  getCurrentMonthData: () => summarize(getCurrentPeriod(getStartDay())),
 
-    const currentPeriodExpenses = expenses.filter(e =>
-      isDateInPeriod(new Date(e.date), currentPeriod)
-    );
-    const currentPeriodIncomes = incomes.filter(i =>
-      isDateInPeriod(new Date(i.date), currentPeriod)
-    );
-
-    const totalExpenses = currentPeriodExpenses.reduce((sum, e) => sum + (e.amount || 0), 0);
-    const totalIncomes = currentPeriodIncomes.reduce((sum, i) => sum + (i.amount || 0), 0);
-
-    return {
-      expenses: totalExpenses,
-      incomes: totalIncomes,
-      balance: totalIncomes - totalExpenses,
-      transactions: currentPeriodExpenses.length + currentPeriodIncomes.length,
-    };
-  },
-
-  getPreviousMonthData: () => {
-    const fiscalDay = usePreferencesStore.getState().fiscalMonthStart || 1;
-    const now = new Date();
-    // Reference date un mois avant
-    const prevRefDate = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
-    const previousPeriod = getCurrentPeriod(fiscalDay, prevRefDate);
-
-    const expenses = useExpenseStore.getState().expenses;
-    const incomes = useIncomeStore.getState().incomes;
-
-    const previousPeriodExpenses = expenses.filter(e =>
-      isDateInPeriod(new Date(e.date), previousPeriod)
-    );
-    const previousPeriodIncomes = incomes.filter(i =>
-      isDateInPeriod(new Date(i.date), previousPeriod)
-    );
-
-    const totalExpenses = previousPeriodExpenses.reduce((sum, e) => sum + (e.amount || 0), 0);
-    const totalIncomes = previousPeriodIncomes.reduce((sum, i) => sum + (i.amount || 0), 0);
-
-    return {
-      expenses: totalExpenses,
-      incomes: totalIncomes,
-      balance: totalIncomes - totalExpenses,
-      transactions: previousPeriodExpenses.length + previousPeriodIncomes.length,
-    };
-  },
+  getPreviousMonthData: () => summarize(getPreviousPeriod(getStartDay())),
 
   getMonthlyComparison: (): {
     expenses: { current: number; previous: number; change: number };
@@ -344,24 +305,26 @@ export const useDashboardStore = create<DashboardStore>(() => ({
   },
 
   getDailyExpenses: () => {
-    const fiscalDay = usePreferencesStore.getState().fiscalMonthStart || 1;
-    const currentPeriod = getCurrentPeriod(fiscalDay);
+    const currentPeriod = getCurrentPeriod(getStartDay());
     const expenses = useExpenseStore.getState().expenses;
 
     const daysLimit = Math.max(1, currentPeriod.daysElapsed);
 
     // Initialiser le tableau pour les jours écoulés de la période
-    const dailyData = Array.from({ length: daysLimit }, (_, i) => ({
-      day: i + 1,
-      amount: 0,
-    }));
+    const dailyData = Array.from({ length: daysLimit }, (_, i) => {
+      const date = new Date(currentPeriod.start);
+      date.setDate(date.getDate() + i);
+      return {
+        day: i + 1,
+        label: date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
+        amount: 0,
+      };
+    });
 
     expenses.forEach(exp => {
       const expDate = new Date(exp.date);
       if (isDateInPeriod(expDate, currentPeriod)) {
-        const dayOffset =
-          Math.floor((expDate.getTime() - currentPeriod.start.getTime()) / (1000 * 60 * 60 * 24)) +
-          1;
+        const dayOffset = getDayIndexInPeriod(expDate, currentPeriod);
         if (dayOffset >= 1 && dayOffset <= daysLimit && dailyData[dayOffset - 1]) {
           dailyData[dayOffset - 1].amount += exp.amount || 0;
         }

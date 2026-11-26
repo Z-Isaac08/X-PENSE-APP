@@ -1,14 +1,22 @@
-import { type ExpenseInterface } from '../stores/expenseStore';
+import type { ExpenseInterface } from '../stores/expenseStore';
+import { filterByPeriod, getPeriodAt, type PeriodType } from './period';
+
+const totalFor = (budgetId: string, expenses: ExpenseInterface[], period: PeriodType) =>
+  filterByPeriod(
+    expenses.filter(e => e.budget === budgetId),
+    period
+  ).reduce((sum, e) => sum + (e.amount || 0), 0);
 
 /**
- * Calcule la tendance mensuelle pour une catégorie de suivi
- * Compare le mois actuel avec les 3 derniers mois
+ * Tendance d'une catégorie de suivi, par période budgétaire (§3.2) :
+ * la période analysée (celle qui contient `referenceDate`) comparée à la précédente
+ * et à la moyenne des 3 périodes précédentes.
  */
 export const calculateTrackingTrend = (
   budgetId: string,
   expenses: ExpenseInterface[],
-  targetMonth?: number,
-  targetYear?: number
+  startDay: number,
+  referenceDate: Date = new Date()
 ): {
   currentMonth: number;
   previousMonth: number;
@@ -16,54 +24,13 @@ export const calculateTrackingTrend = (
   variation: number;
   trend: 'up' | 'down' | 'stable';
 } => {
-  const now = new Date();
-  const monthToAnalyze = targetMonth !== undefined ? targetMonth : now.getMonth();
-  const yearToAnalyze = targetYear !== undefined ? targetYear : now.getFullYear();
+  const currentTotal = totalFor(budgetId, expenses, getPeriodAt(startDay, 0, referenceDate));
+  const previousTotals = [-1, -2, -3].map(offset =>
+    totalFor(budgetId, expenses, getPeriodAt(startDay, offset, referenceDate))
+  );
+  const previousTotal = previousTotals[0];
+  const average3Months = previousTotals.reduce((sum, v) => sum + v, 0) / previousTotals.length;
 
-  // Mois analysé (actuel au moment du calcul)
-  const currentMonthExpenses = expenses.filter(e => {
-    const d = new Date(e.date);
-    return (
-      e.budget === budgetId && d.getMonth() === monthToAnalyze && d.getFullYear() === yearToAnalyze
-    );
-  });
-  const currentTotal = currentMonthExpenses.reduce((sum, e) => sum + e.amount, 0);
-
-  // Mois précédent l'analyse
-  const previousMonth = monthToAnalyze === 0 ? 11 : monthToAnalyze - 1;
-  const previousYear = monthToAnalyze === 0 ? yearToAnalyze - 1 : yearToAnalyze;
-  const previousMonthExpenses = expenses.filter(e => {
-    const d = new Date(e.date);
-    return (
-      e.budget === budgetId && d.getMonth() === previousMonth && d.getFullYear() === previousYear
-    );
-  });
-  const previousTotal = previousMonthExpenses.reduce((sum, e) => sum + e.amount, 0);
-
-  // Moyenne des 3 derniers mois
-  const last3Months: number[] = [];
-  for (let i = 1; i <= 3; i++) {
-    let targetM = monthToAnalyze - i;
-    let targetY = yearToAnalyze;
-
-    while (targetM < 0) {
-      targetM += 12;
-      targetY -= 1;
-    }
-
-    const monthExpenses = expenses.filter(e => {
-      const d = new Date(e.date);
-      return e.budget === budgetId && d.getMonth() === targetM && d.getFullYear() === targetY;
-    });
-    last3Months.push(monthExpenses.reduce((sum, e) => sum + e.amount, 0));
-  }
-
-  const average3Months =
-    last3Months.length > 0
-      ? last3Months.reduce((sum, val) => sum + val, 0) / last3Months.length
-      : 0;
-
-  // Calcul de la variation
   const variation =
     previousTotal > 0
       ? ((currentTotal - previousTotal) / previousTotal) * 100
@@ -71,15 +38,8 @@ export const calculateTrackingTrend = (
         ? 100
         : 0;
 
-  // Déterminer la tendance
-  let trend: 'up' | 'down' | 'stable' = 'stable';
-  if (Math.abs(variation) < 10) {
-    trend = 'stable';
-  } else if (variation > 0) {
-    trend = 'up';
-  } else {
-    trend = 'down';
-  }
+  const trend: 'up' | 'down' | 'stable' =
+    Math.abs(variation) < 10 ? 'stable' : variation > 0 ? 'up' : 'down';
 
   return {
     currentMonth: currentTotal,
@@ -88,17 +48,4 @@ export const calculateTrackingTrend = (
     variation,
     trend,
   };
-};
-
-/**
- * Formatte la variation en texte lisible
- */
-export const formatTrendText = (variation: number, trend: 'up' | 'down' | 'stable'): string => {
-  if (trend === 'stable') {
-    return '➡️ Stable';
-  } else if (trend === 'up') {
-    return `📈 +${Math.abs(Math.round(variation))}% vs mois dernier`;
-  } else {
-    return `📉 -${Math.abs(Math.round(variation))}% vs mois dernier`;
-  }
 };

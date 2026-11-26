@@ -119,3 +119,77 @@ export const getPeriodsBetween = (
 
   return periods;
 };
+
+/** Period that contains `date` (alias that reads better at call sites). */
+export const getPeriodForDate = (startDay: number, date: Date | string): PeriodType =>
+  getCurrentPeriod(startDay, new Date(date));
+
+/**
+ * Period `offset` steps away from the one containing `referenceDate`
+ * (0 = current, -1 = previous, -2 = the one before…). Safe on the 29th-31st.
+ */
+export const getPeriodAt = (
+  startDay: number,
+  offset: number,
+  referenceDate: Date = new Date()
+): PeriodType => {
+  let period = getCurrentPeriod(startDay, referenceDate);
+  for (let i = 0; i > offset; i--) {
+    const dayBefore = new Date(period.start);
+    dayBefore.setDate(dayBefore.getDate() - 1);
+    period = getCurrentPeriod(startDay, dayBefore);
+  }
+  for (let i = 0; i < offset; i++) {
+    const dayAfter = new Date(period.end);
+    dayAfter.setHours(0, 0, 0, 0);
+    dayAfter.setDate(dayAfter.getDate() + 1);
+    period = getCurrentPeriod(startDay, dayAfter);
+  }
+  return period;
+};
+
+export const getPreviousPeriod = (startDay: number, referenceDate: Date = new Date()) =>
+  getPeriodAt(startDay, -1, referenceDate);
+
+/** Stable identifier, e.g. "2026-09-05". */
+export const getPeriodKey = (period: PeriodType) => {
+  const s = period.start;
+  return `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, '0')}-${String(s.getDate()).padStart(2, '0')}`;
+};
+
+/**
+ * Human label. A period starting on the 1st reads as its month ("Septembre 2026"),
+ * otherwise as a range ("5 sept. – 4 oct. 2026").
+ */
+export const formatPeriodLabel = (period: PeriodType, locale = 'fr-FR') => {
+  if (period.start.getDate() === 1) {
+    const label = period.start.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  }
+  const sameYear = period.start.getFullYear() === period.end.getFullYear();
+  const start = period.start.toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  });
+  const end = period.end.toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+  return `${start} – ${end}`;
+};
+
+/** 1-based day index of `date` inside `period` (1 = first day). */
+export const getDayIndexInPeriod = (date: Date, period: PeriodType) =>
+  calendarDaysBetween(period.start, date) + 1;
+
+/** Keep only items dated inside `period`. */
+export const filterByPeriod = <T extends { date: string }>(items: T[], period: PeriodType) =>
+  items.filter(item => isDateInPeriod(new Date(item.date), period));
+
+/** Compact label for chart axes: "sept. 26" (start on the 1st) or "5 sept." */
+export const formatPeriodShortLabel = (period: PeriodType, locale = 'fr-FR') =>
+  period.start.getDate() === 1
+    ? period.start.toLocaleDateString(locale, { month: 'short', year: '2-digit' })
+    : period.start.toLocaleDateString(locale, { day: 'numeric', month: 'short' });

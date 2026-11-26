@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { getCurrentPeriod, isDateInPeriod } from './period';
+import {
+  filterByPeriod,
+  formatPeriodLabel,
+  getCurrentPeriod,
+  getDayIndexInPeriod,
+  getPeriodAt,
+  getPeriodKey,
+  getPreviousPeriod,
+  isDateInPeriod,
+} from './period';
 
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day);
 
@@ -71,5 +80,35 @@ describe('isDateInPeriod', () => {
   it('excludes outside dates', () => {
     expect(isDateInPeriod(d(2026, 9, 4), p)).toBe(false);
     expect(isDateInPeriod(d(2026, 10, 5), p)).toBe(false);
+  });
+});
+
+describe('period navigation helpers', () => {
+  it('previous period is correct on the 31st', () => {
+    const prev = getPreviousPeriod(1, d(2026, 3, 31));
+    expect(prev.start).toEqual(d(2026, 2, 1));
+    expect(prev.end.getDate()).toBe(28);
+  });
+
+  it('getPeriodAt walks back and forth across years', () => {
+    const back = getPeriodAt(5, -3, d(2026, 2, 10));
+    expect(back.start).toEqual(d(2025, 11, 5));
+    const fwd = getPeriodAt(5, 2, d(2025, 12, 10));
+    expect(fwd.start).toEqual(d(2026, 2, 5));
+  });
+
+  it('keys and labels', () => {
+    const p = getCurrentPeriod(5, d(2026, 9, 12));
+    expect(getPeriodKey(p)).toBe('2026-09-05');
+    expect(formatPeriodLabel(getCurrentPeriod(1, d(2026, 9, 12)))).toBe('Septembre 2026');
+    expect(formatPeriodLabel(p)).toContain('5');
+  });
+
+  it('day index and filtering', () => {
+    const p = getCurrentPeriod(5, d(2026, 9, 12));
+    expect(getDayIndexInPeriod(d(2026, 9, 5), p)).toBe(1);
+    expect(getDayIndexInPeriod(new Date(2026, 9, 4, 23), p)).toBe(30);
+    const items = [{ date: d(2026, 9, 4).toISOString() }, { date: d(2026, 9, 6).toISOString() }];
+    expect(filterByPeriod(items, p)).toHaveLength(1);
   });
 });

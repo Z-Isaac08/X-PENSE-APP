@@ -13,7 +13,9 @@ import { Button, GlassCard, Tabs, TabsList, TabsTrigger } from '../components/ui
 import SEO from '../components/SEO';
 import { type NotificationInterface, useNotificationStore } from '../stores/notificationStore';
 import { useUserStore } from '../stores/userStore';
-import { getMonthLabel, isSameMonthAndYear, parseIsoDate } from '../utils';
+import { usePreferencesStore } from '../stores/preferencesStore';
+import { parseIsoDate } from '../utils';
+import { formatPeriodLabel, getPeriodAt, isDateInPeriod } from '../utils/period';
 
 const NotificationsPage = () => {
   const { user } = useUserStore();
@@ -26,10 +28,13 @@ const NotificationsPage = () => {
   } = useNotificationStore();
 
   const [activeTab, setActiveTab] = useState<string>('all');
-  const [selectedDate, setSelectedDate] = useState(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
-  });
+  // Navigation par période budgétaire (§3.2) : 0 = période en cours, -1 = précédente…
+  const { fiscalMonthStart } = usePreferencesStore();
+  const [periodOffset, setPeriodOffset] = useState(0);
+  const selectedPeriod = useMemo(
+    () => getPeriodAt(fiscalMonthStart || 1, periodOffset),
+    [fiscalMonthStart, periodOffset]
+  );
 
   const handleMarkAsRead = async (id: string) => {
     if (!user) return;
@@ -53,21 +58,17 @@ const NotificationsPage = () => {
     }
   };
 
-  const goToPreviousMonth = () => {
-    setSelectedDate(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
-  };
+  const goToPreviousMonth = () => setPeriodOffset(offset => offset - 1);
 
-  const goToNextMonth = () => {
-    setSelectedDate(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
-  };
+  const goToNextMonth = () => setPeriodOffset(offset => offset + 1);
 
   // Filtrer par mois sélectionné
   const monthNotifications = useMemo(() => {
     return notifications.filter(notif => {
       const notifDate = parseIsoDate(notif.date);
-      return isSameMonthAndYear(notifDate, selectedDate);
+      return isDateInPeriod(notifDate, selectedPeriod);
     });
-  }, [notifications, selectedDate]);
+  }, [notifications, selectedPeriod]);
 
   // Filtrer selon l'onglet actif et la catégorie
   const filteredNotifications = useMemo(() => {
@@ -139,7 +140,7 @@ const NotificationsPage = () => {
     return groups;
   }, [filteredNotifications]);
 
-  const monthLabel = getMonthLabel(selectedDate);
+  const monthLabel = formatPeriodLabel(selectedPeriod);
   const unreadMonthCount = monthNotifications.filter(n => !n.read).length;
 
   const tabItems = [
@@ -187,18 +188,19 @@ const NotificationsPage = () => {
       />
 
       <div className="space-y-6">
-        {/* Sélecteur de mois & Filtres Tabs */}
+        {/* Sélecteur de période & Filtres Tabs */}
         <GlassCard className="p-4 space-y-4 rounded-2xl">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-              Période : <span className="text-neutral-900 dark:text-white capitalize font-black">{monthLabel}</span>
+              Période : <span className="text-neutral-900 dark:text-white font-black">{monthLabel}</span>
             </h2>
             <div className="flex items-center gap-1 bg-neutral-100 dark:bg-white/5 rounded-xl p-1 border border-neutral-200/60 dark:border-white/5">
               <button
                 type="button"
                 onClick={goToPreviousMonth}
                 className="p-1.5 hover:bg-white dark:hover:bg-neutral-800 rounded-lg transition-all cursor-pointer"
-                title="Mois précédent"
+                title="Période précédente"
+                aria-label="Période précédente"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -206,7 +208,8 @@ const NotificationsPage = () => {
                 type="button"
                 onClick={goToNextMonth}
                 className="p-1.5 hover:bg-white dark:hover:bg-neutral-800 rounded-lg transition-all cursor-pointer"
-                title="Mois suivant"
+                title="Période suivante"
+                aria-label="Période suivante"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
