@@ -42,7 +42,7 @@ Règles associées :
 
 Avant d'écrire un composant :
 
-1. Lire `globals.css` (ou le fichier de tokens) : couleurs, rayons, polices, utilitaires.
+1. Lire `src/index.css` (le fichier de tokens) : couleurs, rayons, polices, utilitaires.
 2. Lire 1 ou 2 composants existants proches de la demande, pour reprendre leurs conventions (structure, espacements, animations, gestion i18n).
 3. Vérifier `components/ui/` : **réutiliser** un composant shadcn existant avant d'en créer un.
 4. Décider ensuite, pas avant.
@@ -53,7 +53,7 @@ Avant d'écrire un composant :
 
 - **Uniquement des classes sémantiques** liées aux tokens : `bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, `text-primary`, `ring-ring`, etc.
 - **Interdit :** valeurs arbitraires (`text-[#3170dd]`), couleurs brutes de la palette Tailwind pour porter la marque (`bg-blue-500`, `text-indigo-600`), `oklch()` ou `hsl()` écrits dans un composant.
-- **Besoin d'une nouvelle couleur** (statut, catégorie récurrente) : l'ajouter **une seule fois** comme token (variable CSS dans `:root` **et** `.dark`, puis `--color-*` dans `@theme inline`), puis l'utiliser par son nom. Un changement de teinte ne doit jamais demander un rechercher-remplacer dans le code.
+- **Besoin d'une nouvelle couleur** (statut, catégorie récurrente) : l'ajouter **une seule fois** comme token (variable CSS dans `:root` **et** `[data-theme='dark']`, puis `--color-*` dans `@theme inline`), puis l'utiliser par son nom. Un changement de teinte ne doit jamais demander un rechercher-remplacer dans le code.
 - **Couleurs sémantiques/catégorielles** (ex. type de parcours, statut) : un token par catégorie, avec une variante valide dans les deux thèmes. Elles portent une information récurrente : c'est leur justification.
 - **Rôle de l'accent :** `primary` marque l'action principale, l'élément actif, les liens et les repères de hiérarchie. Il ne sert pas de décor sur chaque élément d'une liste.
 - **Les deux thèmes sont obligatoires :** chaque couleur, chaque état (hover, focus, actif, désactivé) doit être lisible en clair **et** en sombre. Vérifier le contraste en s'appuyant sur les tokens existants, qui sont censés le garantir.
@@ -136,7 +136,7 @@ Pour des conteneurs arrondis imbriqués : `rayon externe = rayon interne + paddi
 
 ### Internationalisation
 
-- Aucun texte visible en dur : tout passe par les clés next-intl, avec `fr` et `en` ajoutés ensemble.
+- Aucun texte visible en dur : tout passe par les clés react-i18next, avec `fr` et `en` ajoutés ensemble.
 - Prévoir des textes plus longs (le français dépasse souvent l'anglais de 20 à 30 %) : pas de largeur fixe sur les labels.
 
 ---
@@ -165,7 +165,7 @@ Pour des conteneurs arrondis imbriqués : `rayon externe = rayon interne + paddi
 - [ ] Hiérarchie de titres respectée.
 - [ ] Espacements sur la grille 4/8px ; rayons concentriques.
 - [ ] Aucun emoji utilisé comme icône fonctionnelle.
-- [ ] Texte d'interface factuel, passé par next-intl, `fr` et `en` renseignés.
+- [ ] Texte d'interface factuel, passé par react-i18next, `fr` et `en` renseignés.
 - [ ] `prefers-reduced-motion` respecté pour toute animation non essentielle.
 - [ ] Composants existants réutilisés plutôt que dupliqués.
 
