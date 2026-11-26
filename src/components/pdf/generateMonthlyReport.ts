@@ -109,7 +109,9 @@ export const generateMonthlyReport = async ({
       const anchors = [period.start, ledgerStart, charge.createdAt ? new Date(charge.createdAt) : null]
         .filter((date): date is Date => date !== null && !Number.isNaN(date.getTime()));
       const from = new Date(Math.max(...anchors.map((date) => date.getTime())));
-      const dueDate = getNextFixedChargeDueDate(charge.dueDay, from, period.end);
+      const endedAt = charge.endedAt ? new Date(charge.endedAt) : null;
+      const until = endedAt && endedAt < period.end ? endedAt : period.end;
+      const dueDate = getNextFixedChargeDueDate(charge.dueDay, from, until);
       return dueDate ? { charge, dueDate } : null;
     })
     .filter((row): row is { charge: FixedChargeInterface; dueDate: Date } => row !== null);

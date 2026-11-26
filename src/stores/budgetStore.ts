@@ -9,8 +9,8 @@ export interface BudgetInterface {
   type: BudgetType;
   amount?: number; // Plafond de dépense ou cible d'épargne
   createdAt?: string;
+  /** @deprecated Ancien marquage « charge fixe » d'un budget plafonné (avant la V2, §4). */
   isFixedCharge?: boolean;
-  isMonthlyGoal?: boolean;
   iconName?: string;
   colorId?: string;
   colorHex?: string;

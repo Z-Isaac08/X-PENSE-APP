@@ -114,6 +114,21 @@ describe('calculateLivingAllowance — fixed charges', () => {
     expect(run({ charges: [charge(2)] }).livingAllowance).toBe(70000); // 2 Oct
   });
 
+  it('an ended charge keeps past due dates but stops afterwards', () => {
+    // Ledger started 6 Sept; ended 8 Sept, before the 10 Sept due date
+    const ended = { ...charge(10), endedAt: new Date(2026, 8, 8).toISOString() };
+    expect(run({ charges: [ended] }).livingAllowance).toBe(100000);
+
+    // A charge started in July and ended today still counts the past months
+    const longRunning: FixedChargeInterface = {
+      ...charge(1),
+      createdAt: new Date(2026, 6, 1).toISOString(),
+      endedAt: new Date(2026, 8, 12).toISOString(),
+    };
+    const r = calculateLivingAllowance(100000, period, [], [], [], [longRunning], budgets);
+    expect(r.livingAllowance).toBe(100000 - 3 * 30000); // 1 July, 1 Aug, 1 Sept
+  });
+
   it('does not deduct a due date already passed before the ledger start', () => {
     // Due on the 5th: 5 Sept is before ledger start, 5 Oct is after period end
     expect(run({ charges: [charge(5)] }).livingAllowance).toBe(100000);

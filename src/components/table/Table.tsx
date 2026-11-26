@@ -8,6 +8,8 @@ import type { TransferInterface } from '../../stores/transferStore';
 import { useUserStore } from '../../stores/userStore';
 import { deleteExpenseWithLinks, deleteTransferWithLinks } from '../../services/ledgerActions';
 import { formatCurrency, formatDateDisplay } from '../../utils';
+import { usePreferencesStore } from '../../stores/preferencesStore';
+import { isAddedToPastPeriod } from '../../utils/period';
 import EditTransactionModal, { type TransactionType } from '../modals/EditTransactionModal';
 import { Badge, GlassCard } from '../ui';
 
@@ -31,6 +33,10 @@ const Table: React.FC<TableProps> = ({
   const { deleteIncome } = useIncomeStore();
   const { getBudgetById } = useBudgetStore();
   const { user } = useUserStore();
+  const { fiscalMonthStart } = usePreferencesStore();
+  const retroLabel = 'Ajouté à une période précédente';
+  const isRetro = (transaction: { date: string; createdAt?: string }) =>
+    isAddedToPastPeriod(fiscalMonthStart || 1, transaction);
 
   const [editingTransaction, setEditingTransaction] = useState<{
     transaction: ExpenseInterface | IncomeInterface;
@@ -160,6 +166,11 @@ const Table: React.FC<TableProps> = ({
                     <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
                       {formatDateDisplay(transaction.date)}
                     </span>
+                    {isRetro(transaction) && (
+                      <span className="block text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                        {retroLabel}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -326,9 +337,14 @@ const Table: React.FC<TableProps> = ({
 
                   <td className="py-4 px-6 text-xs text-neutral-500 dark:text-neutral-400">
                     <div className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5" />
+                      <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{formatDateDisplay(transaction.date)}</span>
                     </div>
+                    {isRetro(transaction) && (
+                      <span className="mt-1 block font-medium text-amber-700 dark:text-amber-400">
+                        {retroLabel}
+                      </span>
+                    )}
                   </td>
 
                   <td className="py-4 px-6 text-right font-bold tracking-tight text-base">

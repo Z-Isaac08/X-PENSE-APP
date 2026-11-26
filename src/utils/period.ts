@@ -193,3 +193,42 @@ export const formatPeriodShortLabel = (period: PeriodType, locale = 'fr-FR') =>
   period.start.getDate() === 1
     ? period.start.toLocaleDateString(locale, { month: 'short', year: '2-digit' })
     : period.start.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+
+/**
+ * Vrai si la transaction a été saisie après la fin de la période à laquelle elle appartient
+ * (§3.2ter). Les transactions sans date de saisie (anciennes) ne sont jamais signalées.
+ */
+export const isAddedToPastPeriod = (
+  startDay: number,
+  item: { date: string; createdAt?: string }
+) => {
+  if (!item.createdAt) return false;
+  const period = getPeriodForDate(startDay, item.date);
+  return new Date(item.createdAt) > period.end;
+};
+
+/**
+ * Une transaction fait partie du grand livre si elle est datée du jour de démarrage ou après
+ * (comparaison au jour près : une dépense saisie le jour de l'onboarding compte toujours).
+ */
+export const isInLedger = (date: string | Date, ledgerStartDate?: string) => {
+  if (!ledgerStartDate) return true;
+  const start = new Date(ledgerStartDate);
+  start.setHours(0, 0, 0, 0);
+  return new Date(date) >= start;
+};
+
+/** Date du jour au format AAAA-MM-JJ, en heure locale (toISOString() donnerait la date UTC). */
+export const todayInputValue = (now: Date = new Date()) =>
+  `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+/**
+ * Convertit la valeur d'un <input type="date"> en ISO, en heure locale.
+ * Aujourd'hui -> maintenant (l'ordre des saisies du jour est conservé) ; autre jour -> midi local,
+ * pour qu'aucun fuseau ne fasse basculer la transaction sur la veille ou le lendemain.
+ */
+export const dateInputToIso = (value: string, now: Date = new Date()) => {
+  if (value === todayInputValue(now)) return now.toISOString();
+  const [y, m, d] = value.split('-').map(Number);
+  return new Date(y, m - 1, d, 12).toISOString();
+};

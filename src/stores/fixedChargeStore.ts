@@ -10,6 +10,9 @@ export interface FixedChargeInterface {
   paidPeriods?: string[]; // Clés des périodes où la charge est payée (getPeriodKey)
   category?: string; // Catégorie d'affichage / rapport
   createdAt?: string;
+  // Date de clôture : les échéances passées restent dans le grand livre, plus aucune ensuite.
+  // Supprimer ou modifier le montant d'une charge ne doit jamais réécrire le passé.
+  endedAt?: string;
 }
 
 interface FixedChargeStore {
@@ -26,8 +29,13 @@ interface FixedChargeStore {
     charge: Partial<Omit<FixedChargeInterface, 'id'>>
   ) => Promise<void>;
   togglePaidStatus: (userId: string, chargeId: string, periodKey: string) => Promise<void>;
+  endFixedCharge: (userId: string, chargeId: string) => Promise<void>;
+  replaceFixedCharge: (
+    userId: string,
+    chargeId: string,
+    charge: Pick<FixedChargeInterface, 'name' | 'amount' | 'dueDay'>
+  ) => Promise<FixedChargeInterface>;
   deleteAllFixedCharges: (userId: string) => Promise<void>;
-  getTotalFixedCharges: () => number;
 }
 
 export const useFixedChargeStore = create<FixedChargeStore>((set, get) => ({
@@ -44,7 +52,10 @@ export const useFixedChargeStore = create<FixedChargeStore>((set, get) => ({
         createdAt: new Date().toISOString(),
       };
 
-      const docRef = await addDoc(chargesRef, dataToSave);
+      const docRef = await addDoc(
+        chargesRef,
+        Object.fromEntries(Object.entries(dataToSave).filter(([, v]) => v !== undefined))
+      );
       const newCharge: FixedChargeInterface = {
         ...dataToSave,
         id: docRef.id,
@@ -137,6 +148,25 @@ export const useFixedChargeStore = create<FixedChargeStore>((set, get) => ({
     }
   },
 
+  endFixedCharge: async (userId, chargeId) => {
+    const endedAt = new Date().toISOString();
+    await updateDoc(doc(db, 'users', userId, 'fixedCharges', chargeId), { endedAt });
+    set(state => ({
+      fixedCharges: state.fixedCharges.map(c => (c.id === chargeId ? { ...c, endedAt } : c)),
+    }));
+  },
+
+  // Nouveau montant ou nouveau jour : l'ancienne charge est clôturée, une nouvelle prend le relais
+  replaceFixedCharge: async (userId, chargeId, charge) => {
+    const previous = get().fixedCharges.find(c => c.id === chargeId);
+    await get().endFixedCharge(userId, chargeId);
+    return get().addFixedCharge(userId, {
+      ...charge,
+      category: previous?.category,
+      paidPeriods: previous?.paidPeriods ?? [],
+    });
+  },
+
   deleteAllFixedCharges: async userId => {
     try {
       const snapshot = await getDocs(collection(db, 'users', userId, 'fixedCharges'));
@@ -152,10 +182,9 @@ export const useFixedChargeStore = create<FixedChargeStore>((set, get) => ({
     }
   },
 
-  getTotalFixedCharges: () => {
-    return get().fixedCharges.reduce((sum, c) => sum + (c.amount || 0), 0);
-  },
 }));
 
 export const isFixedChargePaidForPeriod = (charge: FixedChargeInterface, periodKey: string) =>
   (charge.paidPeriods ?? []).includes(periodKey);
+
+export const isFixedChargeActive = (charge: FixedChargeInterface) => !charge.endedAt;

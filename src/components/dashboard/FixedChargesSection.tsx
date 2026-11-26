@@ -1,0 +1,312 @@
+import { CalendarClock, Check, Pencil, Plus, Trash2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { toast } from 'react-toastify';
+import {
+  isFixedChargeActive,
+  isFixedChargePaidForPeriod,
+  useFixedChargeStore,
+  type FixedChargeInterface,
+} from '../../stores/fixedChargeStore';
+import { usePreferencesStore } from '../../stores/preferencesStore';
+import { useUserStore } from '../../stores/userStore';
+import { cleanAmountInput, formatAmountInput, formatCurrency } from '../../utils';
+import { getNextFixedChargeDueDate } from '../../utils/livingAllowanceCalculator';
+import { getCurrentPeriod, getPeriodForDate, getPeriodKey } from '../../utils/period';
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  GlassCard,
+  Input,
+} from '../ui';
+
+/**
+ * Charges fixes au Dashboard, séparées des catégories (§4.2).
+ * Supprimer ou changer le montant ne réécrit jamais le passé (voir endFixedCharge).
+ */
+
+type FormState = { name: string; amount: string; dueDay: number };
+const EMPTY_FORM: FormState = { name: '', amount: '', dueDay: 5 };
+
+const formatDay = (date: Date) =>
+  date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+
+export const FixedChargesSection: React.FC = () => {
+  const { user } = useUserStore();
+  const { fiscalMonthStart } = usePreferencesStore();
+  const { fixedCharges, addFixedCharge, updateFixedCharge, replaceFixedCharge, endFixedCharge, togglePaidStatus } =
+    useFixedChargeStore();
+
+  const [editing, setEditing] = useState<FixedChargeInterface | 'new' | null>(null);
+  const [deleting, setDeleting] = useState<FixedChargeInterface | null>(null);
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
+
+  const startDay = fiscalMonthStart || 1;
+  const period = useMemo(() => getCurrentPeriod(startDay), [startDay]);
+
+  const rows = useMemo(
+    () =>
+      fixedCharges
+        .filter(isFixedChargeActive)
+        .map(charge => {
+          // Échéance comptée dans la période en cours (jamais avant la création de la charge),
+          // sinon la prochaine à venir
+          const farAhead = new Date(period.end);
+          farAhead.setMonth(farAhead.getMonth() + 2);
+          const created = charge.createdAt ? new Date(charge.createdAt) : null;
+          if (created) created.setHours(0, 0, 0, 0);
+          const from = created && created > period.start ? created : period.start;
+          const dueDate =
+            getNextFixedChargeDueDate(charge.dueDay, from, period.end) ??
+            getNextFixedChargeDueDate(charge.dueDay, new Date(), farAhead);
+          const duePeriodKey = dueDate ? getPeriodKey(getPeriodForDate(startDay, dueDate)) : null;
+          return {
+            charge,
+            dueDate,
+            duePeriodKey,
+            paid: duePeriodKey ? isFixedChargePaidForPeriod(charge, duePeriodKey) : false,
+          };
+        })
+        .sort((a, b) => (a.dueDate?.getTime() ?? 0) - (b.dueDate?.getTime() ?? 0)),
+    [fixedCharges, period, startDay]
+  );
+
+  const total = rows.reduce((sum, row) => sum + row.charge.amount, 0);
+
+  const openNew = () => {
+    setForm(EMPTY_FORM);
+    setEditing('new');
+  };
+
+  const openEdit = (charge: FixedChargeInterface) => {
+    setForm({
+      name: charge.name,
+      amount: formatAmountInput(String(charge.amount)),
+      dueDay: charge.dueDay,
+    });
+    setEditing(charge);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !editing) return;
+    const amount = cleanAmountInput(form.amount);
+    if (!form.name.trim() || amount <= 0) {
+      toast.error('Indiquez un nom et un montant supérieur à 0.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const data = { name: form.name.trim(), amount, dueDay: form.dueDay };
+      if (editing === 'new') {
+        await addFixedCharge(user.id, { ...data, paidPeriods: [] });
+        toast.success('Charge fixe ajoutée');
+      } else if (editing.amount === amount && editing.dueDay === form.dueDay) {
+        await updateFixedCharge(user.id, editing.id, { name: data.name });
+        toast.success('Charge fixe renommée');
+      } else {
+        // Le passé garde l'ancien montant ; le nouveau s'applique à partir d'aujourd'hui
+        await replaceFixedCharge(user.id, editing.id, data);
+        toast.success('Charge fixe modifiée à partir d’aujourd’hui');
+      }
+      setEditing(null);
+    } catch {
+      toast.error('Enregistrement impossible. Réessayez.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!user || !deleting) return;
+    setSaving(true);
+    try {
+      await endFixedCharge(user.id, deleting.id);
+      toast.success('Charge fixe arrêtée');
+      setDeleting(null);
+    } catch {
+      toast.error('Suppression impossible. Réessayez.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleTogglePaid = async (charge: FixedChargeInterface, periodKey: string) => {
+    if (!user) return;
+    try {
+      await togglePaidStatus(user.id, charge.id, periodKey);
+    } catch {
+      toast.error('Mise à jour impossible. Réessayez.');
+    }
+  };
+
+  return (
+    <section className="space-y-4" aria-labelledby="fixed-charges-title">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="p-2 rounded-xl bg-blue-500/10 text-[#3170dd] border border-blue-500/20" aria-hidden="true">
+            <CalendarClock className="w-4 h-4" />
+          </span>
+          <div>
+            <h2 id="fixed-charges-title" className="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">
+              Charges fixes
+            </h2>
+            <p className="text-xs text-neutral-500">
+              {rows.length > 0
+                ? `${formatCurrency(total)} par période, déduits dès le début de la période`
+                : 'Loyer, forfait, abonnements : déduits en bloc de votre Reste à Vivre'}
+            </p>
+          </div>
+        </div>
+        <Button variant="outline" size="sm" onClick={openNew} className="gap-2 min-h-11 sm:min-h-0">
+          <Plus className="w-4 h-4" aria-hidden="true" />
+          Ajouter une charge
+        </Button>
+      </div>
+
+      {rows.length === 0 ? (
+        <GlassCard className="p-6 text-center rounded-2xl">
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+            Aucune charge fixe. Ajoutez votre loyer ou vos abonnements pour un Reste à Vivre exact.
+          </p>
+        </GlassCard>
+      ) : (
+        <GlassCard className="rounded-2xl divide-y divide-neutral-200/70 dark:divide-white/10">
+          {rows.map(({ charge, dueDate, duePeriodKey, paid }) => (
+            <div key={charge.id} className="flex flex-wrap items-center gap-3 p-4">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-neutral-900 dark:text-white">{charge.name}</p>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                  {dueDate ? `Échéance le ${formatDay(dueDate)}` : `Le ${charge.dueDay} de chaque mois`}
+                </p>
+              </div>
+              <p className="text-sm font-bold tabular-nums text-neutral-900 dark:text-white">
+                {formatCurrency(charge.amount)}
+              </p>
+              <div className="flex items-center gap-1">
+                {duePeriodKey && (
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePaid(charge, duePeriodKey)}
+                    aria-pressed={paid}
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3170dd] ${
+                      paid
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                        : 'border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5'
+                    }`}
+                  >
+                    {paid && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                    {paid ? 'Payée' : 'Marquer payée'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => openEdit(charge)}
+                  aria-label={`Modifier ${charge.name}`}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-white/5 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3170dd]"
+                >
+                  <Pencil className="w-4 h-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleting(charge)}
+                  aria-label={`Arrêter ${charge.name}`}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-neutral-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3170dd]"
+                >
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </GlassCard>
+      )}
+
+      {/* Ajout / modification */}
+      <Dialog open={editing !== null} onOpenChange={open => !open && setEditing(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editing === 'new' ? 'Nouvelle charge fixe' : 'Modifier la charge fixe'}</DialogTitle>
+            <DialogDescription>
+              Le montant est déduit de votre Reste à Vivre dès le début de la période où tombe
+              l'échéance, qu'elle soit payée ou non. Vous recevez un rappel 3 jours avant.
+              {editing !== 'new' &&
+                ' Un nouveau montant ou un nouveau jour s’applique à partir d’aujourd’hui : les échéances passées gardent l’ancien montant.'}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSave} className="space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="fc-name" className="block text-sm font-medium">Nom</label>
+              <Input
+                id="fc-name"
+                value={form.name}
+                onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                placeholder="Loyer, forfait mobile…"
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="fc-amount" className="block text-sm font-medium">Montant</label>
+              <Input
+                id="fc-amount"
+                inputMode="numeric"
+                value={form.amount}
+                onChange={e => setForm(f => ({ ...f, amount: formatAmountInput(e.target.value) }))}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="fc-day" className="block text-sm font-medium">Jour de prélèvement</label>
+              <select
+                id="fc-day"
+                value={form.dueDay}
+                onChange={e => setForm(f => ({ ...f, dueDay: Number(e.target.value) }))}
+                className="w-full h-11 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3170dd]"
+              >
+                {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
+                  <option key={day} value={day}>
+                    Le {day} du mois
+                  </option>
+                ))}
+              </select>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setEditing(null)}>
+                Annuler
+              </Button>
+              <Button type="submit" isLoading={saving}>
+                Enregistrer
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Arrêt d'une charge */}
+      <Dialog open={deleting !== null} onOpenChange={open => !open && setDeleting(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Arrêter « {deleting?.name} » ?</DialogTitle>
+            <DialogDescription>
+              Les prochaines échéances ne seront plus déduites. Les échéances déjà passées restent
+              dans votre Reste à Vivre, car cet argent a bien été dépensé.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => setDeleting(null)}>
+              Annuler
+            </Button>
+            <Button type="button" variant="destructive" onClick={handleDelete} isLoading={saving}>
+              Arrêter la charge
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+};

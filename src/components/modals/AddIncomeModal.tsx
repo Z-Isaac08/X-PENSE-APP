@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { dateInputToIso, todayInputValue } from '../../utils/period';
 import { useIncomeStore } from '../../stores/incomeStore';
 import { useUserStore } from '../../stores/userStore';
 import { cleanAmountInput, formatAmountInput } from '../../utils';
@@ -15,7 +16,7 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
 
   const [source, setSource] = useState<string>('');
   const [amount, setAmount] = useState<string>('');
-  const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState<string>(todayInputValue());
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>('');
 
@@ -40,13 +41,13 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
       await addIncome(user.id, {
         source: source.trim(),
         amount: amountNum,
-        date: new Date(date).toISOString(),
+        date: dateInputToIso(date),
       });
 
       // Reset form
       setSource('');
       setAmount('');
-      setDate(new Date().toISOString().split('T')[0]);
+      setDate(todayInputValue());
       onClose();
     } catch (err) {
       console.error('Error adding income:', err);

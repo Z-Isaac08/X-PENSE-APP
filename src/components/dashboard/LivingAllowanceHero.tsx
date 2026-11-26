@@ -1,10 +1,10 @@
 import {
   AlertTriangle,
-  ArrowRightLeft,
   Calendar,
   CheckCircle2,
   Clock,
   HelpCircle,
+  PiggyBank,
   Plus,
   Zap,
 } from 'lucide-react';
@@ -247,8 +247,8 @@ export const LivingAllowanceHero: React.FC<LivingAllowanceHeroProps> = ({
                 onClick={onOpenTransferModal}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 transition-all duration-200 active:scale-[0.98] cursor-pointer"
               >
-                <ArrowRightLeft className="w-4 h-4" />
-                <span>Verser / Retirer</span>
+                <PiggyBank className="w-4 h-4" aria-hidden="true" />
+                <span>Épargne</span>
               </button>
             )}
           </div>

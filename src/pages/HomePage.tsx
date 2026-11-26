@@ -2,6 +2,7 @@ import { ArrowRight, Lock, Plus, Tag, Wallet } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import BudgetForm from '../components/budgetForm/budgetForm';
+import { FixedChargesSection } from '../components/dashboard/FixedChargesSection';
 import { LivingAllowanceHero } from '../components/dashboard/LivingAllowanceHero';
 import PageWrapper from '../components/layout/PageWrapper';
 import { AddExpenseModal } from '../components/modals/AddExpenseModal';
@@ -133,6 +134,9 @@ const HomePage = () => {
           onOpenTransferModal={() => setShowTransferModal(true)}
           onOpenPeriodModal={() => setShowPeriodModal(true)}
         />
+
+        {/* Charges fixes, séparées des catégories (§4.2) */}
+        <FixedChargesSection />
 
         {/* Section Catégories & Plafonds */}
         {/* Section Catégories de Budget */}

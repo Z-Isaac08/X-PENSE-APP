@@ -13,6 +13,7 @@ export interface IncomeInterface {
   amount: number;
   date: string; // ISO format
   budget?: string; // Optional legacy field
+  createdAt?: string; // moment de la saisie (§3.2ter)
 }
 
 interface IncomeStore {
@@ -30,8 +31,6 @@ interface IncomeStore {
   ) => Promise<void>;
   deleteAllIncomes: (userId: string) => Promise<void>;
   getTotalIncomes: (incomesArray?: IncomeInterface[]) => number;
-  getIncomeBudget: (budgetId: string) => number;
-  deleteIncomesByBudget: (userId: string, budgetId: string) => Promise<void>;
 }
 
 export const useIncomeStore = create<IncomeStore>((set, get) => ({
@@ -46,6 +45,7 @@ export const useIncomeStore = create<IncomeStore>((set, get) => ({
         name: sourceText,
         amount: Number(income.amount),
         date: income.date || new Date().toISOString(),
+        createdAt: new Date().toISOString(),
         ...(income.budget ? { budget: income.budget } : {}),
       };
 
@@ -138,26 +138,5 @@ export const useIncomeStore = create<IncomeStore>((set, get) => ({
     return incomes.reduce((sum, income) => sum + (income.amount || 0), 0);
   },
 
-  getIncomeBudget: (budgetId: string) => {
-    const incomes = get().incomes;
-    return incomes
-      .filter(inc => inc.budget === budgetId)
-      .reduce((sum, inc) => sum + (inc.amount || 0), 0);
-  },
 
-  deleteIncomesByBudget: async (userId: string, budgetId: string) => {
-    try {
-      const incomesToDelete = get().incomes.filter(inc => inc.budget === budgetId);
-      const deletePromises = incomesToDelete.map(inc =>
-        deleteDoc(doc(db, 'users', userId, 'incomes', inc.id))
-      );
-      await Promise.all(deletePromises);
-
-      set(state => ({
-        incomes: state.incomes.filter(inc => inc.budget !== budgetId),
-      }));
-    } catch (error) {
-      console.error('Error deleting incomes by budget:', error);
-    }
-  },
 }));

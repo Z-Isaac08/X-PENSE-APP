@@ -1,4 +1,5 @@
 import { CircleMinus } from 'lucide-react';
+import { dateInputToIso, todayInputValue } from '../../utils/period';
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import { useBudgetStore } from '../../stores/budgetStore';
@@ -24,7 +25,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [budgetId, setBudgetId] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(todayInputValue());
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -32,7 +33,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
     setName('');
     setAmount('');
     setBudgetId('');
-    setDate(new Date().toISOString().split('T')[0]);
+    setDate(todayInputValue());
     setError('');
   };
 
@@ -47,7 +48,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
       name: expenseName,
       amount: amountNum,
       budget: bId,
-      date: new Date(expenseDate).toISOString(),
+      date: dateInputToIso(expenseDate),
     });
     const currentBudgets = useBudgetStore.getState().budgets;
     const allExpenses = useExpenseStore.getState().expenses;

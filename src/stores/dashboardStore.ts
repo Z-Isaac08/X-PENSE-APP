@@ -8,9 +8,10 @@ import {
   getPeriodKey,
   getPreviousPeriod,
   isDateInPeriod,
+  isInLedger,
   type PeriodType,
 } from '../utils/period';
-import { useBudgetStore, type BudgetInterface } from './budgetStore';
+import { useBudgetStore } from './budgetStore';
 import { useExpenseStore } from './expenseStore';
 import { useIncomeStore } from './incomeStore';
 import { usePreferencesStore } from './preferencesStore';
@@ -19,7 +20,6 @@ import { useTransferStore } from './transferStore';
 export interface DashboardStore {
   getTotalExpenses: () => number;
   getTotalIncomes: () => number;
-  getTopBudgets: () => BudgetInterface[];
   getTopExpensesCategories: () => { budget: string; total: number }[];
   getBudgetUsage: (budgetId: string) => {
     spent: number;
@@ -31,12 +31,10 @@ export interface DashboardStore {
     totalExpenses: number;
     totalIncomes: number;
   }[];
-  getTotalTransactions: () => number;
   // New KPIs
   getSavingsRate: () => number;
   getMonthlyAverageSpending: () => number;
   getBudgetUtilizationRate: () => number;
-  getExpenseGrowthRate: () => number;
   getCurrentMonthData: () => {
     expenses: number;
     incomes: number;
@@ -86,10 +84,6 @@ export const useDashboardStore = create<DashboardStore>(() => ({
     return incomes.reduce((sum, inc) => sum + (inc.amount || 0), 0);
   },
 
-  getTopBudgets: () => {
-    const budgets = useBudgetStore.getState().budgets;
-    return [...budgets].sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 5);
-  },
 
   getTopExpensesCategories: () => {
     const expenses = useExpenseStore.getState().expenses;
@@ -126,7 +120,7 @@ export const useDashboardStore = create<DashboardStore>(() => ({
     const periodExpenses = expenses.filter(
       expense =>
         isDateInPeriod(new Date(expense.date), currentPeriod) &&
-        (!ledgerStartDate || new Date(expense.date) >= new Date(ledgerStartDate))
+        isInLedger(expense.date, ledgerStartDate)
     );
 
     // Logique pour les cagnottes ÉPARGNE
@@ -188,11 +182,6 @@ export const useDashboardStore = create<DashboardStore>(() => ({
       }));
   },
 
-  getTotalTransactions: () => {
-    const expenses = useExpenseStore.getState().expenses;
-    const incomes = useIncomeStore.getState().incomes;
-    return expenses.length + incomes.length;
-  },
 
   getSavingsRate: () => {
     const incomes = useIncomeStore.getState().incomes;
@@ -260,13 +249,6 @@ export const useDashboardStore = create<DashboardStore>(() => ({
     return Math.min(100, (totalProgress / totalBudget) * 100);
   },
 
-  getExpenseGrowthRate: (): number => {
-    const current = useDashboardStore.getState().getCurrentMonthData();
-    const previous = useDashboardStore.getState().getPreviousMonthData();
-
-    if (previous.expenses === 0) return current.expenses > 0 ? 100 : 0;
-    return ((current.expenses - previous.expenses) / previous.expenses) * 100;
-  },
 
   getCurrentMonthData: () => summarize(getCurrentPeriod(getStartDay())),
 

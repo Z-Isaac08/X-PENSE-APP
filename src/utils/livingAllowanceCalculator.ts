@@ -3,7 +3,7 @@ import type { ExpenseInterface } from '../stores/expenseStore';
 import type { FixedChargeInterface } from '../stores/fixedChargeStore';
 import type { IncomeInterface } from '../stores/incomeStore';
 import type { TransferInterface } from '../stores/transferStore';
-import type { PeriodType } from './period';
+import { isInLedger, type PeriodType } from './period';
 
 export type HealthZone = 'healthy' | 'warning' | 'critical';
 
@@ -76,7 +76,10 @@ const getFixedChargeOccurrences = (
   const firstEligibleDate = validStartDates.length
     ? new Date(Math.max(...validStartDates.map(date => date.getTime())))
     : null;
-  const lastEligibleDate = startOfDay(periodEnd);
+  // Une charge clôturée garde ses échéances passées (grand livre) mais n'en génère plus
+  const endedAt = charge.endedAt ? startOfDay(new Date(charge.endedAt)) : null;
+  const periodLimit = startOfDay(periodEnd);
+  const lastEligibleDate = endedAt && endedAt < periodLimit ? endedAt : periodLimit;
 
   // Legacy charges without a creation date have no reliable recurrence anchor.
   if (!firstEligibleDate) return 1;
@@ -125,11 +128,7 @@ export const calculateLivingAllowance = (
     ledgerStart.setHours(0, 0, 0, 0);
   }
 
-  const isTxInLedger = (txDateStr: string) => {
-    if (!ledgerStart) return true;
-    const txDate = new Date(txDateStr);
-    return txDate >= ledgerStart;
-  };
+  const isTxInLedger = (txDateStr: string) => isInLedger(txDateStr, ledgerStartDate);
 
   const activeIncomes = allIncomes.filter(inc => isTxInLedger(inc.date));
   const activeExpenses = allExpenses.filter(exp => isTxInLedger(exp.date));

@@ -7,6 +7,10 @@ import {
   getPeriodAt,
   getPeriodKey,
   getPreviousPeriod,
+  dateInputToIso,
+  isAddedToPastPeriod,
+  isInLedger,
+  todayInputValue,
   isDateInPeriod,
 } from './period';
 
@@ -110,5 +114,37 @@ describe('period navigation helpers', () => {
     expect(getDayIndexInPeriod(new Date(2026, 9, 4, 23), p)).toBe(30);
     const items = [{ date: d(2026, 9, 4).toISOString() }, { date: d(2026, 9, 6).toISOString() }];
     expect(filterByPeriod(items, p)).toHaveLength(1);
+  });
+});
+
+describe('isAddedToPastPeriod (§3.2ter)', () => {
+  it('flags a transaction entered after its period ended', () => {
+    // Period 5 Sept - 4 Oct; income dated 2 Oct (previous period when entered on 6 Oct)
+    expect(
+      isAddedToPastPeriod(5, { date: d(2026, 10, 2).toISOString(), createdAt: d(2026, 10, 6).toISOString() })
+    ).toBe(true);
+  });
+  it('does not flag a transaction entered during its period, or legacy data', () => {
+    expect(
+      isAddedToPastPeriod(5, { date: d(2026, 10, 2).toISOString(), createdAt: d(2026, 10, 3).toISOString() })
+    ).toBe(false);
+    expect(isAddedToPastPeriod(5, { date: d(2026, 1, 2).toISOString() })).toBe(false);
+  });
+});
+
+describe('local dates and ledger start', () => {
+  it('today input value is the local date', () => {
+    expect(todayInputValue(new Date(2026, 9, 2, 0, 30))).toBe('2026-10-02');
+  });
+  it('a past date becomes local noon, today becomes now', () => {
+    const now = new Date(2026, 9, 2, 18, 45);
+    expect(new Date(dateInputToIso('2026-09-28', now))).toEqual(new Date(2026, 8, 28, 12));
+    expect(dateInputToIso('2026-10-02', now)).toBe(now.toISOString());
+  });
+  it('the ledger start is compared by day', () => {
+    const start = new Date(2026, 9, 2, 14, 0).toISOString();
+    expect(isInLedger(new Date(2026, 9, 2, 1, 0).toISOString(), start)).toBe(true);
+    expect(isInLedger(new Date(2026, 9, 1, 23, 0).toISOString(), start)).toBe(false);
+    expect(isInLedger(new Date(2020, 0, 1).toISOString(), undefined)).toBe(true);
   });
 });

@@ -7,6 +7,7 @@ export interface ExpenseInterface {
   amount: number;
   budget: string;
   date: string;
+  createdAt?: string; // moment de la saisie (§3.2ter : badge « ajouté à une période précédente »)
 }
 
 interface ExpenseStore {
@@ -17,8 +18,6 @@ interface ExpenseStore {
   updateExpense: (userId: string, expenseId: string, expense: Partial<Omit<ExpenseInterface, 'id'>>) => Promise<void>;
   deleteAllExpenses: (userId: string) => Promise<void>;
   unassignExpensesFromBudget: (userId: string, budgetId: string) => Promise<void>;
-  getExpensesByBudget: (budgetId: string | undefined) => ExpenseInterface[];
-  getExpenseBudget: (budgetId: string | undefined) => number;
 }
 
 export const useExpenseStore = create<ExpenseStore>((set, get) => ({
@@ -27,8 +26,9 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
   addExpense: async (userId, expense): Promise<ExpenseInterface> => {
     try {
       const expensesRef = collection(db, 'users', userId, 'expenses');
-      const docRef = await addDoc(expensesRef, expense);
-      const createdExpense: ExpenseInterface = { ...expense, id: docRef.id };
+      const data = { ...expense, createdAt: expense.createdAt ?? new Date().toISOString() };
+      const docRef = await addDoc(expensesRef, data);
+      const createdExpense: ExpenseInterface = { ...data, id: docRef.id };
 
       set(state => ({
         expenses: [...state.expenses, createdExpense],
@@ -121,14 +121,5 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
     }
   },
 
-  getExpensesByBudget: budgetId => {
-    if (!budgetId) return [];
-    return get().expenses.filter(expense => expense.budget === budgetId);
-  },
 
-  getExpenseBudget: budgetId => {
-    if (!budgetId) return 0;
-    const filteredExpenses = get().expenses.filter(expense => expense.budget === budgetId);
-    return filteredExpenses.reduce((sum, exp) => sum + (exp.amount || 0), 0);
-  },
 }));

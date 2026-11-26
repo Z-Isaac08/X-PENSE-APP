@@ -115,7 +115,6 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                 ? `Déplacement de ${sourceCatName} vers ${destCatName}`
                 : `Retrait de ${sourceCatName} pour ${destCatName}`,
         date: today,
-        isAutoTransfer: false,
       };
 
       const createdTransfer = await addTransfer(user.id, transferData);

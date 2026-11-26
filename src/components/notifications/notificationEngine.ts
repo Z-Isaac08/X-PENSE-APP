@@ -28,6 +28,7 @@ import {
   getPeriodForDate,
   getPeriodKey,
   getPreviousPeriod,
+  isInLedger,
   type PeriodType,
 } from '../../utils/period';
 
@@ -89,8 +90,7 @@ const getUsageBand = (usage: number): '80' | '90' | 'over' | null => {
   return null;
 };
 
-const inLedger = (date: string, ledgerStartDate?: string) =>
-  !ledgerStartDate || new Date(date) >= new Date(ledgerStartDate);
+const inLedger = isInLedger;
 
 const cappedSummary = (budgets: BudgetInterface[], periodExpenses: ExpenseInterface[]) => {
   const capped = budgets.filter(b => b.type === 'capped' && Number(b.amount) > 0);
@@ -115,7 +115,8 @@ export const computeNotificationCandidates = (input: EngineInput): NotificationC
   // ---------------------------------------------------------------
   // 1. Plafonds : paliers 80 % et 90 % (une fois chacun), puis dépassement (§6.2, D3)
   // ---------------------------------------------------------------
-  for (const budget of budgets.filter(b => b.type === 'capped')) {
+  // Les anciens budgets marqués « charge fixe » n'ont pas de rythme à surveiller (§4.1)
+  for (const budget of budgets.filter(b => b.type === 'capped' && !b.isFixedCharge)) {
     const limit = Number(budget.amount) || 0;
     const spent = periodExpenses
       .filter(e => e.budget === budget.id)
@@ -199,7 +200,7 @@ export const computeNotificationCandidates = (input: EngineInput): NotificationC
   const today = startOfDay(now);
   const horizon = new Date(today);
   horizon.setDate(horizon.getDate() + 3);
-  for (const charge of input.fixedCharges) {
+  for (const charge of input.fixedCharges.filter(c => !c.endedAt)) {
     const dueDate = getNextFixedChargeDueDate(charge.dueDay, today, horizon);
     if (!dueDate) continue;
     const duePeriod = getPeriodForDate(startDay, dueDate);
