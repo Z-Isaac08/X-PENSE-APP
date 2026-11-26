@@ -12,6 +12,7 @@ import {
   query,
   orderBy,
   limit,
+  where,
 } from "firebase/firestore";
 import {
   getAuth,
@@ -49,6 +50,7 @@ export {
   query,
   orderBy,
   limit,
+  where,
   auth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,

@@ -122,7 +122,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
             name: fc.name.trim(),
             amount: amt,
             dueDay: fc.dueDay || 1,
-            isPaid: false,
+            paidPeriods: [],
           });
         }
       }

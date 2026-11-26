@@ -10,6 +10,7 @@ import {
   orderBy,
   query,
   updateDoc,
+  where,
 } from '../firebase';
 
 export type NotificationCategory =
@@ -31,10 +32,13 @@ export interface NotificationInterface {
   severity?: 'critical' | 'warning' | 'success' | 'info';
   actionLabel?: string;
   actionUrl?: string;
+  dedupeKey?: string; // identifiant technique de la règle, jamais affiché
 }
 
 interface NotificationStore {
   notifications: NotificationInterface[];
+  loaded: boolean; // le moteur ne tourne pas avant le chargement (sinon doublons)
+  hasNotificationWithKey: (userId: string, dedupeKey: string) => Promise<boolean>;
   markAsRead: (userId: string, notificationId: string) => Promise<void>;
   addNotifications: (
     userId: string,
@@ -66,14 +70,35 @@ interface NotificationStore {
 
 export const useNotificationStore = create<NotificationStore>()((set, get) => ({
   notifications: [],
+  loaded: false,
+
+  hasNotificationWithKey: async (userId, dedupeKey) => {
+    const inMemory = get().notifications.some(
+      n => n.dedupeKey === dedupeKey || n.message.includes(dedupeKey) // ancien format : tag dans le texte
+    );
+    if (inMemory) return true;
+    // Seules les 50 dernières sont en mémoire : vérifier aussi en base
+    const snapshot = await getDocs(
+      query(
+        collection(db, 'users', userId, 'notifications'),
+        where('dedupeKey', '==', dedupeKey),
+        limit(1)
+      )
+    );
+    return !snapshot.empty;
+  },
 
   addNotifications: async (userId, notification) => {
     try {
       const notificationRef = collection(db, 'users', userId, 'notifications');
-      const docRef = await addDoc(notificationRef, notification);
+      // Firestore refuse les valeurs undefined
+      const cleanNotification = Object.fromEntries(
+        Object.entries(notification).filter(([, value]) => value !== undefined)
+      ) as Omit<NotificationInterface, 'id'>;
+      const docRef = await addDoc(notificationRef, cleanNotification);
 
       set(state => ({
-        notifications: [{ ...notification, id: docRef.id }, ...state.notifications],
+        notifications: [{ ...cleanNotification, id: docRef.id }, ...state.notifications],
       }));
     } catch (error) {
       console.error('Error adding notifications:', error);
@@ -94,7 +119,7 @@ export const useNotificationStore = create<NotificationStore>()((set, get) => ({
         return { id: doc.id, ...data } as NotificationInterface;
       });
 
-      set({ notifications });
+      set({ notifications, loaded: true });
     } catch (error) {
       console.error('Erreur lors du chargement des notifications :', error);
     }

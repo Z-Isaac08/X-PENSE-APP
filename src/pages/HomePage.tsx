@@ -1,5 +1,5 @@
 import { ArrowRight, Lock, Plus, Tag, Wallet } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import BudgetForm from '../components/budgetForm/budgetForm';
 import { LivingAllowanceHero } from '../components/dashboard/LivingAllowanceHero';
@@ -8,7 +8,6 @@ import { AddExpenseModal } from '../components/modals/AddExpenseModal';
 import { AddIncomeModal } from '../components/modals/AddIncomeModal';
 import { PeriodSetupModal } from '../components/modals/PeriodSetupModal';
 import { TransferModal } from '../components/modals/TransferModal';
-import { checkMonthlyTriggers } from '../components/notifications/checkMonthlyTriggers';
 import { runNotificationEngine } from '../components/notifications/notificationEngine';
 import SEO from '../components/SEO';
 import Table from '../components/table/Table';
@@ -75,34 +74,14 @@ const HomePage = () => {
     return sorted.slice(0, 3);
   }, [budgets]);
 
-  const isRunningCheck = useRef(false);
-
+  // Moteur unique (§6) : il tourne quand les données changent ; il est mis en file
+  // et dédoublonné, donc les appels répétés ne créent pas de doublons.
   useEffect(() => {
-    const runAllChecks = async () => {
-      if (!user || isRunningCheck.current) return;
-
-      const lastCheck = localStorage.getItem('lastMonthlyCheck');
-      const today = new Date().toDateString();
-
-      // Moteur unifié de notification proactif et dédoublonné
-      await runNotificationEngine(user.id, expenses, incomes, budgets, transfers, fixedCharges);
-
-      if (lastCheck === today) return;
-      isRunningCheck.current = true;
-
-      try {
-        localStorage.setItem('lastMonthlyCheck', today);
-        await checkMonthlyTriggers(user.id, expenses, incomes);
-      } catch (error) {
-        console.error('Erreur lors du check mensuel :', error);
-        localStorage.removeItem('lastMonthlyCheck');
-      } finally {
-        isRunningCheck.current = false;
-      }
-    };
-
-    runAllChecks();
-  }, [user, expenses, incomes, budgets]);
+    if (!user) return;
+    runNotificationEngine(user.id, expenses, incomes, budgets, transfers, fixedCharges).catch(error =>
+      console.error('Erreur du moteur de notifications :', error)
+    );
+  }, [user, expenses, incomes, budgets, transfers, fixedCharges]);
 
   const handleBudgetClick = (id: string) => {
     navigate(`/h/budgets/${id}`);

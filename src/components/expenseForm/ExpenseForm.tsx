@@ -60,9 +60,7 @@ const ExpenseForm = ({
       .filter(i => isDateInPeriod(new Date(i.date), currentPeriod))
       .reduce((s, i) => s + (i.amount || 0), 0);
 
-    if (targetBudget) {
-      await notifyIfHighExpense(user.id, createdExpense, targetBudget, totalPeriodIncome);
-    }
+    await notifyIfHighExpense(user.id, createdExpense, targetBudget, totalPeriodIncome);
     await runNotificationEngine(
       user.id,
       allExpenses,

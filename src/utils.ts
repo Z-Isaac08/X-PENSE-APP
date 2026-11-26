@@ -30,11 +30,11 @@ export function formatCurrency(amount: number): string {
       currency: 'EUR',
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
-    }).replace(/\u00a0/g, ' ');
+    }).replace(/[\u00a0\u202f]/g, ' ');
   }
   // En FCFA, pas de décimales : arrondi à l'entier le plus proche
   const rounded = Math.round(amount);
-  return `${rounded.toLocaleString('fr-FR').replace(/\u00a0/g, ' ')} FCFA`;
+  return `${rounded.toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g, ' ')} FCFA`;
 }
 
 /**

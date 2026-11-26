@@ -6,7 +6,8 @@ export interface FixedChargeInterface {
   name: string; // "Loyer", "Forfait mobile", "Netflix", etc.
   amount: number;
   dueDay: number; // Jour du mois où la charge est prélevée (1-28)
-  isPaid: boolean; // Statut de paiement pour la période courante
+  isPaid?: boolean; // Ancien champ (jamais remis à zéro) : remplacé par paidPeriods
+  paidPeriods?: string[]; // Clés des périodes où la charge est payée (getPeriodKey)
   category?: string; // Catégorie d'affichage / rapport
   createdAt?: string;
 }
@@ -24,7 +25,7 @@ interface FixedChargeStore {
     chargeId: string,
     charge: Partial<Omit<FixedChargeInterface, 'id'>>
   ) => Promise<void>;
-  togglePaidStatus: (userId: string, chargeId: string) => Promise<void>;
+  togglePaidStatus: (userId: string, chargeId: string, periodKey: string) => Promise<void>;
   deleteAllFixedCharges: (userId: string) => Promise<void>;
   getTotalFixedCharges: () => number;
 }
@@ -39,7 +40,7 @@ export const useFixedChargeStore = create<FixedChargeStore>((set, get) => ({
         ...charge,
         amount: Number(charge.amount),
         dueDay: Math.max(1, Math.min(28, Number(charge.dueDay) || 1)),
-        isPaid: Boolean(charge.isPaid),
+        paidPeriods: charge.paidPeriods ?? [],
         createdAt: new Date().toISOString(),
       };
 
@@ -114,19 +115,21 @@ export const useFixedChargeStore = create<FixedChargeStore>((set, get) => ({
     }
   },
 
-  togglePaidStatus: async (userId, chargeId) => {
+  // Le statut « payée » vaut pour une période donnée : il repart à zéro à la suivante
+  togglePaidStatus: async (userId, chargeId, periodKey) => {
     const charge = get().fixedCharges.find(c => c.id === chargeId);
     if (!charge) return;
 
     try {
-      const newStatus = !charge.isPaid;
+      const current = charge.paidPeriods ?? [];
+      const paidPeriods = current.includes(periodKey)
+        ? current.filter(key => key !== periodKey)
+        : [...current, periodKey];
       const chargeRef = doc(db, 'users', userId, 'fixedCharges', chargeId);
-      await updateDoc(chargeRef, { isPaid: newStatus });
+      await updateDoc(chargeRef, { paidPeriods });
 
       set(state => ({
-        fixedCharges: state.fixedCharges.map(c =>
-          c.id === chargeId ? { ...c, isPaid: newStatus } : c
-        ),
+        fixedCharges: state.fixedCharges.map(c => (c.id === chargeId ? { ...c, paidPeriods } : c)),
       }));
     } catch (error) {
       console.error('Erreur lors du basculement du statut de paiement:', error);
@@ -153,3 +156,6 @@ export const useFixedChargeStore = create<FixedChargeStore>((set, get) => ({
     return get().fixedCharges.reduce((sum, c) => sum + (c.amount || 0), 0);
   },
 }));
+
+export const isFixedChargePaidForPeriod = (charge: FixedChargeInterface, periodKey: string) =>
+  (charge.paidPeriods ?? []).includes(periodKey);

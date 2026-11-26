@@ -10,7 +10,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { toast } from 'react-toastify';
 import ExpenseForm from '../components/expenseForm/ExpenseForm';
 import PageWrapper from '../components/layout/PageWrapper';
@@ -32,7 +32,8 @@ import { deleteCategory, SavingsNotEmptyError } from '../services/ledgerActions'
 import { formatCurrency } from '../utils';
 
 const BudgetPage = () => {
-  const [isEditing, setIsEditing] = useState(false);
+  const [searchParams] = useSearchParams();
+  const [isEditing, setIsEditing] = useState(searchParams.get('edit') === '1');
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [transferDirection, setTransferDirection] = useState<TransferDirection>('deposit');
   const { budgetID } = useParams();

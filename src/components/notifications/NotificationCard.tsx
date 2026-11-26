@@ -3,8 +3,13 @@ import { motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowRight,
+  CalendarCheck,
+  CalendarClock,
   Check,
+  Gauge,
+  type LucideIcon,
   PiggyBank,
+  Trophy,
   TrendingDown,
   TrendingUp,
   Wallet,
@@ -12,8 +17,19 @@ import {
   Zap,
 } from 'lucide-react';
 import { Link } from 'react-router';
+import type { NotificationCategory } from '../../stores/notificationStore';
 import { Badge } from '../ui/badge';
 import { formatDateDisplay } from '../../utils';
+
+const CATEGORY_ICONS: Record<NotificationCategory, LucideIcon> = {
+  pace: Gauge,
+  overspend: AlertCircle,
+  savings_goal: Trophy,
+  savings_drop: PiggyBank,
+  weekly_summary: CalendarCheck,
+  high_expense: TrendingDown,
+  fixed_charge_reminder: CalendarClock,
+};
 
 interface NotificationProps {
   id: string;
@@ -22,6 +38,7 @@ interface NotificationProps {
   severity?: 'critical' | 'warning' | 'success' | 'info';
   actionLabel?: string;
   actionUrl?: string;
+  category?: NotificationCategory;
   date: string;
   read: boolean;
   onMarkAsRead: (id: string) => void;
@@ -36,13 +53,18 @@ const NotificationCard: React.FC<NotificationProps> = ({
   severity,
   actionLabel,
   actionUrl,
+  category,
   date,
   read,
   onMarkAsRead,
   onDelete,
 }) => {
-  // Nettoyer les tags techniques internes ex: [Pace-xxx] pour l'affichage
-  const cleanMessage = message.replace(/\[.*?\]/g, '').trim();
+  // Anciennes notifications : retirer les tags techniques ([Budget-80-…]) et les emoji du texte
+  const cleanMessage = message
+    .replace(/\[.*?\]/g, '')
+    .replace(/\p{Extended_Pictographic}\uFE0F?/gu, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 
   // Déterminer la sévérité réelle
   const resolvedSeverity =
@@ -107,6 +129,11 @@ const NotificationCard: React.FC<NotificationProps> = ({
 
   const config = getVisualConfig();
 
+  // L'icône dit de quoi parle la notification ; la couleur dit sa gravité
+  const CategoryIcon = category ? CATEGORY_ICONS[category] : undefined;
+  const iconColor = (config.icon.props as { className?: string }).className ?? '';
+  const icon = CategoryIcon ? <CategoryIcon className={iconColor} aria-hidden="true" /> : config.icon;
+
   return (
     <motion.div
       layout
@@ -125,7 +152,7 @@ const NotificationCard: React.FC<NotificationProps> = ({
         <div
           className={`p-3 rounded-2xl border shrink-0 transition-transform duration-300 group-hover:scale-105 ${config.glowBg}`}
         >
-          {config.icon}
+          {icon}
         </div>
 
         {/* Contenu principal */}

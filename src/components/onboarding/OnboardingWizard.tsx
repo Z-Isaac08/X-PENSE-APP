@@ -114,7 +114,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
             name: fc.name.trim(),
             amount: amt,
             dueDay: fc.dueDay || 1,
-            isPaid: false,
+            paidPeriods: [],
           });
         }
       }
