@@ -189,14 +189,16 @@ export const LivingAllowanceHero: React.FC<LivingAllowanceHeroProps> = ({
 
             <div className="p-4 rounded-2xl bg-white/70 dark:bg-neutral-800/60 border border-border backdrop-blur-md shadow-sm">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block mb-1">
-                Budget / Semaine
+                {metrics.weeklyDays < 7 ? 'Jusqu’à la fin' : 'Budget / Semaine'}
               </span>
               <AnimatedAmount
                 value={metrics.weeklyAllowance}
-                className="text-xl md:text-2xl font-bold text-indigo-600 dark:text-indigo-400 tracking-tight block"
+                className="text-xl md:text-2xl font-bold text-foreground tracking-tight block"
               />
               <span className="text-[10px] text-muted-foreground mt-1 block">
-                Pour les 7 prochains jours
+                {metrics.weeklyDays < 7
+                  ? `Pour les ${metrics.weeklyDays} derniers jours de la période`
+                  : 'Pour les 7 prochains jours'}
               </span>
             </div>
           </div>

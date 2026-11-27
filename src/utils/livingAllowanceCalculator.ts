@@ -10,7 +10,8 @@ export type HealthZone = 'healthy' | 'warning' | 'critical';
 export interface LivingAllowanceResult {
   livingAllowance: number; // Reste à Vivre Réel à l'instant T
   dailyAllowance: number; // Budget Quotidien recommandé
-  weeklyAllowance: number; // Budget Hebdomadaire recommandé (daily * 7)
+  weeklyAllowance: number; // Budget des prochains jours (daily × weeklyDays), jamais au-delà de la période
+  weeklyDays: number; // 7, ou moins quand la période se termine avant
   currentPace: number; // Rythme actuel de dépense journalier
   healthZone: HealthZone; // Sérénité | Vigilance | Tension
   totalIncomes: number; // Somme de tous les revenus
@@ -180,7 +181,9 @@ export const calculateLivingAllowance = (
   const daysElapsed = Math.max(1, period.daysElapsed);
 
   const dailyAllowance = livingAllowance > 0 ? livingAllowance / daysRemaining : 0;
-  const weeklyAllowance = dailyAllowance * 7;
+  // Pas plus de jours qu'il n'en reste dans la période : sinon on promet plus que le Reste à Vivre
+  const weeklyDays = Math.min(7, daysRemaining);
+  const weeklyAllowance = dailyAllowance * weeklyDays;
 
   // 8. Dépenses variables engagées dans la période courante (pour calcul du rythme)
   const expensesInPeriod = allExpenses.filter(e => {
@@ -225,6 +228,7 @@ export const calculateLivingAllowance = (
     livingAllowance,
     dailyAllowance,
     weeklyAllowance,
+    weeklyDays,
     currentPace,
     healthZone,
     totalIncomes: sumIncomes,

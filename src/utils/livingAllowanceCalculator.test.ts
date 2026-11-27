@@ -97,6 +97,18 @@ describe('calculateLivingAllowance — ledger', () => {
     const r = run({ initial: 23000 });
     expect(r.daysRemaining).toBe(23);
     expect(r.dailyAllowance).toBe(1000);
+    expect(r.weeklyDays).toBe(7);
+    expect(r.weeklyAllowance).toBe(7000);
+  });
+
+  it('weekly allowance never exceeds the Reste à Vivre near the end of the period', () => {
+    // 1 Oct 2026 : derniers jours de la période 5 sept -> 4 oct (4 jours restants)
+    const endPeriod = getCurrentPeriod(5, new Date(2026, 9, 1));
+    const r = calculateLivingAllowance(100000, endPeriod, [], [], [], [], budgets, ledgerStart);
+    expect(r.daysRemaining).toBe(4);
+    expect(r.dailyAllowance).toBe(25000);
+    expect(r.weeklyDays).toBe(4);
+    expect(r.weeklyAllowance).toBe(100000);
   });
 });
 
