@@ -11,30 +11,21 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
-import { toast } from 'react-toastify';
 import ExpenseForm from '../components/expenseForm/ExpenseForm';
 import PageWrapper from '../components/layout/PageWrapper';
+import { DeleteCategoryDialog } from '../components/modals/DeleteCategoryDialog';
 import EditCategoryModal from '../components/modals/EditCategoryModal';
 import { TransferModal, type TransferDirection } from '../components/modals/TransferModal';
 import SEO from '../components/SEO';
 import Table from '../components/table/Table';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '../components/ui/dialog';
 import { GlassCard } from '../components/ui/glass-card';
 import { useBudgetStore } from '../stores/budgetStore';
 import { useDashboardStore } from '../stores/dashboardStore';
 import { useExpenseStore } from '../stores/expenseStore';
 import { useTransferStore } from '../stores/transferStore';
 import { useUserStore } from '../stores/userStore';
-import { deleteCategory, SavingsNotEmptyError } from '../services/ledgerActions';
 import { formatCurrency } from '../utils';
 
 const BudgetPage = () => {
@@ -43,7 +34,6 @@ const BudgetPage = () => {
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [transferDirection, setTransferDirection] = useState<TransferDirection>('deposit');
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const { budgetID } = useParams();
   const { expenses } = useExpenseStore();
   const { getNetTransfersForEnvelope, getEnvelopeSpent, transfers } = useTransferStore();
@@ -69,30 +59,6 @@ const BudgetPage = () => {
   if (!user) {
     return <Navigate to="/" />;
   }
-
-  const handleDelete = async () => {
-    if (!budgetID || !user) return;
-    try {
-      setDeleting(true);
-      await deleteCategory(user.id, budgetID);
-      toast.success('Catégorie supprimée, dépenses conservées');
-      navigate(`/h`);
-    } catch (error) {
-      setConfirmDelete(false);
-      if (error instanceof SavingsNotEmptyError) {
-        toast.error(
-          `Cette épargne contient encore ${formatCurrency(error.balance)}. Retirez d'abord ce solde vers le Reste à Vivre.`
-        );
-        setTransferDirection('withdraw');
-        setShowTransferModal(true);
-        return;
-      }
-      console.error('Erreur lors de la suppression:', error);
-      toast.error('Échec lors de la suppression');
-    } finally {
-      setDeleting(false);
-    }
-  };
 
   if (!budget) {
     return (
@@ -394,26 +360,11 @@ const BudgetPage = () => {
 
       {isEditing && <EditCategoryModal budget={budget} onClose={() => setIsEditing(false)} />}
 
-      <Dialog open={confirmDelete} onOpenChange={open => !deleting && setConfirmDelete(open)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Supprimer « {budget.name} » ?</DialogTitle>
-            <DialogDescription>
-              {isSavings
-                ? "Une épargne ne peut être supprimée que vide. S'il reste de l'argent dedans, on vous proposera de le retirer d'abord."
-                : 'Ses dépenses sont conservées, sans catégorie, et continuent de compter dans votre Reste à Vivre.'}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmDelete(false)} disabled={deleting}>
-              Annuler
-            </Button>
-            <Button variant="destructive" onClick={handleDelete} isLoading={deleting}>
-              Supprimer
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <DeleteCategoryDialog
+        budget={confirmDelete ? budget : null}
+        onClose={() => setConfirmDelete(false)}
+        onDeleted={() => navigate('/h')}
+      />
 
       <TransferModal
         isOpen={showTransferModal}

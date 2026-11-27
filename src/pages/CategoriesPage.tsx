@@ -1,4 +1,4 @@
-import { ArrowRight, Filter, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { ArrowRight, Filter, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import BudgetForm from '../components/budgetForm/budgetForm';
@@ -20,10 +20,8 @@ import { useBudgetStore } from '../stores/budgetStore';
 import { useDashboardStore } from '../stores/dashboardStore';
 import { useExpenseStore } from '../stores/expenseStore';
 import { useTransferStore } from '../stores/transferStore';
-import { useUserStore } from '../stores/userStore';
 import { formatCurrency } from '../utils';
-import { toast } from 'react-toastify';
-import { deleteCategory, SavingsNotEmptyError } from '../services/ledgerActions';
+import { DeleteCategoryDialog } from '../components/modals/DeleteCategoryDialog';
 
 const CategoriesPage = () => {
   const navigate = useNavigate();
@@ -31,34 +29,12 @@ const CategoriesPage = () => {
   const { expenses } = useExpenseStore();
   const { getNetTransfersForEnvelope, getEnvelopeSpent } = useTransferStore();
   const { getBudgetUsage } = useDashboardStore();
-  const { user } = useUserStore();
 
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState<BudgetType | 'all'>('all');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [editingBudget, setEditingBudget] = useState<BudgetInterface | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-
-  const handleDelete = async (e: React.MouseEvent, budgetId: string) => {
-    e.stopPropagation();
-    if (!user) return;
-    try {
-      await deleteCategory(user.id, budgetId);
-      setConfirmDeleteId(null);
-      toast.success('Catégorie supprimée, dépenses conservées');
-    } catch (error) {
-      setConfirmDeleteId(null);
-      if (error instanceof SavingsNotEmptyError) {
-        toast.error(
-          `Cette épargne contient encore ${formatCurrency(error.balance)}. Retirez d'abord ce solde vers le pot.`
-        );
-        navigate(`/h/budgets/${budgetId}`);
-        return;
-      }
-      console.error('Erreur lors de la suppression:', error);
-      toast.error('Échec lors de la suppression');
-    }
-  };
 
   const filteredBudgets = useMemo(() => {
     return budgets
@@ -173,41 +149,22 @@ const CategoriesPage = () => {
 
                     {/* Actions d'édition / suppression discrètes */}
                     <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
-                      {confirmDeleteId === budget.id ? (
-                        <div className="flex items-center gap-1 bg-red-100 dark:bg-red-900/40 rounded-xl p-1 border border-red-200 dark:border-red-800 animate-in fade-in zoom-in duration-150">
-                          <button
-                            onClick={e => handleDelete(e, budget.id)}
-                            className="p-1 text-danger hover:bg-red-200/70 dark:hover:bg-red-800/70 rounded-lg transition-colors cursor-pointer"
-                            title="Confirmer"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                          <button
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="p-1 text-muted-foreground hover:bg-neutral-200/70 dark:hover:bg-neutral-800/70 rounded-lg transition-colors cursor-pointer"
-                            title="Annuler"
-                          >
-                            <X size={14} />
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-0.5 opacity-80 group-hover:opacity-100 transition-opacity">
-                          <button
-                            onClick={() => setEditingBudget(budget)}
-                            className="p-1.5 text-muted-foreground hover:text-primary-text hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors cursor-pointer"
-                            title="Modifier"
-                          >
-                            <Pencil size={15} />
-                          </button>
-                          <button
-                            onClick={() => setConfirmDeleteId(budget.id)}
-                            className="p-1.5 text-muted-foreground hover:text-danger hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors cursor-pointer"
-                            title="Supprimer"
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        </div>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setEditingBudget(budget)}
+                        aria-label={`Modifier ${budget.name}`}
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                      >
+                        <Pencil size={16} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(budget.id)}
+                        aria-label={`Supprimer ${budget.name}`}
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
 
@@ -338,6 +295,11 @@ const CategoriesPage = () => {
       {editingBudget && (
         <EditCategoryModal budget={editingBudget} onClose={() => setEditingBudget(null)} />
       )}
+
+      <DeleteCategoryDialog
+        budget={budgets.find(b => b.id === confirmDeleteId) ?? null}
+        onClose={() => setConfirmDeleteId(null)}
+      />
 
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
         <DialogContent className="sm:max-w-2xl">

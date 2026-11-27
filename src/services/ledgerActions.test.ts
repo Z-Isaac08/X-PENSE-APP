@@ -8,14 +8,18 @@ const firestore = vi.hoisted(() => {
     setItem: (k: string, v: string) => memory.set(k, v),
     removeItem: (k: string) => memory.delete(k),
   };
-  return { updateDoc: vi.fn(async () => {}), deleteDoc: vi.fn(async () => {}) };
+  return {
+    updateDoc: vi.fn(async () => {}),
+    deleteDoc: vi.fn(async () => {}),
+    addDoc: vi.fn(async () => ({ id: 'auto' })),
+  };
 });
 
 vi.mock('../firebase', () => ({
   db: {},
   doc: (...path: unknown[]) => path.slice(1).join('/'),
   collection: vi.fn(),
-  addDoc: vi.fn(),
+  addDoc: firestore.addDoc,
   getDocs: vi.fn(),
   updateDoc: firestore.updateDoc,
   deleteDoc: firestore.deleteDoc,
@@ -29,6 +33,7 @@ import {
   deleteExpenseWithLinks,
   deleteTransferWithLinks,
   SavingsNotEmptyError,
+  withdrawAllAndDeleteSavings,
 } from './ledgerActions';
 
 const date = new Date(2026, 8, 10).toISOString();
@@ -83,6 +88,22 @@ describe('deleteCategory', () => {
       ],
     });
     await deleteCategory('u', 'pc');
+    expect(useBudgetStore.getState().budgets.map(b => b.id)).toEqual(['fun']);
+  });
+
+  it('withdraws the whole balance to the pot, then deletes the savings budget', async () => {
+    useTransferStore.setState({
+      transfers: [
+        transfer({ id: 't1', amount: 10000, direction: 'pot_to_envelope' }),
+        transfer({ id: 't2', amount: 2500, direction: 'envelope_to_pot' }),
+      ],
+    });
+    const withdrawn = await withdrawAllAndDeleteSavings('u', 'pc');
+    expect(withdrawn).toBe(7500);
+    const last = useTransferStore.getState().transfers.slice(-1)[0];
+    expect(last).toMatchObject({ amount: 7500, direction: 'envelope_to_pot', budgetId: 'pc' });
+    // versements − retraits = 0 : le Reste à Vivre récupère exactement le solde
+    expect(useTransferStore.getState().getEnvelopeBalance('pc')).toBe(0);
     expect(useBudgetStore.getState().budgets.map(b => b.id)).toEqual(['fun']);
   });
 });

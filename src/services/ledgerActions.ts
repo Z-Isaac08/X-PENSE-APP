@@ -42,6 +42,29 @@ export const deleteCategory = async (userId: string, budgetId: string) => {
 };
 
 /**
+ * Supprime une épargne en rapatriant d'abord tout son solde dans le Reste à Vivre :
+ * un retrait est enregistré (il reste visible dans l'historique), puis l'épargne est supprimée.
+ * Renvoie le montant rapatrié.
+ */
+export const withdrawAllAndDeleteSavings = async (userId: string, budgetId: string) => {
+  const budget = useBudgetStore.getState().getBudgetById(budgetId);
+  if (!budget || budget.type !== 'savings') return 0;
+
+  const balance = Math.round(getSavingsBalance(budgetId) * 100) / 100;
+  if (balance > 0) {
+    await useTransferStore.getState().addTransfer(userId, {
+      amount: balance,
+      direction: 'envelope_to_pot',
+      budgetId,
+      description: `Retrait avant suppression de ${budget.name}`,
+      date: new Date().toISOString(),
+    });
+  }
+  await deleteCategory(userId, budgetId);
+  return Math.max(0, balance);
+};
+
+/**
  * Supprime une dépense. Si elle provient d'un « retrait + dépense » (§5.2),
  * le retrait lié est supprimé aussi : l'opération entière s'annule et le RAV ne bouge pas.
  */
