@@ -1,77 +1,47 @@
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import { useDashboardStore } from '../../../stores/dashboardStore';
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipProps } from 'recharts';
+import type { PeriodAnalytics } from '../../../services/analytics/periodAnalytics';
 import { formatCurrency } from '../../../utils';
 
-const CustomTooltip = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-white dark:bg-gray-800 p-3 border rounded-lg shadow-lg">
-        <p className="font-semibold">{label}</p>
-        {payload.map((entry: any, index: number) => (
-          <p key={index} style={{ color: entry.color }} className="text-sm">
-            {entry.name}: {formatCurrency(entry.value)}
-          </p>
-        ))}
-      </div>
-    );
-  }
-  return null;
-};
+const compact = (value: number) =>
+  value >= 1_000_000 ? `${Math.round(value / 100_000) / 10}M` : value >= 1000 ? `${Math.round(value / 1000)}k` : String(value);
 
-const MonthlyTrendsChart = () => {
-  const { getMonthlyReport } = useDashboardStore();
-  const monthlyReport = getMonthlyReport();
-
+const TrendTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
+  if (!active || !payload?.length) return null;
   return (
-    <div className="w-full h-full">
-      <h2 className="text-xl font-semibold mb-6">Tendances par période</h2>
-      {monthlyReport.length === 0 ? (
-        <div className="flex flex-col items-center justify-center h-64 text-center">
-          <p className="text-gray-500 font-medium">Aucune donnée disponible</p>
-          <p className="text-gray-400 text-sm">
-            Ajoutez des opérations pour voir vos tendances par période
-          </p>
-        </div>
-      ) : (
-        <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={monthlyReport} barCategoryGap={30}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-            <XAxis dataKey="month" tick={{ fontSize: 12 }} tickLine={{ stroke: '#9ca3af' }} />
-            <YAxis
-              tick={{ fontSize: 12 }}
-              tickLine={{ stroke: '#9ca3af' }}
-              tickFormatter={value => `${(value / 1000).toFixed(0)}k`}
-            />
-            <Tooltip content={<CustomTooltip />} />
-            <Legend />
-            <Bar
-              dataKey="totalExpenses"
-              name="Dépenses"
-              fill="#ef4444"
-              barSize={12}
-              radius={[6, 6, 0, 0]}
-            />
-            <Bar
-              dataKey="totalIncomes"
-              name="Revenus"
-              fill="#22c55e"
-              barSize={12}
-              radius={[6, 6, 0, 0]}
-            />
-          </BarChart>
-        </ResponsiveContainer>
-      )}
+    <div className="glass rounded-xl px-3 py-2 text-xs shadow-lg text-foreground">
+      <p className="font-semibold mb-1">{label}</p>
+      {payload.map(item => (
+        <p key={item.dataKey as string} className="flex items-center gap-2 tabular-nums">
+          <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm" style={{ background: item.color }} />
+          {item.name} : {formatCurrency(Number(item.value))}
+        </p>
+      ))}
     </div>
   );
 };
+
+/** Dépenses et revenus des 6 dernières périodes (statuts : dépenses = danger, revenus = success). */
+const MonthlyTrendsChart = ({ trend }: { trend: PeriodAnalytics['trend'] }) => (
+  <div className="w-full">
+    <h2 className="text-lg font-semibold mb-4">Tendances par période</h2>
+    {trend.every(t => t.expenses === 0 && t.incomes === 0) ? (
+      <p className="py-12 text-center text-sm text-muted-foreground">Ajoutez des opérations pour voir vos tendances.</p>
+    ) : (
+      <div className="h-64" role="img" aria-label={trend.map(t => `${t.label} : ${formatCurrency(t.expenses)} dépensés, ${formatCurrency(t.incomes)} reçus`).join(' ; ')}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={trend} barGap={2} barCategoryGap="28%">
+            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} tickLine={false} axisLine={{ stroke: 'var(--border)' }} />
+            <YAxis tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} tickLine={false} axisLine={false} width={36} tickFormatter={compact} />
+            <Tooltip content={<TrendTooltip />} cursor={{ fill: 'var(--muted)', opacity: 0.6 }} />
+            <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, color: 'var(--foreground)' }} />
+            <Bar dataKey="expenses" name="Dépenses" fill="var(--danger)" radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
+            <Bar dataKey="incomes" name="Revenus" fill="var(--success)" radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    )}
+  </div>
+);
 
 export default MonthlyTrendsChart;

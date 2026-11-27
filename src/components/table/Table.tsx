@@ -84,7 +84,7 @@ const Table: React.FC<TableProps> = ({
   return (
     <div className="w-full space-y-3">
       {/* Mobile Card View */}
-      <div className="grid grid-cols-1 gap-3 md:hidden">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:hidden">
         {sortedTransactions.map(transaction => {
           const isExpense = transaction.type === 'expense';
           const isIncome = transaction.type === 'income';
@@ -234,7 +234,7 @@ const Table: React.FC<TableProps> = ({
       </div>
 
       {/* Desktop Glass Table View */}
-      <GlassCard className="hidden md:block overflow-hidden p-0 border border-border rounded-2xl shadow-sm">
+      <GlassCard className="hidden lg:block overflow-hidden p-0 border border-border rounded-2xl shadow-sm">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-border bg-neutral-100/60 dark:bg-white/[0.03] text-[11px] font-bold uppercase tracking-wider text-muted-foreground">

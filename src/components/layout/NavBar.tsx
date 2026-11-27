@@ -74,7 +74,7 @@ const NavBar = () => {
 
         {/* Navigation principale (Desktop) - indicateur glissant */}
         {user && (
-          <nav className="hidden md:flex items-center gap-1 bg-muted p-1 rounded-full border border-border">
+          <nav className="hidden lg:flex items-center gap-1 bg-muted p-1 rounded-full border border-border">
             {navItems.map(item => {
               const Icon = item.icon;
               const isActive = location.pathname === item.path;
@@ -193,7 +193,7 @@ const NavBar = () => {
     {user && (
       <nav
         aria-label="Navigation principale"
-        className="glass md:hidden fixed inset-x-0 bottom-0 z-20 border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)]"
+        className="glass lg:hidden fixed inset-x-0 bottom-0 z-20 border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="grid grid-cols-5">
           {navItems.map(item => {

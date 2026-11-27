@@ -1,70 +1,57 @@
-// KPICard.tsx
-import { Info, TrendingDown, TrendingUp } from 'lucide-react';
+import { TrendingDown, TrendingUp } from 'lucide-react';
 import React from 'react';
+import { cn } from '../../../lib/utils';
 
 interface KPICardProps {
-  value: string | number;
   label: string;
+  value: string;
   icon: React.ReactNode;
-  change?: number;
-  showTrend?: boolean;
-  description?: string;
+  /** Ligne d'explication sous le chiffre (référence, période…) */
+  hint?: string;
+  /** Variation en %, null = pas de référence : aucune tendance affichée */
+  change?: number | null;
+  changeLabel?: string;
+  /** Une hausse est-elle une bonne nouvelle ? (revenus : oui ; dépenses : non) */
+  higherIsBetter?: boolean;
+  /** Statut porté par une icône et un texte, jamais par la couleur seule */
+  status?: { label: string; tone: 'success' | 'warning' | 'danger'; icon: React.ReactNode };
 }
 
-export const KPICard: React.FC<KPICardProps> = ({
-  value,
-  label,
-  icon,
-  change,
-  showTrend = false,
-  description,
-}) => {
-  const getTrendColor = (change: number) => {
-    if (change > 0) return 'text-success';
-    if (change < 0) return 'text-danger';
-    return 'text-gray-500';
-  };
+const toneClass = { success: 'text-success', warning: 'text-warning', danger: 'text-danger' } as const;
 
-  const getTrendIcon = (change: number) => {
-    if (change > 0) return <TrendingUp size={16} />;
-    if (change < 0) return <TrendingDown size={16} />;
-    return null;
-  };
+export const KPICard: React.FC<KPICardProps> = ({ label, value, icon, hint, change, changeLabel, higherIsBetter = true, status }) => {
+  const hasTrend = change !== undefined && change !== null && Number.isFinite(change);
+  const rounded = hasTrend ? Math.round(change as number) : 0;
+  const good = rounded === 0 ? null : (rounded > 0) === higherIsBetter;
 
   return (
-    <div className="relative flex items-center gap-4 rounded-2xl bg-card/80 border border-border p-5 shadow-sm hover:shadow-md hover:border-neutral-300 dark:hover:border-white/20 transition-all backdrop-blur-xl">
-      <div className="p-3 rounded-xl bg-blue-500/10 text-primary-text border border-blue-500/20 shrink-0">
+    <div className="glass flex items-start gap-4 rounded-2xl p-5 shadow-sm">
+      <div aria-hidden="true" className="p-3 rounded-xl bg-primary/10 text-primary-text border border-primary/20 shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <p className="text-xl sm:text-2xl font-bold tracking-tight text-foreground truncate">
-            {value}
-          </p>
-        </div>
-        <div className="flex items-center gap-1.5 mt-0.5">
-          <p className="text-xs font-semibold text-muted-foreground truncate">{label}</p>
-          {description && (
-            <div className="group relative">
-              <Info
-                size={13}
-                className="text-muted-foreground cursor-help hover:text-primary-text transition-colors"
-              />
-              <div className="absolute bottom-full right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mb-2 w-48 max-w-[calc(100vw-3rem)] p-2.5 bg-neutral-900 dark:bg-neutral-800 text-white text-xs rounded-xl shadow-xl border border-white/10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10 pointer-events-none">
-                {description}
-              </div>
-            </div>
-          )}
-        </div>
+        <p className="text-sm font-semibold text-muted-foreground">{label}</p>
+        <p className="mt-0.5 text-2xl font-bold tracking-tight text-foreground tabular-nums truncate">{value}</p>
+        {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
 
-        {showTrend && change !== undefined && (
-          <div className={`flex items-center gap-1 text-xs font-bold mt-1.5 ${getTrendColor(change)}`}>
-            {getTrendIcon(change)}
-            <span>
-              {change > 0 ? '+' : ''}
-              {Math.round(change)} % vs période précédente
-            </span>
-          </div>
+        {status && (
+          <p className={cn('mt-1.5 flex items-center gap-1 text-xs font-bold', toneClass[status.tone])}>
+            <span aria-hidden="true">{status.icon}</span>
+            {status.label}
+          </p>
+        )}
+
+        {hasTrend && (
+          <p
+            className={cn(
+              'mt-1.5 flex items-center gap-1 text-xs font-bold',
+              good === null ? 'text-muted-foreground' : good ? 'text-success' : 'text-danger'
+            )}
+          >
+            {rounded > 0 ? <TrendingUp size={14} aria-hidden="true" /> : rounded < 0 ? <TrendingDown size={14} aria-hidden="true" /> : null}
+            {rounded > 0 ? '+' : ''}
+            {rounded} % {changeLabel}
+          </p>
         )}
       </div>
     </div>
