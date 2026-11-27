@@ -96,16 +96,16 @@ const ExpenseForm = ({
     <Card
       className={
         bare
-          ? 'w-full h-full flex flex-col justify-between bg-white/40 dark:bg-white/5 backdrop-blur-md border border-border p-6 md:p-7 rounded-3xl shadow-sm'
-          : 'w-full h-full flex flex-col justify-between p-6 md:p-8 rounded-3xl border border-border bg-card text-foreground shadow-xl'
+          ? 'w-full bg-white/40 dark:bg-white/5 backdrop-blur-md border border-border p-6 md:p-7 rounded-3xl shadow-sm'
+          : 'w-full p-6 md:p-7 rounded-3xl border border-border bg-card text-foreground shadow-sm'
       }
     >
-      <form className="flex flex-col h-full justify-between gap-5" onSubmit={handleSubmit}>
+      <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
         <div>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-danger block mb-1">
             Sortie d’argent
           </span>
-          <h2 className="text-xl font-bold tracking-tight text-foreground">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
             Nouvelle dépense
           </h2>
         </div>
@@ -178,7 +178,7 @@ const ExpenseForm = ({
           )}
         </div>
 
-        <Button variant="destructive" className="w-full h-12 mt-2 font-bold" type="submit">
+        <Button variant="destructive" className="w-full h-12 font-bold" type="submit">
           <CirclePlus className="w-5 h-5" />
           <span>Ajouter la dépense</span>
         </Button>
