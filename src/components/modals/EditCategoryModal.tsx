@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import type { BudgetInterface, BudgetType } from '../../stores/budgetStore';
 import { useBudgetStore } from '../../stores/budgetStore';
 import { useUserStore } from '../../stores/userStore';
+import { amountInputMode, amountPlaceholder, cleanAmountInput, formatAmountInput } from '../../utils';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
@@ -19,7 +20,7 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
 
   const [name, setName] = useState(budget.name);
   const [type, setType] = useState<BudgetType>(budget.type);
-  const [amount, setAmount] = useState(budget.amount?.toString() || '');
+  const [amount, setAmount] = useState(() => (budget.amount ? formatAmountInput(String(budget.amount)) : ''));
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -31,11 +32,11 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
       return;
     }
 
-    if ((type === 'capped' || type === 'savings') && (!amount.trim() || isNaN(Number(amount)))) {
+    if ((type === 'capped' || type === 'savings') && !(cleanAmountInput(amount) > 0)) {
       toast.error(
         type === 'capped'
-          ? 'Le plafond doit être un nombre valide.'
-          : "L'objectif d'épargne doit être un nombre valide."
+          ? 'Le plafond doit être un montant supérieur à 0.'
+          : "L'objectif d'épargne doit être un montant supérieur à 0."
       );
       return;
     }
@@ -46,7 +47,7 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
         name: name.trim(),
         type,
       };
-      if (type === 'capped' || type === 'savings') updatedBudget.amount = Number(amount);
+      if (type === 'capped' || type === 'savings') updatedBudget.amount = cleanAmountInput(amount);
       else if (budget.type === 'savings' || budget.type === 'capped') updatedBudget.amount = 0;
       await updateBudget(user.id, budget.id, updatedBudget);
       toast.success('Catégorie mise à jour avec succès !');
@@ -110,14 +111,11 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
               </label>
               <Input
                 id="editcategorymodal-champ"
-                type="number"
+                type="text"
+                inputMode={amountInputMode()}
                 value={amount}
-                onChange={e => setAmount(e.target.value)}
-                placeholder={
-                  type === 'capped' ? 'Montant maximum (ex: 300)' : 'Montant cible (ex: 300)'
-                }
-                min="0"
-                step="any"
+                onChange={e => setAmount(formatAmountInput(e.target.value))}
+                placeholder={amountPlaceholder()}
                 required
               />
             </div>
