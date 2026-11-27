@@ -8,7 +8,7 @@ import { useIncomeStore } from '../../stores/incomeStore';
 import { usePreferencesStore } from '../../stores/preferencesStore';
 import { useTransferStore } from '../../stores/transferStore';
 import { useUserStore } from '../../stores/userStore';
-import { cleanAmountInput, formatAmountInput } from '../../utils';
+import { cleanAmountInput, formatAmountInput, amountInputMode, amountPlaceholder } from '../../utils';
 import { getCurrentPeriod, isDateInPeriod } from '../../utils/period';
 import { notifyIfHighExpense, runNotificationEngine } from '../notifications/notificationEngine';
 import { Button, Card } from '../ui';
@@ -131,11 +131,12 @@ const ExpenseForm = ({
               Montant
             </label>
             <input
+              inputMode={amountInputMode()}
               id="expenseform-montant"
               type="text"
               className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
               value={newExpense.amount}
-              placeholder="0,00"
+              placeholder={amountPlaceholder()}
               onChange={e =>
                 setNewExpense({ ...newExpense, amount: formatAmountInput(e.target.value) })
               }

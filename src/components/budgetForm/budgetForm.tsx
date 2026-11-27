@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { useBudgetStore, type BudgetType } from '../../stores/budgetStore';
 import { useUserStore } from '../../stores/userStore';
-import { cleanAmountInput, formatAmountInput } from '../../utils';
+import { cleanAmountInput, formatAmountInput, amountInputMode } from '../../utils';
 import { Button } from '../ui/button';
 import HeaderForm from '../ui/HeaderForm';
 import { Input } from '../ui/input';
@@ -174,6 +174,7 @@ const BudgetForm = ({
               {budgetType === 'capped' ? 'Plafond de dépense *' : 'Objectif cible *'}
             </label>
             <Input
+              inputMode={amountInputMode()}
               id="budgetform-champ"
               type="text"
               value={newBudget.amount}

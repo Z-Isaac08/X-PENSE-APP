@@ -8,7 +8,7 @@ import { useFixedChargeStore } from '../../stores/fixedChargeStore';
 import { useIncomeStore } from '../../stores/incomeStore';
 import { useTransferStore } from '../../stores/transferStore';
 import { useUserStore } from '../../stores/userStore';
-import { cleanAmountInput, formatAmountInput, formatCurrency } from '../../utils';
+import { cleanAmountInput, formatAmountInput, formatCurrency, amountInputMode, amountPlaceholder } from '../../utils';
 import { runNotificationEngine } from '../notifications/notificationEngine';
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui';
 
@@ -137,8 +137,8 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
             <input
               id="addexpensemodal-montant"
               type="text"
-              inputMode="decimal"
-              placeholder="0,00"
+              inputMode={amountInputMode()}
+              placeholder={amountPlaceholder()}
               value={amount}
               onChange={e => setAmount(formatAmountInput(e.target.value))}
               className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"

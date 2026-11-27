@@ -6,7 +6,7 @@ import { useExpenseStore, type ExpenseInterface } from '../../stores/expenseStor
 import { useIncomeStore, type IncomeInterface } from '../../stores/incomeStore';
 import { useUserStore } from '../../stores/userStore';
 import { useTransferStore } from '../../stores/transferStore';
-import { cleanAmountInput } from '../../utils';
+import { amountInputMode, amountPlaceholder, cleanAmountInput, formatAmountInput } from '../../utils';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
@@ -44,7 +44,7 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
   const initialBudget = 'budget' in transaction && transaction.budget ? transaction.budget : '';
 
   const [name, setName] = useState(initialName);
-  const [amount, setAmount] = useState(transaction.amount.toString());
+  const [amount, setAmount] = useState(() => formatAmountInput(String(transaction.amount)));
   const [budgetId, setBudgetId] = useState(initialBudget);
   const [loading, setLoading] = useState(false);
 
@@ -133,8 +133,9 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
               id="edittransactionmodal-montant"
               type="text"
               value={amount}
-              onChange={e => setAmount(e.target.value)}
-              placeholder="0.00"
+              onChange={e => setAmount(formatAmountInput(e.target.value))}
+              inputMode={amountInputMode()}
+              placeholder={amountPlaceholder()}
               disabled={isLinkedToSavings}
               aria-describedby={isLinkedToSavings ? 'linked-savings-hint' : undefined}
               required

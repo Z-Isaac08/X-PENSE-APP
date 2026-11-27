@@ -7,7 +7,7 @@ import { useCurrencyStore, type CurrencyType } from '../../stores/currencyStore'
 import { useFixedChargeStore } from '../../stores/fixedChargeStore';
 import { usePreferencesStore, type ProfileType } from '../../stores/preferencesStore';
 import { useUserStore } from '../../stores/userStore';
-import { cleanAmountInput, formatAmountInput, formatCurrency } from '../../utils';
+import { cleanAmountInput, formatAmountInput, formatCurrency, amountInputMode, amountPlaceholder } from '../../utils';
 import {
   calculateFixedChargeDeduction,
   getNextFixedChargeDueDate,
@@ -319,8 +319,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                   <input
                     id="onboardingwizard-argent-total-actuellement-disponible"
                     type="text"
-                    inputMode="decimal"
-                    placeholder="0,00"
+                    inputMode={amountInputMode()}
+                    placeholder={amountPlaceholder()}
                     value={balanceInput}
                     onChange={e => setBalanceInput(formatAmountInput(e.target.value))}
                     className="w-full h-14 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-lg font-bold text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-ring/60"
@@ -367,7 +367,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                   />
                   <input
                     type="text"
-                    inputMode="decimal"
+                    inputMode={amountInputMode()}
                     placeholder="Montant"
                     value={fc.amount}
                     onChange={e => {
@@ -445,8 +445,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                 <input
                   id="onboardingwizard-montant-cible-a-atteindre"
                   type="text"
-                  inputMode="decimal"
-                  placeholder="0,00"
+                  inputMode={amountInputMode()}
+                  placeholder={amountPlaceholder()}
                   value={savingsGoal}
                   onChange={e => setSavingsGoal(formatAmountInput(e.target.value))}
                   className="w-full h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-xs font-bold text-foreground"

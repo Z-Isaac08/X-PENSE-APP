@@ -27,7 +27,7 @@ import { GlassCard } from '../components/ui/glass-card';
 import { Input } from '../components/ui/input';
 import { AccountApiError, deleteAccount, resetAllData } from '../services/accountService';
 import { saveProfilePreferences } from '../services/profileService';
-import { cleanAmountInput, formatAmountInput } from '../utils';
+import { cleanAmountInput, formatAmountInput, amountInputMode } from '../utils';
 import { formatPeriodLabel, getCurrentPeriod } from '../utils/period';
 import { useBudgetStore } from '../stores/budgetStore';
 import { useCurrencyStore } from '../stores/currencyStore';
@@ -354,8 +354,8 @@ const SettingsPage = () => {
                 </label>
                 <div className="relative">
                   <Input
+                    inputMode={amountInputMode()}
                     id="settings-initial-balance"
-                    inputMode="numeric"
                     autoComplete="off"
                     aria-describedby="settings-initial-balance-aide"
                     value={balanceDraft}

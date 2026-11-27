@@ -1,4 +1,4 @@
-import { useCurrencyStore } from "./stores/currencyStore";
+import { type CurrencyType, useCurrencyStore } from "./stores/currencyStore";
 
 // ✅ Format d'affichage "30 juin 2025"
 export function formatDateDisplay(date: Date | string | number): string {
@@ -37,25 +37,53 @@ export function formatCurrency(amount: number): string {
   return `${rounded.toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g, ' ')} FCFA`;
 }
 
+const activeCurrency = (): CurrencyType => useCurrencyStore.getState().currency;
+
 /**
- * Format d'affichage pour les champs de saisie (ajoute les points)
+ * Format d'affichage d'un champ de montant, selon la devise :
+ * - FCFA : entiers, points pour les milliers (1.500.000) ;
+ * - EUR : décimales autorisées, virgule ou point tapés deviennent une virgule,
+ *   2 décimales au plus, espaces pour les milliers (1 234,56).
  */
-export function formatAmountInput(value: string): string {
-  // Supprimer tout ce qui n'est pas un chiffre
-  const rawValue = value.replace(/\D/g, '');
-  if (!rawValue) return '';
-  // Formater avec des points
-  return rawValue.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+export function formatAmountInput(value: string, currency: CurrencyType = activeCurrency()): string {
+  if (currency !== 'EUR') {
+    const rawValue = value.replace(/\D/g, '');
+    if (!rawValue) return '';
+    return rawValue.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  const cleaned = value.replace(/[^\d.,]/g, '');
+  const separator = cleaned.search(/[.,]/);
+  const integerDigits = (separator === -1 ? cleaned : cleaned.slice(0, separator)).replace(/^0+(?=\d)/, '');
+  const decimals = separator === -1 ? null : cleaned.slice(separator + 1).replace(/[.,]/g, '').slice(0, 2);
+  if (!integerDigits && decimals === null) return '';
+  const grouped = (integerDigits || '0').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return decimals === null ? grouped : `${grouped},${decimals}`;
 }
 
 /**
- * Nettoie la valeur formatée pour obtenir un nombre pur
+ * Relit un champ de montant formaté et renvoie un nombre (arrondi au centime en euros).
  */
-export function cleanAmountInput(value: string): number {
-  return parseFloat(value.replace(/\./g, '')) || 0;
+export function cleanAmountInput(value: string, currency: CurrencyType = activeCurrency()): number {
+  // \s couvre aussi les espaces insécables (U+00A0, U+202F)
+  if (currency !== 'EUR') {
+    return parseFloat(value.replace(/[.\s]/g, '')) || 0;
+  }
+  const normalized = value.replace(/\s/g, '').replace(',', '.');
+  return Math.round((parseFloat(normalized) || 0) * 100) / 100;
+}
+
+/** Clavier mobile adapté : avec la virgule en euros, chiffres seuls en FCFA. */
+export function amountInputMode(currency: CurrencyType = activeCurrency()): 'decimal' | 'numeric' {
+  return currency === 'EUR' ? 'decimal' : 'numeric';
 }
 
 // 📊 Percentage formatting
 export function formatPercentage(value: number): string {
   return `${value.toFixed(1)}%`;
+}
+
+/** Exemple affiché dans un champ de montant vide. */
+export function amountPlaceholder(currency: CurrencyType = activeCurrency()): string {
+  return currency === 'EUR' ? '0,00' : '0';
 }

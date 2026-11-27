@@ -10,7 +10,7 @@ import {
 } from '../../stores/fixedChargeStore';
 import { usePreferencesStore } from '../../stores/preferencesStore';
 import { useUserStore } from '../../stores/userStore';
-import { cleanAmountInput, formatAmountInput, formatCurrency } from '../../utils';
+import { cleanAmountInput, formatAmountInput, formatCurrency, amountInputMode } from '../../utils';
 import { getNextFixedChargeDueDate } from '../../utils/livingAllowanceCalculator';
 import { getCurrentPeriod, getPeriodForDate, getPeriodKey } from '../../utils/period';
 import {
@@ -257,8 +257,8 @@ export const FixedChargesSection: React.FC = () => {
             <div className="space-y-1.5">
               <label htmlFor="fc-amount" className="block text-sm font-medium">Montant</label>
               <Input
+                inputMode={amountInputMode()}
                 id="fc-amount"
-                inputMode="numeric"
                 value={form.amount}
                 onChange={e => setForm(f => ({ ...f, amount: formatAmountInput(e.target.value) }))}
                 required
