@@ -48,7 +48,8 @@ const DailySpendingChart = () => {
               dataKey="label"
               tick={{ fontSize: 12 }}
               tickLine={{ stroke: '#9ca3af' }}
-              interval={2} // Show every 3rd day to avoid clutter
+              interval="preserveStartEnd"
+              minTickGap={24}
             />
             <YAxis
               tick={{ fontSize: 12 }}

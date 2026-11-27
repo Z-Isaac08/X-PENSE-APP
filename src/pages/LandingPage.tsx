@@ -139,26 +139,26 @@ const AppPreview = () => (
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           Reste à Vivre
         </p>
-        <p className="mt-1 text-4xl md:text-5xl font-black tracking-tight tabular-nums">842 €</p>
+        <p className="mt-1 text-4xl md:text-5xl font-black tracking-tight tabular-nums">842 FCFA</p>
         <p className="mt-1 text-xs text-muted-foreground">Charges fixes et épargne déjà déduites</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:col-span-2">
         <div className="rounded-2xl border border-border bg-card p-3">
           <p className="text-xs text-muted-foreground">Par jour</p>
-          <p className="text-xl font-bold text-primary-text tabular-nums">40 €</p>
+          <p className="text-xl font-bold text-primary-text tabular-nums">40 FCFA</p>
         </div>
         <div className="rounded-2xl border border-border bg-card p-3">
           <p className="text-xs text-muted-foreground">Par semaine</p>
-          <p className="text-xl font-bold tabular-nums">280 €</p>
+          <p className="text-xl font-bold tabular-nums">280 FCFA</p>
         </div>
       </div>
     </div>
 
     <ul className="mt-6 space-y-3 border-t border-border pt-5">
       {[
-        { name: 'Courses', meta: '180 / 250 €', value: 72, bar: 'bg-primary' },
-        { name: 'Sorties', meta: '92 / 100 €', value: 92, bar: 'bg-warning' },
-        { name: 'Vacances', meta: '600 / 1 000 € épargnés', value: 60, bar: 'bg-savings' },
+        { name: 'Courses', meta: '180 / 250 FCFA', value: 72, bar: 'bg-primary' },
+        { name: 'Sorties', meta: '92 / 100 FCFA', value: 92, bar: 'bg-warning' },
+        { name: 'Vacances', meta: '600 / 1 000 FCFA épargnés', value: 60, bar: 'bg-savings' },
       ].map(row => (
         <li key={row.name} className="space-y-1.5">
           <div className="flex justify-between gap-3 text-sm">
@@ -166,7 +166,10 @@ const AppPreview = () => (
             <span className="text-muted-foreground tabular-nums shrink-0">{row.meta}</span>
           </div>
           <div className="h-2 rounded-full bg-muted overflow-hidden">
-            <div className={cn('h-full rounded-full', row.bar)} style={{ width: `${row.value}%` }} />
+            <div
+              className={cn('h-full rounded-full', row.bar)}
+              style={{ width: `${row.value}%` }}
+            />
           </div>
         </li>
       ))}
@@ -223,7 +226,8 @@ const LandingPage = () => {
               className="text-center lg:text-left"
             >
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-balance">
-                Sachez chaque jour combien vous pouvez <span className="text-primary-text">dépenser</span>.
+                Sachez chaque jour combien vous pouvez{' '}
+                <span className="text-primary-text">dépenser</span>.
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0 text-pretty">
                 Xpense calcule votre Reste à Vivre réel, charges fixes et épargne déduites, puis le
@@ -267,7 +271,10 @@ const LandingPage = () => {
         >
           <div className="mx-auto max-w-6xl">
             <motion.div {...reveal} className="max-w-2xl">
-              <h2 id="fonctionnement-titre" className="text-3xl lg:text-4xl font-black tracking-tight">
+              <h2
+                id="fonctionnement-titre"
+                className="text-3xl lg:text-4xl font-black tracking-tight"
+              >
                 Trois gestes pour démarrer
               </h2>
               <p className="mt-4 text-muted-foreground leading-relaxed">
@@ -278,7 +285,11 @@ const LandingPage = () => {
 
             <ol className="mt-12 grid gap-6 md:grid-cols-3">
               {steps.map((step, index) => (
-                <motion.li key={step.title} {...reveal} transition={{ ...reveal.transition, delay: index * 0.08 }}>
+                <motion.li
+                  key={step.title}
+                  {...reveal}
+                  transition={{ ...reveal.transition, delay: index * 0.08 }}
+                >
                   <div className="flex items-center gap-3">
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
                       {index + 1}
@@ -312,7 +323,9 @@ const LandingPage = () => {
                   <GlassCard className="h-full p-6">
                     <type.icon className={cn('size-6', type.tone)} aria-hidden="true" />
                     <h3 className="mt-4 text-lg font-bold">{type.title}</h3>
-                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{type.text}</p>
+                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                      {type.text}
+                    </p>
                   </GlassCard>
                 </motion.div>
               ))}
@@ -323,7 +336,9 @@ const LandingPage = () => {
                 <motion.li key={feature.title} {...reveal}>
                   <feature.icon className="size-5 text-primary-text" aria-hidden="true" />
                   <h3 className="mt-3 font-bold">{feature.title}</h3>
-                  <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{feature.text}</p>
+                  <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+                    {feature.text}
+                  </p>
                 </motion.li>
               ))}
             </ul>
@@ -341,7 +356,8 @@ const LandingPage = () => {
                 Vos comptes, sous votre contrôle
               </h2>
               <p className="mt-4 text-muted-foreground leading-relaxed">
-                Vous saisissez vos opérations vous-même : Xpense ne lit jamais votre compte bancaire.
+                Vous saisissez vos opérations vous-même : Xpense ne lit jamais votre compte
+                bancaire.
               </p>
             </motion.div>
             <ul className="grid gap-8 sm:grid-cols-3 lg:col-span-2">
@@ -349,7 +365,9 @@ const LandingPage = () => {
                 <motion.li key={point.title} {...reveal}>
                   <point.icon className="size-5 text-success" aria-hidden="true" />
                   <h3 className="mt-3 font-bold">{point.title}</h3>
-                  <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{point.text}</p>
+                  <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+                    {point.text}
+                  </p>
                 </motion.li>
               ))}
             </ul>
@@ -359,7 +377,10 @@ const LandingPage = () => {
         {/* Appel final */}
         <section aria-labelledby="cta-titre" className="px-4 sm:px-6 py-24">
           <motion.div {...reveal} className="mx-auto max-w-2xl text-center">
-            <h2 id="cta-titre" className="text-3xl lg:text-5xl font-black tracking-tight text-balance">
+            <h2
+              id="cta-titre"
+              className="text-3xl lg:text-5xl font-black tracking-tight text-balance"
+            >
               Votre budget du jour, en deux minutes
             </h2>
             <p className="mt-4 text-muted-foreground leading-relaxed">

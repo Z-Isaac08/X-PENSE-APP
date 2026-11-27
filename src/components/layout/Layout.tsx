@@ -81,6 +81,8 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       </main>
       {!isNoLayout && <OnboardingGate />}
       {!isNoLayout && <Footer />}
+      {/* Réserve la place de la barre d'onglets mobile */}
+      {!isNoLayout && <div aria-hidden="true" className="h-[calc(3.5rem+env(safe-area-inset-bottom))] md:hidden" />}
     </section>
   );
 };

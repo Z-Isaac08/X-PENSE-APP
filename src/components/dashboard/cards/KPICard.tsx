@@ -50,7 +50,7 @@ export const KPICard: React.FC<KPICardProps> = ({
                 size={13}
                 className="text-muted-foreground cursor-help hover:text-primary-text transition-colors"
               />
-              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2.5 bg-neutral-900 dark:bg-neutral-800 text-white text-xs rounded-xl shadow-xl border border-white/10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10 pointer-events-none">
+              <div className="absolute bottom-full right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mb-2 w-48 max-w-[calc(100vw-3rem)] p-2.5 bg-neutral-900 dark:bg-neutral-800 text-white text-xs rounded-xl shadow-xl border border-white/10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10 pointer-events-none">
                 {description}
               </div>
             </div>
@@ -62,7 +62,7 @@ export const KPICard: React.FC<KPICardProps> = ({
             {getTrendIcon(change)}
             <span>
               {change > 0 ? '+' : ''}
-              {change}% vs mois dernier
+              {Math.round(change)} % vs période précédente
             </span>
           </div>
         )}

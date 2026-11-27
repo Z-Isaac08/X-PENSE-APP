@@ -54,6 +54,7 @@ const NavBar = () => {
   ];
 
   return (
+    <>
     <header className="sticky top-0 z-50 w-full bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md border-b border-border transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[4.5rem] flex items-center justify-between gap-4">
         {/* Logo et Titre */}
@@ -66,7 +67,7 @@ const NavBar = () => {
             className="h-8 transition-transform group-hover:scale-105"
             alt="Xpense Logo"
           />
-          <span className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
+          <span className="text-lg sm:text-2xl font-black tracking-tight text-foreground">
             <span className="text-primary-text">X</span>pense
           </span>
         </Link>
@@ -108,38 +109,14 @@ const NavBar = () => {
 
         {/* Actions Utilisateur */}
         {user && (
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Quick nav mobile icons */}
-            <div className="flex md:hidden items-center gap-1">
-              {navItems.map(item => {
-                const Icon = item.icon;
-                const isActive = location.pathname === item.path;
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    aria-label={item.label}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`p-2.5 rounded-full transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                      isActive
-                        ? 'bg-primary/10 text-primary-text'
-                        : 'text-muted-foreground hover:bg-muted'
-                    }`}
-                    title={item.label}
-                  >
-                    <Icon className="w-4 h-4" aria-hidden="true" />
-                  </Link>
-                );
-              })}
-            </div>
-
+          <div className="flex items-center gap-1 sm:gap-3">
             {/* Notifications */}
             <div className="relative">
               <Link
                 to="/h/notifications"
                 aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} non lues` : 'Notifications'}
                 aria-current={location.pathname === '/h/notifications' ? 'page' : undefined}
-                className={`inline-flex p-2.5 rounded-full transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`inline-flex items-center justify-center w-11 h-11 sm:w-auto sm:h-auto sm:p-2.5 rounded-full transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   location.pathname === '/h/notifications'
                     ? 'bg-primary/10 text-primary-text'
                     : 'text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800/80'
@@ -158,7 +135,7 @@ const NavBar = () => {
 
             {/* Theme Toggle */}
             <button
-              className="p-2 sm:p-2.5 rounded-full text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition-all cursor-pointer hover:rotate-12"
+              className="inline-flex items-center justify-center w-11 h-11 sm:w-auto sm:h-auto sm:p-2.5 rounded-full text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition-all cursor-pointer hover:rotate-12"
               onClick={toggleTheme}
               title="Changer de thème"
               aria-label="Changer de thème"
@@ -170,19 +147,19 @@ const NavBar = () => {
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label="Menu du compte"
-                className={`flex items-center gap-2 rounded-full pl-2 pr-2.5 py-1.5 text-xs font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`flex items-center gap-2 rounded-full p-1.5 sm:pl-2 sm:pr-2.5 text-xs font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isAccountPage
                     ? 'bg-primary text-primary-foreground border-transparent shadow-md shadow-blue-500/25'
                     : 'border-border bg-muted text-foreground hover:border-neutral-300 dark:hover:border-neutral-700'
                 }`}
               >
-                <span aria-hidden="true" className="w-6 h-6 rounded-full bg-primary/20 text-primary-text flex items-center justify-center font-bold text-[11px]">
+                <span aria-hidden="true" className="w-8 h-8 sm:w-6 sm:h-6 rounded-full bg-primary/20 text-primary-text flex items-center justify-center font-bold text-[11px]">
                   {user.displayName ? user.displayName.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />}
                 </span>
                 <span className="hidden sm:inline-block max-w-[100px] truncate">
                   {user.displayName?.split(' ')[0] || 'Compte'}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
+                <ChevronDown className="hidden sm:block w-3.5 h-3.5 opacity-70" aria-hidden="true" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 {user.email && (
@@ -211,6 +188,36 @@ const NavBar = () => {
         )}
       </div>
     </header>
+
+    {/* Navigation mobile : barre d'onglets en bas d'écran, à portée de pouce */}
+    {user && (
+      <nav
+        aria-label="Navigation principale"
+        className="glass md:hidden fixed inset-x-0 bottom-0 z-20 border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)]"
+      >
+        <ul className="grid grid-cols-5">
+          {navItems.map(item => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
+            return (
+              <li key={item.path}>
+                <Link
+                  to={item.path}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
+                    isActive ? 'text-primary-text' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <Icon className="w-5 h-5" aria-hidden="true" />
+                  <span className="max-w-full truncate px-1">{item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    )}
+    </>
   );
 };
 

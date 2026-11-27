@@ -175,7 +175,7 @@ const Table: React.FC<TableProps> = ({
                 </div>
 
                 <span
-                  className={`text-base font-bold tracking-tight ${
+                  className={`shrink-0 whitespace-nowrap text-base font-bold tracking-tight tabular-nums ${
                     isExpense || transferContext === 'out'
                       ? 'text-danger'
                       : isIncome || transferContext === 'in'
@@ -347,7 +347,7 @@ const Table: React.FC<TableProps> = ({
                     )}
                   </td>
 
-                  <td className="py-4 px-6 text-right font-bold tracking-tight text-base">
+                  <td className="py-4 px-6 text-right font-bold tracking-tight text-base whitespace-nowrap tabular-nums">
                     <span
                       className={
                         isExpense || transferContext === 'out'

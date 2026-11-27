@@ -145,71 +145,69 @@ const NotificationCard: React.FC<NotificationProps> = ({
         read
           ? 'bg-card/40 border-border opacity-80'
           : 'bg-card/90 border-border shadow-sm hover:shadow-md'
-      } border-l-4 ${config.accentBorder} p-5 backdrop-blur-xl`}
+      } border-l-4 ${config.accentBorder} p-4 sm:p-5 backdrop-blur-xl`}
     >
-      <div className="flex items-start gap-4">
-        {/* Badge d'icône Luminescent */}
+      <div className="flex items-start gap-3 sm:gap-4">
+        {/* Icône : de quoi parle la notification */}
         <div
-          className={`p-3 rounded-2xl border shrink-0 transition-transform duration-300 group-hover:scale-105 ${config.glowBg}`}
+          aria-hidden="true"
+          className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl border shrink-0 transition-transform duration-300 group-hover:scale-105 ${config.glowBg}`}
         >
           {icon}
         </div>
 
-        {/* Contenu principal */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
-            <div className="flex items-center gap-2">
+          {/* En-tête : statut, date et actions sur une ligne ; le message garde toute la largeur */}
+          <div className="flex items-start justify-between gap-2 mb-1.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
               <Badge variant={config.badgeVariant} size="sm">
                 {config.badgeLabel}
               </Badge>
               {!read && (
-                <span className="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <span className="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" aria-label="Non lue" />
+              )}
+              <span className="text-xs text-muted-foreground">{formatDateDisplay(date)}</span>
+            </div>
+
+            <div className="-mt-1.5 -mr-1.5 flex items-center shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
+              {!read && (
+                <button
+                  type="button"
+                  onClick={() => onMarkAsRead(id)}
+                  aria-label="Marquer comme lue"
+                  title="Marquer comme lue"
+                  className="inline-flex h-10 w-10 items-center justify-center text-muted-foreground hover:text-success hover:bg-success/10 rounded-xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={() => onDelete(id)}
+                  aria-label="Supprimer la notification"
+                  title="Supprimer"
+                  className="inline-flex h-10 w-10 items-center justify-center text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
               )}
             </div>
-            <span className="text-xs text-muted-foreground">
-              {formatDateDisplay(date)}
-            </span>
           </div>
 
-          <p className="text-sm font-medium text-foreground leading-relaxed">
-            {cleanMessage}
-          </p>
+          <p className="text-sm font-medium text-foreground leading-relaxed">{cleanMessage}</p>
 
           {/* Action contextuelle si disponible */}
           {actionUrl && actionLabel && (
             <div className="mt-3">
               <Link
                 to={actionUrl}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text hover:text-blue-600 dark:hover:text-blue-300 transition-colors py-1 px-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200/50 dark:border-blue-800/50"
+                className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-primary-text transition-colors py-1 px-3 rounded-lg bg-primary/10 border border-primary/20 hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span>{actionLabel}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
             </div>
-          )}
-        </div>
-
-        {/* Boutons d'action : Marquer comme lu / Supprimer */}
-        <div className="flex items-center gap-1 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
-          {!read && (
-            <button
-              type="button"
-              onClick={() => onMarkAsRead(id)}
-              className="p-1.5 text-muted-foreground hover:text-success hover:bg-success/10 rounded-xl transition-all"
-              title="Marquer comme lu"
-            >
-              <Check className="w-4 h-4" />
-            </button>
-          )}
-          {onDelete && (
-            <button
-              type="button"
-              onClick={() => onDelete(id)}
-              className="p-1.5 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-xl transition-all"
-              title="Supprimer"
-            >
-              <X className="w-4 h-4" />
-            </button>
           )}
         </div>
       </div>

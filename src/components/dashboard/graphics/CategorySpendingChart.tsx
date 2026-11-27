@@ -50,9 +50,7 @@ const CategorySpendingChart = () => {
               cy="50%"
               outerRadius={80}
               innerRadius={40}
-              label={({ budget, total, totalSum }) =>
-                `${budget}: ${((total / totalSum) * 100).toFixed(1)}%`
-              }
+              label={false}
               labelLine={false}
             >
               {dataWithTotal.map((_entry: any, index: number) => (
@@ -60,7 +58,12 @@ const CategorySpendingChart = () => {
               ))}
             </Pie>
             <Tooltip content={<CustomTooltip />} />
-            <Legend />
+            <Legend
+              formatter={(value: string, entry: { payload?: unknown }) => {
+                const total = (entry.payload as { total?: number } | undefined)?.total ?? 0;
+                return `${value} (${Math.round((total / (totalSum || 1)) * 100)} %)`;
+              }}
+            />
           </PieChart>
         </ResponsiveContainer>
       )}

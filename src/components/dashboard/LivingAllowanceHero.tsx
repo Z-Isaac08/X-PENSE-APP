@@ -79,13 +79,13 @@ export const LivingAllowanceHero: React.FC<LivingAllowanceHeroProps> = ({
       <div className="relative z-10 space-y-6">
         {/* Bandeau Permanent de Période (§3.2bis) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-muted border border-border backdrop-blur-md">
-          <div className="flex items-center gap-2.5 text-xs md:text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-            <span className="p-1.5 rounded-lg bg-primary/10 text-primary-text">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs md:text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+            <span aria-hidden="true" className="p-1.5 rounded-lg bg-primary/10 text-primary-text">
               <Calendar className="w-4 h-4" />
             </span>
             <span>{periodLabel}</span>
-            <span className="text-muted-foreground">•</span>
-            <span className="flex items-center gap-1 text-primary-text font-bold">
+            <span aria-hidden="true" className="hidden sm:inline text-muted-foreground">•</span>
+            <span className="flex items-center gap-1 text-primary-text font-bold whitespace-nowrap">
               <Clock className="w-3.5 h-3.5" />
               {daysProgressText} ({currentPeriod.daysRemaining}j restants)
             </span>

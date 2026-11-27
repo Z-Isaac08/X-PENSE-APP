@@ -27,33 +27,33 @@ export const KPICardsContainer: React.FC = () => {
     const kpis = [
       {
         value: formatCurrency(currentMonth.expenses),
-        label: 'Dépenses ce mois',
+        label: 'Dépenses de la période',
         icon: <CreditCard />,
         change: comparison.expenses?.change ?? 0,
         showTrend: true,
-        description: 'Total des dépenses enregistrées depuis le début du mois.',
+        description: 'Total des dépenses depuis le début de la période.',
       },
       {
         value: formatCurrency(currentMonth.incomes),
-        label: 'Revenus ce mois',
+        label: 'Revenus de la période',
         icon: <Wallet />,
         change: comparison.incomes?.change ?? 0,
         showTrend: true,
-        description: 'Total des revenus enregistrés depuis le début du mois.',
+        description: 'Total des revenus depuis le début de la période.',
       },
       {
         value: formatCurrency(currentMonth.balance),
-        label: 'Solde actuel',
+        label: 'Revenus – dépenses',
         icon: <DollarSign />,
         change: comparison.balance?.change ?? 0,
         showTrend: true,
-        description: 'Différence entre vos revenus et vos dépenses ce mois-ci.',
+        description: 'Revenus moins dépenses de la période. Votre Reste à Vivre est sur l’Accueil.',
       },
       {
         value: currentMonth.transactions,
         label: 'Transactions',
         icon: <List />,
-        description: "Nombre total d'opérations (revenus + dépenses) ce mois-ci.",
+        description: "Nombre d'opérations (revenus et dépenses) de la période.",
       },
       {
         value: formatPercentage(savingsRate),
@@ -63,15 +63,15 @@ export const KPICardsContainer: React.FC = () => {
       },
       {
         value: formatCurrency(avgSpending),
-        label: 'Dépenses moyennes/mois',
+        label: 'Dépenses moyennes par période',
         icon: <Activity />,
-        description: "Moyenne des dépenses mensuelles sur l'ensemble de votre historique.",
+        description: "Moyenne des dépenses par période sur tout votre historique.",
       },
       {
         value: formatPercentage(budgetUtilization),
         label: 'Utilisation budget',
         icon: <Target />,
-        description: 'Pourcentage du budget plafonné total consommé.',
+        description: 'Part des plafonds de la période déjà dépensée.',
       },
     ];
 

@@ -34,7 +34,7 @@ const DashboardPage = () => {
   return (
     <PageWrapper
       title="Analyses"
-      description="Analysez vos habitudes de dépenses, l'évolution de votre budget et vos tendances mensuelles."
+      description="Analysez vos habitudes de dépenses, l'évolution de votre budget et vos tendances par période."
       action={
         <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center w-full sm:w-auto">
           <select
@@ -75,7 +75,7 @@ const DashboardPage = () => {
     >
       <SEO
         title="Analyses - Xpense"
-        description="Analysez vos habitudes de dépenses, l'évolution de votre budget et vos tendances mensuelles."
+        description="Analysez vos habitudes de dépenses, l'évolution de votre budget et vos tendances par période."
       />
 
       <div className="space-y-8">

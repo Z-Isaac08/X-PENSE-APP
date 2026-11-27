@@ -105,7 +105,7 @@ const HomePage = () => {
               Bonjour, <span className="text-primary-text">{user.name}</span>
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Votre situation financière pour le mois en cours.
+              Votre situation financière sur la période en cours.
             </p>
           </div>
 
