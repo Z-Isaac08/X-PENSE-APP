@@ -156,7 +156,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
     <Dialog open={isOpen} onOpenChange={() => {}}>
       <DialogContent
         hideClose
-        className="w-full max-w-xl p-6 md:p-10 bg-card rounded-3xl shadow-2xl border border-border max-h-[96vh] overflow-y-auto"
+        className="sm:max-w-xl md:p-10"
       >
         {/* Header avec Stepper */}
         <DialogHeader className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
@@ -282,7 +282,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                   id="onboardingwizard-jour-ou-debute-votre"
                   value={startDay}
                   onChange={e => setStartDay(Number(e.target.value))}
-                  className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground font-bold cursor-pointer"
+                  className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-base sm:text-sm text-foreground font-bold cursor-pointer"
                 >
                   {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
                     <option
@@ -323,7 +323,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                     placeholder={amountPlaceholder()}
                     value={balanceInput}
                     onChange={e => setBalanceInput(formatAmountInput(e.target.value))}
-                    className="w-full h-14 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-lg font-bold text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-ring/60"
+                    className="text-base sm:text-sm w-full h-14 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-lg font-bold text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-ring/60"
                   />
                   <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">
                     {selectedCurrency}
@@ -363,7 +363,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                       updated[index].name = e.target.value;
                       setFixedChargesList(updated);
                     }}
-                    className="col-span-5 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-xs text-foreground"
+                    className="col-span-5 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-base sm:text-sm text-foreground"
                   />
                   <input
                     type="text"
@@ -375,7 +375,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                       updated[index].amount = formatAmountInput(e.target.value);
                       setFixedChargesList(updated);
                     }}
-                    className="col-span-3 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-xs text-foreground font-bold"
+                    className="col-span-3 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-3 text-base sm:text-sm text-foreground font-bold"
                   />
                   <input
                     type="number"
@@ -389,7 +389,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                       updated[index].dueDay = Number(e.target.value);
                       setFixedChargesList(updated);
                     }}
-                    className="col-span-2 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-2 text-xs text-foreground"
+                    className="col-span-2 h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-2 text-base sm:text-sm text-foreground"
                   />
                   <button
                     type="button"
@@ -434,7 +434,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                   placeholder="Ex : Fonds d'urgence, Voyage, Nouvel ordinateur"
                   value={savingsName}
                   onChange={e => setSavingsName(e.target.value)}
-                  className="w-full h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-xs text-foreground"
+                  className="w-full h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm text-foreground"
                 />
               </div>
 
@@ -449,7 +449,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                   placeholder={amountPlaceholder()}
                   value={savingsGoal}
                   onChange={e => setSavingsGoal(formatAmountInput(e.target.value))}
-                  className="w-full h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-xs font-bold text-foreground"
+                  className="w-full h-11 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm font-bold text-foreground"
                 />
               </div>
             </div>

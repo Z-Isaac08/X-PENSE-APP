@@ -171,49 +171,47 @@ export const TransferModal: React.FC<TransferModalProps> = ({
   };
 
   const selectedCategoryName =
-    categories.find(e => e.id === selectedEnvelope)?.name || 'la catégorie';
+    categories.find(e => e.id === selectedEnvelope)?.name || 'l’épargne';
 
   const actionOptions = [
     {
       id: 'deposit' as TransferDirection,
-      title: 'Verser dans la catégorie',
-      subtitle: `Alloue du budget à ${selectedEnvelope ? selectedCategoryName : 'la catégorie'} depuis le Reste à Vivre`,
+      title: 'Verser',
+      subtitle: `Met de l’argent de côté dans ${selectedCategoryName}. Votre Reste à Vivre baisse d’autant.`,
       icon: ArrowDownCircle,
     },
     {
       id: 'withdraw' as TransferDirection,
-      title: 'Récupérer dans le Reste à Vivre',
-      subtitle: `Retire de ${selectedEnvelope ? selectedCategoryName : 'la catégorie'} pour augmenter le Reste à Vivre`,
+      title: 'Retirer',
+      subtitle: `Reprend de l’argent de ${selectedCategoryName}. Votre Reste à Vivre augmente d’autant.`,
       icon: ArrowUpCircle,
     },
     {
       id: 'move_between_savings' as TransferDirection,
-      title: 'Déplacer entre cagnottes',
-      subtitle: `Déplace des fonds de ${selectedEnvelope ? selectedCategoryName : 'la cagnotte source'} vers une autre épargne`,
+      title: 'Déplacer vers une autre épargne',
+      subtitle: `Passe de l’argent de ${selectedCategoryName} à une autre épargne. Reste à Vivre inchangé.`,
       icon: ArrowLeftRight,
     },
     {
       id: 'withdraw_and_spend' as TransferDirection,
       title: 'Retirer et dépenser',
-      subtitle: `Retire de ${selectedEnvelope ? selectedCategoryName : 'l’épargne'} pour enregistrer une dépense réelle`,
+      subtitle: `Paie une dépense avec ${selectedCategoryName}. Reste à Vivre inchangé.`,
       icon: ArrowLeftRight,
     },
   ];
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
-      <DialogContent className="w-full max-w-lg max-h-[92vh] overflow-y-auto p-6 bg-card rounded-3xl shadow-2xl border border-border">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-2xl bg-savings/10 dark:bg-cyan-500/20 text-savings border border-savings/20">
               <Repeat className="w-5 h-5" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-bold text-foreground">
-                Verser / Déplacer de l'argent
-              </DialogTitle>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Gérez les mouvements entre votre Reste à Vivre et vos catégories.
+              <DialogTitle className="text-xl font-bold text-foreground">Épargne</DialogTitle>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                Versez dans une épargne, retirez-en, ou déplacez entre deux épargnes.
               </p>
             </div>
           </div>
@@ -241,7 +239,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                     aria-pressed={isSelected}
                     key={option.id}
                     onClick={() => setDirection(option.id)}
-                    className={`group relative flex items-center gap-3.5 p-3.5 rounded-2xl border transition-all duration-150 cursor-pointer select-none ${
+                    className={`group relative flex w-full min-w-0 items-start gap-3 p-3.5 rounded-2xl border text-left transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       isSelected
                         ? 'border-savings/70 bg-savings/10 dark:bg-cyan-500/15 ring-1 ring-savings/30 shadow-sm shadow-cyan-500/10'
                         : 'border-neutral-200/90 dark:border-white/10 bg-neutral-50/50 dark:bg-white/[0.02] hover:bg-neutral-100/70 dark:hover:bg-white/[0.05] hover:border-neutral-300 dark:hover:border-white/20'
@@ -272,7 +270,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                     {/* Textes */}
                     <span className="block flex-1 min-w-0">
                       <span
-                        className={`text-sm font-semibold transition-colors ${
+                        className={`block text-sm font-semibold transition-colors ${
                           isSelected
                             ? 'text-cyan-950 dark:text-cyan-100'
                             : 'text-foreground'
@@ -280,7 +278,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                       >
                         {option.title}
                       </span>
-                      <span className="block text-xs text-muted-foreground truncate">
+                      <span className="block text-xs text-muted-foreground leading-relaxed">
                         {option.subtitle}
                       </span>
                     </span>
@@ -311,7 +309,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                       setTargetCategory('');
                     }
                   }}
-                  className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-savings/60 focus:border-transparent transition-all cursor-pointer"
+                  className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-base sm:text-sm text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-savings/60 focus:border-transparent transition-all cursor-pointer"
                 >
                   <option value="">Sélectionner une catégorie...</option>
                   {categories.map(env => (
@@ -346,7 +344,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                     id="transfermodal-champ-2"
                     value={targetCategory}
                     onChange={e => setTargetCategory(e.target.value)}
-                    className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-savings/60 focus:border-transparent transition-all cursor-pointer"
+                    className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-base sm:text-sm text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-savings/60 focus:border-transparent transition-all cursor-pointer"
                   >
                     <option value="">Choisir la catégorie de destination...</option>
                     {(direction === 'move_between_savings'
@@ -386,7 +384,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
               placeholder={amountPlaceholder()}
               value={amount}
               onChange={e => setAmount(formatAmountInput(e.target.value))}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-savings/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-savings/60 focus:border-transparent transition-all"
             />
           </div>
 

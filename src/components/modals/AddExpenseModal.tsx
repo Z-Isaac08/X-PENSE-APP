@@ -92,7 +92,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
-      <DialogContent className="w-full max-w-md p-6 bg-card rounded-3xl shadow-xl border border-border">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-danger/10 border border-danger/20 text-danger">
@@ -126,7 +126,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
               placeholder="Ex : Courses, Restaurant, Transport..."
               value={name}
               onChange={e => setName(e.target.value)}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
             />
           </div>
 
@@ -141,7 +141,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
               placeholder={amountPlaceholder()}
               value={amount}
               onChange={e => setAmount(formatAmountInput(e.target.value))}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
             />
           </div>
 
@@ -153,7 +153,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
               id="addexpensemodal-categorie-facultatif"
               value={budgetId}
               onChange={e => setBudgetId(e.target.value)}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all cursor-pointer"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-base sm:text-sm text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all cursor-pointer"
             >
               <option value="">Sélectionner une catégorie...</option>
               {budgets
@@ -184,7 +184,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
               type="date"
               value={date}
               onChange={e => setDate(e.target.value)}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
             />
           </div>
 

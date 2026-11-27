@@ -59,7 +59,7 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
-      <DialogContent className="w-full max-w-md p-6 bg-card rounded-3xl shadow-xl border border-border">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
           <DialogTitle className="text-xl font-bold text-foreground">
             Ajouter un Revenu
@@ -86,7 +86,7 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
               placeholder="Ex: Salaire, Bourse, Aide familiale, Job..."
               value={source}
               onChange={e => setSource(e.target.value)}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
             />
           </div>
 
@@ -101,7 +101,7 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
               placeholder={amountPlaceholder()}
               value={amount}
               onChange={e => setAmount(formatAmountInput(e.target.value))}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
             />
           </div>
 
@@ -114,7 +114,7 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
               type="date"
               value={date}
               onChange={e => setDate(e.target.value)}
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
             />
           </div>
 

@@ -113,7 +113,7 @@ const RegisterPage = () => {
                 onChange={(e) => setName(e.target.value)}
                 required
                 aria-label="Nom complet"
-                className="w-full h-12 rounded-xl bg-white/8 border border-white/10 text-white placeholder-neutral-500 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all"
+                className="w-full h-12 rounded-xl bg-white/8 border border-white/10 text-white placeholder-neutral-500 px-4 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all"
               />
             </div>
 
@@ -131,7 +131,7 @@ const RegisterPage = () => {
                 aria-label="Email"
                 aria-invalid={emailError ? "true" : "false"}
                 aria-describedby={emailError ? "email-error" : undefined}
-                className={`w-full h-12 rounded-xl bg-white/8 border ${emailError ? "border-danger/70" : "border-white/10"} text-white placeholder-neutral-500 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all`}
+                className={`w-full h-12 rounded-xl bg-white/8 border ${emailError ? "border-danger/70" : "border-white/10"} text-white placeholder-neutral-500 px-4 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all`}
               />
               <div role="alert" aria-live="polite">
                 {emailError && <p id="email-error" className="text-red-400 text-xs mt-1.5 ml-1">{emailError}</p>}
@@ -154,7 +154,7 @@ const RegisterPage = () => {
                   aria-label="Mot de passe"
                   aria-invalid={passwordError ? "true" : "false"}
                   aria-describedby={passwordError ? "password-error" : undefined}
-                  className={`w-full h-12 rounded-xl bg-white/8 border ${passwordError && password.length < 8 ? "border-orange-500/70" : passwordError ? "border-danger/70" : "border-white/10"} text-white placeholder-neutral-500 px-4 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all`}
+                  className={`w-full h-12 rounded-xl bg-white/8 border ${passwordError && password.length < 8 ? "border-orange-500/70" : passwordError ? "border-danger/70" : "border-white/10"} text-white placeholder-neutral-500 px-4 pr-12 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all`}
                 />
                 <button
                   type="button"
@@ -190,7 +190,7 @@ const RegisterPage = () => {
                   aria-label="Confirmer le mot de passe"
                   aria-invalid={confirmPasswordError ? "true" : "false"}
                   aria-describedby={confirmPasswordError ? "confirm-password-error" : undefined}
-                  className={`w-full h-12 rounded-xl bg-white/8 border ${confirmPasswordError ? "border-danger/70" : "border-white/10"} text-white placeholder-neutral-500 px-4 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all`}
+                  className={`w-full h-12 rounded-xl bg-white/8 border ${confirmPasswordError ? "border-danger/70" : "border-white/10"} text-white placeholder-neutral-500 px-4 pr-12 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all`}
                 />
                 <button
                   type="button"

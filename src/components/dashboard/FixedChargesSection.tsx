@@ -307,7 +307,7 @@ export const FixedChargesSection: React.FC = () => {
                   setPastDueChoice(null);
                   setPastDueError(false);
                 }}
-                className="w-full h-11 rounded-xl border border-input bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full h-11 rounded-xl border border-input bg-white/50 dark:bg-neutral-800/50 px-3.5 text-base sm:text-sm dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
                   <option key={day} value={day}>

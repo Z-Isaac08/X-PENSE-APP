@@ -42,7 +42,7 @@ const MessageInput = () => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            className="w-full px-4 py-3 pr-12 rounded-2xl border border-input bg-card text-foreground placeholder-neutral-400 resize-none focus:outline-none focus:border-primary focus:ring-2 focus:ring-ring/25 transition-all duration-200 min-h-[52px] max-h-32 text-sm shadow-sm"
+            className="w-full px-4 py-3 pr-12 rounded-2xl border border-input bg-card text-foreground placeholder-neutral-400 resize-none focus:outline-none focus:border-primary focus:ring-2 focus:ring-ring/25 transition-all duration-200 min-h-[52px] max-h-32 text-base sm:text-sm shadow-sm"
             placeholder="Pose une question sur tes finances..."
             rows={1}
             style={{

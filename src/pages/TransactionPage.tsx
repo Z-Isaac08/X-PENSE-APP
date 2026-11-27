@@ -193,7 +193,7 @@ const TransactionPage = () => {
               placeholder="Rechercher..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="block w-full pl-10 pr-3 py-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 text-foreground placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-ring transition-all"
+              className="text-base sm:text-sm block w-full pl-10 pr-3 py-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 text-foreground placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-ring transition-all"
             />
           </div>
 
@@ -234,7 +234,7 @@ const TransactionPage = () => {
                             startDate: e.target.value ? new Date(e.target.value) : null,
                           }))
                         }
-                        className="w-full p-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 font-medium"
+                        className="text-base sm:text-sm w-full p-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 font-medium"
                       />
                     </div>
                     <div>
@@ -251,7 +251,7 @@ const TransactionPage = () => {
                             endDate: e.target.value ? new Date(e.target.value) : null,
                           }))
                         }
-                        className="w-full p-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 font-medium"
+                        className="text-base sm:text-sm w-full p-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 font-medium"
                       />
                     </div>
                   </div>
@@ -278,7 +278,7 @@ const TransactionPage = () => {
                   setSortBy(sort);
                   setSortOrder(order);
                 }}
-                className="w-full appearance-none pl-4 pr-10 py-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring bg-card cursor-pointer transition-all"
+                className="w-full appearance-none pl-4 pr-10 py-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring bg-card cursor-pointer transition-all"
               >
                 <option value="date-desc">Plus récents</option>
                 <option value="date-asc">Plus anciens</option>

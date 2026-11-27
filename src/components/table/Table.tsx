@@ -213,6 +213,7 @@ const Table: React.FC<TableProps> = ({
                         }
                         className="p-1.5 rounded-lg text-muted-foreground hover:text-primary-text hover:bg-blue-500/10 transition-colors cursor-pointer"
                         title="Modifier"
+                            aria-label="Modifier l’opération"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -222,6 +223,7 @@ const Table: React.FC<TableProps> = ({
                       onClick={() => handleDelete(transaction.id, transaction.type)}
                       className="p-1.5 rounded-lg text-muted-foreground hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
                       title="Supprimer"
+                            aria-label="Supprimer l’opération"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -380,6 +382,7 @@ const Table: React.FC<TableProps> = ({
                             }
                             className="p-2 rounded-xl text-muted-foreground hover:text-primary-text hover:bg-blue-500/10 transition-colors cursor-pointer"
                             title="Modifier"
+                            aria-label="Modifier l’opération"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
@@ -389,6 +392,7 @@ const Table: React.FC<TableProps> = ({
                           onClick={() => handleDelete(transaction.id, transaction.type)}
                           className="p-2 rounded-xl text-muted-foreground hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
                           title="Supprimer"
+                            aria-label="Supprimer l’opération"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

@@ -67,7 +67,7 @@ const DashboardPage = () => {
             id="analyses-periode"
             value={offset}
             onChange={e => setOffset(Number(e.target.value))}
-            className="h-11 px-4 rounded-xl border border-input bg-card/80 text-sm font-semibold text-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 px-4 rounded-xl border border-input bg-card/80 text-base sm:text-sm font-semibold text-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {periods.map(({ offset: value, label }) => (
               <option key={value} value={value}>

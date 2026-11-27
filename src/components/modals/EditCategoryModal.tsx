@@ -61,7 +61,7 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
 
   return (
     <Dialog open onOpenChange={open => !open && onClose()}>
-      <DialogContent className="max-w-md p-6 sm:p-7">
+      <DialogContent className="sm:max-w-md">
 
         <div className="mb-6">
           <span className="text-xs font-semibold uppercase tracking-wider text-primary-text">
@@ -95,7 +95,7 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({ budget, onClose }
               id="editcategorymodal-type-de-budget"
               value={type}
               onChange={e => setType(e.target.value as BudgetType)}
-              className="w-full h-11 rounded-xl border border-input bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-white cursor-pointer"
+              className="w-full h-11 rounded-xl border border-input bg-white/50 dark:bg-neutral-800/50 px-3.5 text-base sm:text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-white cursor-pointer"
             >
               <option value="capped">Budget plafonné (limite de dépense)</option>
               <option value="tracking">Suivi libre (sans plafond)</option>

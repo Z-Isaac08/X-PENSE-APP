@@ -34,7 +34,6 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
   // Une dépense payée par un retrait d'épargne (§5.2) : montant et date verrouillés,
   // sinon le retrait et la dépense ne s'annulent plus dans le Reste à Vivre.
   const isLinkedToSavings = isExpense && transfers.some(t => t.linkedExpenseId === transaction.id);
-  const spendingBudgets = budgets.filter(b => b.type !== 'savings' || b.id === initialBudget);
   const initialName =
     'source' in transaction && transaction.source
       ? transaction.source
@@ -42,6 +41,8 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
         ? transaction.name
         : '';
   const initialBudget = 'budget' in transaction && transaction.budget ? transaction.budget : '';
+  // Déclarée après initialBudget : elle en dépend (une ancienne dépense rattachée à une épargne reste sélectionnable)
+  const spendingBudgets = budgets.filter(b => b.type !== 'savings' || b.id === initialBudget);
 
   const [name, setName] = useState(initialName);
   const [amount, setAmount] = useState(() => formatAmountInput(String(transaction.amount)));
@@ -97,7 +98,7 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
 
   return (
     <Dialog open onOpenChange={open => !open && onClose()}>
-      <DialogContent className="max-w-md p-6 sm:p-7">
+      <DialogContent className="sm:max-w-md">
 
         <div className="mb-6">
           <span
@@ -157,7 +158,7 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
                 id="edittransactionmodal-categorie"
                 value={budgetId}
                 onChange={e => setBudgetId(e.target.value)}
-                className="w-full h-11 rounded-xl border border-input bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-white cursor-pointer"
+                className="w-full h-11 rounded-xl border border-input bg-white/50 dark:bg-neutral-800/50 px-3.5 text-base sm:text-sm focus:border-primary focus:ring-2 focus:ring-ring/20 outline-none transition-all dark:text-white cursor-pointer"
               >
                 <option value="">Sans catégorie</option>
                 {spendingBudgets.map(b => (

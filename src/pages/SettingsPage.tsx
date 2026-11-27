@@ -334,7 +334,7 @@ const SettingsPage = () => {
                       toast.error('Jour de début non enregistré. Réessayez.')
                     );
                   }}
-                  className="w-full h-11 rounded-xl border border-input bg-card/80 px-3.5 text-sm text-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="w-full h-11 rounded-xl border border-input bg-card/80 px-3.5 text-base sm:text-sm text-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
                     <option key={day} value={day}>

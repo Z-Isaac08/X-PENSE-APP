@@ -340,7 +340,7 @@ const CategoriesPage = () => {
       )}
 
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Nouvelle catégorie</DialogTitle>
             <DialogDescription>

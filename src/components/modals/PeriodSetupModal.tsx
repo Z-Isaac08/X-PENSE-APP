@@ -61,7 +61,7 @@ export const PeriodSetupModal: React.FC<PeriodSetupModalProps> = ({ isOpen, onCl
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
-      <DialogContent className="w-full max-w-md p-6 bg-card rounded-3xl shadow-xl border border-border">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader className="pb-2 border-b border-neutral-100 dark:border-neutral-800">
           <DialogTitle className="text-xl font-bold text-foreground">
             Période Budgétaire
@@ -88,7 +88,7 @@ export const PeriodSetupModal: React.FC<PeriodSetupModalProps> = ({ isOpen, onCl
                 id="periodsetupmodal-jour-de-debut-de"
                 value={startDay}
                 onChange={e => setStartDay(Number(e.target.value))}
-                className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all cursor-pointer font-bold"
+                className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-base sm:text-sm text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all cursor-pointer font-bold"
               >
                 {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
                   <option key={day} value={day} className="text-foreground bg-card">

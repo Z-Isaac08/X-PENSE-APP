@@ -381,7 +381,7 @@ const HomePage = () => {
         open={showCategoryStudio}
         onOpenChange={open => !open && setShowCategoryStudio(false)}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl p-0 overflow-hidden">
+        <DialogContent className="sm:max-w-2xl">
           <DialogHeader className="border-b border-neutral-200/70 dark:border-white/10 px-6 pt-6 pb-4">
             <DialogTitle>Nouvelle catégorie</DialogTitle>
             <DialogDescription>

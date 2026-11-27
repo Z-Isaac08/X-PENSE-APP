@@ -118,7 +118,7 @@ const ExpenseForm = ({
             <input
               id="expenseform-description"
               type="text"
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
               value={newExpense.name}
               placeholder="Ex : Courses du week-end"
               onChange={e => setNewExpense({ ...newExpense, name: e.target.value })}
@@ -134,7 +134,7 @@ const ExpenseForm = ({
               inputMode={amountInputMode()}
               id="expenseform-montant"
               type="text"
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all"
               value={newExpense.amount}
               placeholder={amountPlaceholder()}
               onChange={e =>
@@ -151,7 +151,7 @@ const ExpenseForm = ({
               </label>
               <select
                 id="expenseform-categorie-associee-facultatif"
-                className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all cursor-pointer"
+                className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-base sm:text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-danger/60 focus:border-transparent transition-all cursor-pointer"
                 value={newExpense.budgetId}
                 onChange={e => setNewExpense({ ...newExpense, budgetId: e.target.value })}
               >

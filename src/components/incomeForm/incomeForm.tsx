@@ -89,7 +89,7 @@ const IncomeForm = ({
             <input
               id="incomeform-source-du-revenu"
               type="text"
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
               value={newIncome.name}
               placeholder="Ex : Salaire, Bourse, Freelance, Cadeau..."
               onChange={e => setNewIncome({ ...newIncome, name: e.target.value })}
@@ -105,7 +105,7 @@ const IncomeForm = ({
               inputMode={amountInputMode()}
               id="incomeform-montant"
               type="text"
-              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
+              className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-base sm:text-sm text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-success/60 focus:border-transparent transition-all"
               value={newIncome.amount}
               placeholder={amountPlaceholder()}
               onChange={e =>

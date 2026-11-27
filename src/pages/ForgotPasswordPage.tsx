@@ -86,7 +86,7 @@ const ForgotPasswordPage = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     aria-label="Email"
-                    className="w-full h-12 rounded-xl bg-white/8 border border-white/10 text-white placeholder-neutral-500 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all"
+                    className="w-full h-12 rounded-xl bg-white/8 border border-white/10 text-white placeholder-neutral-500 px-4 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition-all"
                   />
                 </div>
 
