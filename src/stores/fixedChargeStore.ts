@@ -49,7 +49,8 @@ export const useFixedChargeStore = create<FixedChargeStore>((set, get) => ({
         amount: Number(charge.amount),
         dueDay: Math.max(1, Math.min(28, Number(charge.dueDay) || 1)),
         paidPeriods: charge.paidPeriods ?? [],
-        createdAt: new Date().toISOString(),
+        // Une charge créée après son échéance peut partir du début de la période (échéance à déduire)
+        createdAt: charge.createdAt ?? new Date().toISOString(),
       };
 
       const docRef = await addDoc(

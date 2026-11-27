@@ -256,3 +256,22 @@ export const simulateExpenseImpact = (
     impactOnDailyRate: currentRemaining / days - newDailyRate,
   };
 };
+
+/**
+ * Pour une charge fixe que l'on crée maintenant : son échéance de la période en cours
+ * est-elle déjà passée ? Si oui, l'app ne peut pas savoir seule si ce paiement est déjà
+ * compté (dépense saisie, solde de départ) : il faut le demander.
+ * `beforeLedger` : l'échéance précède le démarrage du grand livre, elle est donc déjà
+ * reflétée dans le solde de départ et ne doit jamais être déduite.
+ */
+export const getPassedDueDate = (
+  dueDay: number,
+  period: PeriodType,
+  today: Date,
+  ledgerStartDate?: string
+): { dueDate: Date; beforeLedger: boolean } | null => {
+  const dueDate = getNextFixedChargeDueDate(dueDay, period.start, period.end);
+  if (!dueDate || dueDate >= startOfDay(today)) return null;
+  const ledgerStart = ledgerStartDate ? startOfDay(new Date(ledgerStartDate)) : null;
+  return { dueDate, beforeLedger: !!ledgerStart && dueDate < ledgerStart };
+};

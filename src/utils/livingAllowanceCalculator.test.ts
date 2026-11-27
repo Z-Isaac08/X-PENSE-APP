@@ -7,6 +7,7 @@ import type { TransferInterface } from '../stores/transferStore';
 import {
   calculateLivingAllowance,
   getNextFixedChargeDueDate,
+  getPassedDueDate,
   simulateExpenseImpact,
 } from './livingAllowanceCalculator';
 import { getCurrentPeriod } from './period';
@@ -151,5 +152,27 @@ describe('simulateExpenseImpact', () => {
     expect(r.newRemaining).toBe(20000);
     expect(r.newDailyRate).toBe(2000);
     expect(r.isSafe).toBe(true);
+  });
+});
+
+describe('getPassedDueDate (charge créée après son échéance)', () => {
+  // période du 5 sept. au 4 oct., aujourd'hui le 12 sept.
+  it('détecte une échéance déjà passée dans la période', () => {
+    const r = getPassedDueDate(10, period, new Date(2026, 8, 12), ledgerStart);
+    expect(r?.dueDate).toEqual(new Date(2026, 8, 10));
+    expect(r?.beforeLedger).toBe(false);
+  });
+  it('rien à demander si l’échéance est à venir ou aujourd’hui', () => {
+    expect(getPassedDueDate(20, period, new Date(2026, 8, 12), ledgerStart)).toBeNull();
+    expect(getPassedDueDate(12, period, new Date(2026, 8, 12), ledgerStart)).toBeNull();
+    expect(getPassedDueDate(2, period, new Date(2026, 8, 12), ledgerStart)).toBeNull(); // 2 oct., à venir
+  });
+  it('signale une échéance antérieure au démarrage du grand livre', () => {
+    const r = getPassedDueDate(5, period, new Date(2026, 8, 12), ledgerStart); // ledger : 6 sept.
+    expect(r?.beforeLedger).toBe(true);
+  });
+  it('une charge datée du début de période compte son échéance passée', () => {
+    const charge: FixedChargeInterface = { id: 'x', name: 'Loyer', amount: 30000, dueDay: 10, createdAt: period.start.toISOString() };
+    expect(calculateLivingAllowance(100000, period, [], [], [], [charge], budgets, ledgerStart).livingAllowance).toBe(70000);
   });
 });

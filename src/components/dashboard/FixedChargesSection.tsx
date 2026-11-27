@@ -9,9 +9,10 @@ import {
   type FixedChargeInterface,
 } from '../../stores/fixedChargeStore';
 import { usePreferencesStore } from '../../stores/preferencesStore';
+import { cn } from '../../lib/utils';
 import { useUserStore } from '../../stores/userStore';
 import { cleanAmountInput, formatAmountInput, formatCurrency, amountInputMode } from '../../utils';
-import { getNextFixedChargeDueDate } from '../../utils/livingAllowanceCalculator';
+import { getNextFixedChargeDueDate, getPassedDueDate } from '../../utils/livingAllowanceCalculator';
 import { getCurrentPeriod, getPeriodForDate, getPeriodKey } from '../../utils/period';
 import {
   Button,
@@ -31,6 +32,9 @@ import {
  */
 
 type FormState = { name: string; amount: string; dueDay: number };
+
+/** Réponse à « l'échéance de cette période est déjà passée : où en est ce paiement ? » */
+type PastDueChoice = 'recorded' | 'paid' | 'unpaid';
 const EMPTY_FORM: FormState = { name: '', amount: '', dueDay: 5 };
 
 const formatDay = (date: Date) =>
@@ -38,7 +42,7 @@ const formatDay = (date: Date) =>
 
 export const FixedChargesSection: React.FC = () => {
   const { user } = useUserStore();
-  const { fiscalMonthStart } = usePreferencesStore();
+  const { fiscalMonthStart, ledgerStartDate } = usePreferencesStore();
   const { fixedCharges, addFixedCharge, updateFixedCharge, replaceFixedCharge, endFixedCharge, togglePaidStatus } =
     useFixedChargeStore();
 
@@ -46,6 +50,8 @@ export const FixedChargesSection: React.FC = () => {
   const [deleting, setDeleting] = useState<FixedChargeInterface | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [pastDueChoice, setPastDueChoice] = useState<PastDueChoice | null>(null);
+  const [pastDueError, setPastDueError] = useState(false);
 
   const startDay = fiscalMonthStart || 1;
   const period = useMemo(() => getCurrentPeriod(startDay), [startDay]);
@@ -79,8 +85,21 @@ export const FixedChargesSection: React.FC = () => {
 
   const total = rows.reduce((sum, row) => sum + row.charge.amount, 0);
 
+  const pastDue = editing === 'new' ? getPassedDueDate(form.dueDay, period, new Date(), ledgerStartDate) : null;
+  const askPastDue = !!pastDue && !pastDue.beforeLedger;
+  const draftAmount = formatCurrency(cleanAmountInput(form.amount));
+  const nextDue = (() => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const far = new Date(tomorrow);
+    far.setMonth(far.getMonth() + 2);
+    return getNextFixedChargeDueDate(form.dueDay, tomorrow, far);
+  })();
+
   const openNew = () => {
     setForm(EMPTY_FORM);
+    setPastDueChoice(null);
+    setPastDueError(false);
     setEditing('new');
   };
 
@@ -101,13 +120,24 @@ export const FixedChargesSection: React.FC = () => {
       toast.error('Indiquez un nom et un montant supérieur à 0.');
       return;
     }
+    if (askPastDue && !pastDueChoice) {
+      setPastDueError(true);
+      document.getElementById('fc-past-due')?.focus();
+      return;
+    }
 
     setSaving(true);
     try {
       const data = { name: form.name.trim(), amount, dueDay: form.dueDay };
       if (editing === 'new') {
-        await addFixedCharge(user.id, { ...data, paidPeriods: [] });
-        toast.success('Charge fixe ajoutée');
+        // Échéance de cette période déjà passée : on ne la compte ni zéro, ni deux fois
+        const deductThisPeriod = askPastDue && pastDueChoice !== 'recorded';
+        await addFixedCharge(user.id, {
+          ...data,
+          paidPeriods: askPastDue && pastDueChoice === 'paid' ? [getPeriodKey(period)] : [],
+          ...(deductThisPeriod ? { createdAt: period.start.toISOString() } : {}),
+        });
+        toast.success(deductThisPeriod ? `Charge fixe ajoutée, ${formatCurrency(amount)} déduits pour cette période` : 'Charge fixe ajoutée');
       } else if (editing.amount === amount && editing.dueDay === form.dueDay) {
         await updateFixedCharge(user.id, editing.id, { name: data.name });
         toast.success('Charge fixe renommée');
@@ -188,6 +218,9 @@ export const FixedChargesSection: React.FC = () => {
                 <p className="truncate text-sm font-semibold text-foreground">{charge.name}</p>
                 <p className="text-xs text-muted-foreground">
                   {dueDate ? `Échéance le ${formatDay(dueDate)}` : `Le ${charge.dueDay} de chaque mois`}
+                  {dueDate && !paid && dueDate < new Date(new Date().setHours(0, 0, 0, 0)) && (
+                    <span className="font-semibold text-warning"> · passée, pas encore marquée payée</span>
+                  )}
                 </p>
               </div>
               <p className="text-sm font-bold tabular-nums text-foreground">
@@ -269,7 +302,11 @@ export const FixedChargesSection: React.FC = () => {
               <select
                 id="fc-day"
                 value={form.dueDay}
-                onChange={e => setForm(f => ({ ...f, dueDay: Number(e.target.value) }))}
+                onChange={e => {
+                  setForm(f => ({ ...f, dueDay: Number(e.target.value) }));
+                  setPastDueChoice(null);
+                  setPastDueError(false);
+                }}
                 className="w-full h-11 rounded-xl border border-input bg-white/50 dark:bg-neutral-800/50 px-3.5 text-sm dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
@@ -279,6 +316,81 @@ export const FixedChargesSection: React.FC = () => {
                 ))}
               </select>
             </div>
+            {pastDue && pastDue.beforeLedger && (
+              <p className="rounded-xl border border-border bg-muted px-4 py-3 text-sm text-foreground">
+                L’échéance du {formatDay(pastDue.dueDate)} est antérieure à votre inscription : elle est
+                déjà reflétée dans votre solde de départ, rien n’est déduit pour cette période.
+              </p>
+            )}
+
+            {askPastDue && pastDue && (
+              <fieldset
+                id="fc-past-due"
+                tabIndex={-1}
+                aria-describedby="fc-past-due-aide"
+                aria-invalid={pastDueError || undefined}
+                className={cn(
+                  'space-y-3 rounded-2xl border p-4 focus:outline-none',
+                  pastDueError ? 'border-danger' : 'border-border'
+                )}
+              >
+                <legend className="px-1 text-sm font-semibold text-foreground">
+                  L’échéance du {formatDay(pastDue.dueDate)} est déjà passée. Où en est ce paiement ?
+                </legend>
+                <p id="fc-past-due-aide" className="text-xs text-muted-foreground leading-relaxed">
+                  Votre réponse évite de compter ce paiement zéro fois ou deux fois dans votre Reste à Vivre.
+                </p>
+                {(
+                  [
+                    {
+                      value: 'recorded',
+                      title: 'Payée, et déjà prise en compte',
+                      comment: `Vous l’avez saisie comme dépense, ou elle était déjà payée quand vous avez indiqué votre solde de départ. Rien n’est déduit maintenant${nextDue ? ` : la première déduction sera celle du ${formatDay(nextDue)}` : ''}.`,
+                    },
+                    {
+                      value: 'paid',
+                      title: 'Payée, mais pas encore enregistrée dans Xpense',
+                      comment: `L’argent est déjà sorti de votre compte sans que l’app le sache. ${draftAmount} sont déduits de votre Reste à Vivre maintenant, et la charge est marquée payée pour cette période.`,
+                    },
+                    {
+                      value: 'unpaid',
+                      title: 'Pas encore payée',
+                      comment: `Le paiement est en retard ou prévu sous peu. ${draftAmount} sont déduits dès maintenant, car vous les devez. Marquez la charge payée une fois réglée.`,
+                    },
+                  ] as const
+                ).map(option => (
+                  <label
+                    key={option.value}
+                    className={cn(
+                      'flex cursor-pointer gap-3 rounded-xl border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                      pastDueChoice === option.value ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted'
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="fc-past-due-choice"
+                      value={option.value}
+                      checked={pastDueChoice === option.value}
+                      onChange={() => {
+                        setPastDueChoice(option.value);
+                        setPastDueError(false);
+                      }}
+                      className="mt-1 h-4 w-4 shrink-0 accent-primary"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-foreground">{option.title}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground leading-relaxed">{option.comment}</span>
+                    </span>
+                  </label>
+                ))}
+                {pastDueError && (
+                  <p role="alert" className="text-sm font-semibold text-danger">
+                    Choisissez une réponse pour continuer.
+                  </p>
+                )}
+              </fieldset>
+            )}
+
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => setEditing(null)}>
                 Annuler
