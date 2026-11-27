@@ -10,6 +10,7 @@ import { amountInputMode, amountPlaceholder, cleanAmountInput, formatAmountInput
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
+import { BeforeLedgerNote, useIsBeforeLedger } from './BeforeLedgerNote';
 
 export type TransactionType = 'expense' | 'income';
 
@@ -54,6 +55,7 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
   const tzOffset = dateObj.getTimezoneOffset() * 60000;
   const localISOTime = new Date(dateObj.getTime() - tzOffset).toISOString().slice(0, 16);
   const [date, setDate] = useState(localISOTime);
+  const beforeLedger = useIsBeforeLedger(date);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -183,6 +185,8 @@ const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
               required
             />
           </div>
+
+          {beforeLedger && <BeforeLedgerNote kind={isExpense ? 'expense' : 'income'} />}
 
           <div className="pt-3 flex gap-3">
             <Button

@@ -11,6 +11,7 @@ import { useUserStore } from '../../stores/userStore';
 import { cleanAmountInput, formatAmountInput, formatCurrency, amountInputMode, amountPlaceholder } from '../../utils';
 import { runNotificationEngine } from '../notifications/notificationEngine';
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui';
+import { BeforeLedgerNote, useIsBeforeLedger } from './BeforeLedgerNote';
 
 interface AddExpenseModalProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
   const [amount, setAmount] = useState('');
   const [budgetId, setBudgetId] = useState('');
   const [date, setDate] = useState(todayInputValue());
+  const beforeLedger = useIsBeforeLedger(date);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -188,11 +190,15 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ isOpen, onClos
             />
           </div>
 
-          <div className="p-3 bg-danger/8 border border-danger/20 rounded-xl text-danger text-xs leading-relaxed">
-            <strong>Fonctionnement :</strong> Cette dépense sera déduite de votre Reste à Vivre.
-            Pour une catégorie plafonnée, elle s'ajoute aussi au suivi du plafond; le dépasser ne
-            crée aucun transfert automatique.
-          </div>
+          {beforeLedger ? (
+            <BeforeLedgerNote kind="expense" />
+          ) : (
+            <div className="p-3 bg-danger/8 border border-danger/20 rounded-xl text-danger text-xs leading-relaxed">
+              <strong>Fonctionnement :</strong> Cette dépense sera déduite de votre Reste à Vivre.
+              Pour une catégorie plafonnée, elle s'ajoute aussi au suivi du plafond; le dépasser ne
+              crée aucun transfert automatique.
+            </div>
+          )}
 
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="outline" onClick={onClose} className="flex-1 rounded-xl">

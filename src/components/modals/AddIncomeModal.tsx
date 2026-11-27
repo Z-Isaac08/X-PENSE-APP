@@ -4,6 +4,7 @@ import { useIncomeStore } from '../../stores/incomeStore';
 import { useUserStore } from '../../stores/userStore';
 import { cleanAmountInput, formatAmountInput, amountInputMode, amountPlaceholder } from '../../utils';
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui';
+import { BeforeLedgerNote, useIsBeforeLedger } from './BeforeLedgerNote';
 
 interface AddIncomeModalProps {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
   const [source, setSource] = useState<string>('');
   const [amount, setAmount] = useState<string>('');
   const [date, setDate] = useState<string>(todayInputValue());
+  const beforeLedger = useIsBeforeLedger(date);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>('');
 
@@ -118,9 +120,14 @@ export const AddIncomeModal: React.FC<AddIncomeModalProps> = ({ isOpen, onClose 
             />
           </div>
 
-          <div className="p-3 bg-success/10 border border-success/20 rounded-xl text-success text-xs leading-relaxed">
-            <strong>Fonctionnement :</strong> Ce revenu rejoint directement votre <strong>Reste à Vivre (pot commun)</strong>. Vous pourrez ensuite allouer des fonds à vos différentes catégories (Alimentation, Loisirs, Épargne) via le bouton <em>Verser / Déplacer</em>.
-          </div>
+          {beforeLedger ? (
+            <BeforeLedgerNote kind="income" />
+          ) : (
+            <div className="p-3 bg-success/10 border border-success/20 rounded-xl text-success text-xs leading-relaxed">
+              <strong>Fonctionnement :</strong> Ce revenu s'ajoute à votre <strong>Reste à Vivre</strong>.
+              Pour en mettre de côté, utilisez ensuite le bouton <em>Épargne</em>.
+            </div>
+          )}
 
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="outline" onClick={onClose} className="flex-1 rounded-xl">
