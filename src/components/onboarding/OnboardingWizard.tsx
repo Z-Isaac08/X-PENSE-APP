@@ -527,14 +527,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
               </p>
             )}
 
-            <div className="flex gap-3">
+            {/* Mobile : boutons empilés, action principale en haut ; dès 640 px, sur une ligne */}
+            <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:gap-3">
               {step > 0 && (
                 <Button
                   type="button"
                   variant="outline"
                   onClick={handlePrev}
                   disabled={isSubmitting}
-                  className="gap-1.5"
+                  className="h-11 w-full gap-1.5 sm:w-auto"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Précédent</span>
@@ -546,7 +547,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                   type="button"
                   variant="default"
                   onClick={handleNext}
-                  className="flex-1 font-bold gap-1.5"
+                  className="h-11 w-full font-bold gap-1.5 sm:flex-1"
                 >
                   <span>Continuer</span>
                   <ArrowRight className="w-4 h-4" />
@@ -561,7 +562,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                       navigate('/h/guide');
                     }}
                     disabled={isSubmitting}
-                    className="gap-2 text-sm"
+                    className="h-11 w-full gap-2 text-sm sm:w-auto"
                   >
                     <BookOpen className="w-4 h-4" />
                     <span>Découvrir le guide</span>
@@ -571,7 +572,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                     variant="success"
                     onClick={handleFinish}
                     disabled={isSubmitting}
-                    className="flex-1 font-bold gap-2"
+                    className="h-11 w-full font-bold gap-2 sm:flex-1"
                   >
                     <Check className="w-4 h-4" />
                     <span>{isSubmitting ? 'Finalisation...' : 'Entrer sur Xpense'}</span>
