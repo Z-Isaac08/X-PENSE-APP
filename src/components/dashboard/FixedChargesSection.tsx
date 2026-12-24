@@ -12,7 +12,15 @@ import { usePreferencesStore } from '../../stores/preferencesStore';
 import { cn } from '../../lib/utils';
 import { useUserStore } from '../../stores/userStore';
 import { cleanAmountInput, formatAmountInput, formatCurrency, amountInputMode } from '../../utils';
-import { getNextFixedChargeDueDate, getPassedDueDate } from '../../utils/livingAllowanceCalculator';
+import {
+  calculateLivingAllowance,
+  getNextFixedChargeDueDate,
+  getPassedDueDate,
+} from '../../utils/livingAllowanceCalculator';
+import { useBudgetStore } from '../../stores/budgetStore';
+import { useExpenseStore } from '../../stores/expenseStore';
+import { useIncomeStore } from '../../stores/incomeStore';
+import { useTransferStore } from '../../stores/transferStore';
 import { getCurrentPeriod, getPeriodForDate, getPeriodKey } from '../../utils/period';
 import {
   Button,
@@ -37,12 +45,17 @@ type FormState = { name: string; amount: string; dueDay: number };
 type PastDueChoice = 'recorded' | 'paid' | 'unpaid';
 const EMPTY_FORM: FormState = { name: '', amount: '', dueDay: 5 };
 
+// « 1er décembre », « 3 décembre »
 const formatDay = (date: Date) =>
-  date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  `${date.getDate() === 1 ? '1er' : date.getDate()} ${date.toLocaleDateString('fr-FR', { month: 'long' })}`;
 
 export const FixedChargesSection: React.FC = () => {
   const { user } = useUserStore();
-  const { fiscalMonthStart, ledgerStartDate } = usePreferencesStore();
+  const { fiscalMonthStart, ledgerStartDate, initialBalance } = usePreferencesStore();
+  const { incomes } = useIncomeStore();
+  const { expenses } = useExpenseStore();
+  const { transfers } = useTransferStore();
+  const { budgets } = useBudgetStore();
   const { fixedCharges, addFixedCharge, updateFixedCharge, replaceFixedCharge, endFixedCharge, togglePaidStatus } =
     useFixedChargeStore();
 
@@ -153,6 +166,45 @@ export const FixedChargesSection: React.FC = () => {
       setSaving(false);
     }
   };
+
+  // Effet concret de l'arrêt, selon où en est l'échéance de cette période
+  const stopImpact = useMemo(() => {
+    if (!deleting) return null;
+    const ravWith = (charges: FixedChargeInterface[]) =>
+      calculateLivingAllowance(
+        initialBalance || 0,
+        period,
+        incomes,
+        expenses,
+        transfers,
+        charges,
+        budgets,
+        ledgerStartDate
+      ).livingAllowance;
+    const before = ravWith(fixedCharges);
+    const after = ravWith(
+      fixedCharges.map(c => (c.id === deleting.id ? { ...c, endedAt: new Date().toISOString() } : c))
+    );
+
+    const row = rows.find(r => r.charge.id === deleting.id);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const inThisPeriod = !!row?.dueDate && row.duePeriodKey === getPeriodKey(period);
+    const dueDay = row?.dueDate ? formatDay(row.dueDate) : '';
+    const amount = formatCurrency(deleting.amount);
+
+    let explanation: string;
+    if (after > before) {
+      explanation = `Son échéance du ${dueDay} n’est pas encore passée : les ${amount} mis de côté pour elle reviennent dans votre Reste à Vivre. Plus rien ne sera déduit ensuite.`;
+    } else if (inThisPeriod && row?.paid) {
+      explanation = `L’échéance du ${dueDay} est arrivée et payée : elle reste comptée, car cet argent est bien sorti. Les prochaines échéances ne seront plus déduites.`;
+    } else if (inThisPeriod) {
+      explanation = `L’échéance du ${dueDay} est arrivée mais pas marquée payée : elle reste comptée, car vous la devez encore. Arrêter la charge ne l’annule pas ; seules les prochaines échéances ne seront plus déduites.`;
+    } else {
+      explanation = `Rien n’était déduit pour cette période. Sa prochaine échéance${dueDay ? ` (${dueDay})` : ''} n’aura pas lieu.`;
+    }
+    return { before, after, explanation };
+  }, [deleting, fixedCharges, rows, period, initialBalance, incomes, expenses, transfers, budgets, ledgerStartDate]);
 
   const handleDelete = async () => {
     if (!user || !deleting) return;
@@ -406,14 +458,32 @@ export const FixedChargesSection: React.FC = () => {
 
       {/* Arrêt d'une charge */}
       <Dialog open={deleting !== null} onOpenChange={open => !open && setDeleting(null)}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Arrêter « {deleting?.name} » ?</DialogTitle>
-            <DialogDescription>
-              Les prochaines échéances ne seront plus déduites. Les échéances déjà passées restent
-              dans votre Reste à Vivre, car cet argent a bien été dépensé.
-            </DialogDescription>
+            <DialogDescription>{stopImpact?.explanation}</DialogDescription>
           </DialogHeader>
+          {stopImpact && (
+            <div className="rounded-xl border border-border px-4 py-3 text-sm">
+              <span className="block text-muted-foreground">Reste à Vivre</span>
+              <span className="mt-0.5 block tabular-nums text-foreground">
+                {stopImpact.after === stopImpact.before ? (
+                  <>
+                    <span className="font-semibold">{formatCurrency(stopImpact.before)}</span> (inchangé)
+                  </>
+                ) : (
+                  <>
+                    {formatCurrency(stopImpact.before)} →{' '}
+                    <span className="font-semibold">{formatCurrency(stopImpact.after)}</span>
+                    <span className={stopImpact.after > stopImpact.before ? 'ml-2 text-success' : 'ml-2 text-danger'}>
+                      ({stopImpact.after > stopImpact.before ? '+' : '−'}
+                      {formatCurrency(Math.abs(stopImpact.after - stopImpact.before))})
+                    </span>
+                  </>
+                )}
+              </span>
+            </div>
+          )}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setDeleting(null)}>
               Annuler
