@@ -380,7 +380,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                   <input
                     type="number"
                     min={1}
-                    max={28}
+                    max={31}
                     placeholder="Jour"
                     value={fc.dueDay}
                     aria-label={`Jour du prélèvement mensuel pour ${fc.name || 'la charge'}`}

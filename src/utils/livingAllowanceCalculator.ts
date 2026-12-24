@@ -29,17 +29,29 @@ const startOfDay = (date: Date) => {
   return normalized;
 };
 
+/** Jour d'échéance accepté : 1 à 31. */
+export const normalizeDueDay = (dueDay: number) => Math.max(1, Math.min(31, Math.round(Number(dueDay)) || 1));
+
+/**
+ * Date d'échéance dans un mois donné. Règle des prélèvements bancaires : si le mois est plus
+ * court que le jour choisi, l'échéance tombe le dernier jour du mois (31 → 30 avril, 28/29 février).
+ * `month` peut dépasser 11 : Date reporte sur l'année suivante.
+ */
+export const dueDateInMonth = (year: number, month: number, dueDay: number) => {
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  return new Date(year, month, Math.min(normalizeDueDay(dueDay), lastDay));
+};
+
 export const getNextFixedChargeDueDate = (dueDay: number, referenceDate: Date, periodEnd: Date) => {
   const firstEligibleDate = startOfDay(referenceDate);
   const lastEligibleDate = startOfDay(periodEnd);
   if (firstEligibleDate > lastEligibleDate) return null;
 
-  const normalizedDueDay = Math.max(1, Math.min(28, Number(dueDay) || 1));
   let year = firstEligibleDate.getFullYear();
   let month = firstEligibleDate.getMonth();
 
   while (new Date(year, month, 1) <= lastEligibleDate) {
-    const dueDate = new Date(year, month, normalizedDueDay);
+    const dueDate = dueDateInMonth(year, month, dueDay);
     if (dueDate >= firstEligibleDate && dueDate <= lastEligibleDate) return dueDate;
     month += 1;
     if (month === 12) {
@@ -86,13 +98,12 @@ const getFixedChargeOccurrences = (
   if (!firstEligibleDate) return 1;
   if (firstEligibleDate > lastEligibleDate) return 0;
 
-  const dueDay = Math.max(1, Math.min(28, Number(charge.dueDay) || 1));
   const year = firstEligibleDate.getFullYear();
   let month = firstEligibleDate.getMonth();
   let occurrences = 0;
 
   while (new Date(year, month, 1) <= lastEligibleDate) {
-    const dueDate = new Date(year, month, dueDay);
+    const dueDate = dueDateInMonth(year, month, charge.dueDay);
     if (dueDate >= firstEligibleDate && dueDate <= lastEligibleDate) {
       occurrences += 1;
     }

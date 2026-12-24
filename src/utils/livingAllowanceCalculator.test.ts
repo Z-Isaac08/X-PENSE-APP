@@ -6,6 +6,7 @@ import type { IncomeInterface } from '../stores/incomeStore';
 import type { TransferInterface } from '../stores/transferStore';
 import {
   calculateLivingAllowance,
+  dueDateInMonth,
   getNextFixedChargeDueDate,
   getPassedDueDate,
   simulateExpenseImpact,
@@ -186,5 +187,45 @@ describe('getPassedDueDate (charge créée après son échéance)', () => {
   it('une charge datée du début de période compte son échéance passée', () => {
     const charge: FixedChargeInterface = { id: 'x', name: 'Loyer', amount: 30000, dueDay: 10, createdAt: period.start.toISOString() };
     expect(calculateLivingAllowance(100000, period, [], [], [], [charge], budgets, ledgerStart).livingAllowance).toBe(70000);
+  });
+});
+
+describe('échéances du 29, 30 et 31 (dernier jour du mois si le mois est plus court)', () => {
+  const day = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+  it('le 31 tombe le 30 dans un mois de 30 jours', () => {
+    expect(day(dueDateInMonth(2027, 3, 31))).toBe('2027-4-30'); // avril
+    expect(day(dueDateInMonth(2027, 4, 31))).toBe('2027-5-31'); // mai
+  });
+
+  it('février : le 28, ou le 29 les années bissextiles', () => {
+    expect(day(dueDateInMonth(2027, 1, 31))).toBe('2027-2-28');
+    expect(day(dueDateInMonth(2027, 1, 29))).toBe('2027-2-28');
+    expect(day(dueDateInMonth(2028, 1, 30))).toBe('2028-2-29');
+    expect(day(dueDateInMonth(2028, 1, 29))).toBe('2028-2-29');
+  });
+
+  it('un mois au-delà de décembre passe à l’année suivante', () => {
+    expect(day(dueDateInMonth(2026, 13, 31))).toBe('2027-2-28');
+  });
+
+  it('prochaine échéance d’une charge du 31 en février', () => {
+    const next = getNextFixedChargeDueDate(31, new Date(2027, 1, 1), new Date(2027, 1, 28));
+    expect(next && day(next)).toBe('2027-2-28');
+  });
+
+  it('une charge du 31 est comptée une fois par mois, mois courts compris', () => {
+    // Suivi depuis le 1er janvier 2027, période en cours : 1er au 30 avril 2027
+    const april = getCurrentPeriod(1, new Date(2027, 3, 15));
+    const charge: FixedChargeInterface = {
+      id: 'r',
+      name: 'Loyer',
+      amount: 1000,
+      dueDay: 31,
+      createdAt: new Date(2027, 0, 1).toISOString(),
+    };
+    const r = calculateLivingAllowance(10000, april, [], [], [], [charge], [], new Date(2027, 0, 1).toISOString());
+    // 31 janv., 28 févr., 31 mars, 30 avr. : 4 échéances
+    expect(r.livingAllowance).toBe(6000);
   });
 });

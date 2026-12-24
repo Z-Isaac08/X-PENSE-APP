@@ -45,6 +45,10 @@ type FormState = { name: string; amount: string; dueDay: number };
 type PastDueChoice = 'recorded' | 'paid' | 'unpaid';
 const EMPTY_FORM: FormState = { name: '', amount: '', dueDay: 5 };
 
+/** Libellé du jour d'échéance : au-delà du 28, certains mois sont plus courts. */
+const dueDayLabel = (day: number) =>
+  day === 1 ? 'Le 1er du mois' : day > 28 ? `Le ${day} (ou le dernier jour du mois)` : `Le ${day} du mois`;
+
 // « 1er décembre », « 3 décembre »
 const formatDay = (date: Date) =>
   `${date.getDate() === 1 ? '1er' : date.getDate()} ${date.toLocaleDateString('fr-FR', { month: 'long' })}`;
@@ -269,7 +273,7 @@ export const FixedChargesSection: React.FC = () => {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-foreground">{charge.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {dueDate ? `Échéance le ${formatDay(dueDate)}` : `Le ${charge.dueDay} de chaque mois`}
+                  {dueDate ? `Échéance le ${formatDay(dueDate)}` : dueDayLabel(charge.dueDay)}
                   {dueDate && !paid && dueDate < new Date(new Date().setHours(0, 0, 0, 0)) && (
                     <span className="font-semibold text-warning"> · passée, pas encore marquée payée</span>
                   )}
@@ -361,9 +365,9 @@ export const FixedChargesSection: React.FC = () => {
                 }}
                 className="w-full h-11 rounded-xl border border-input bg-white/50 dark:bg-neutral-800/50 px-3.5 text-base sm:text-sm dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
+                {Array.from({ length: 31 }, (_, i) => i + 1).map(day => (
                   <option key={day} value={day}>
-                    Le {day} du mois
+                    {dueDayLabel(day)}
                   </option>
                 ))}
               </select>

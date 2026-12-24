@@ -5,7 +5,7 @@ export interface FixedChargeInterface {
   id: string;
   name: string; // "Loyer", "Forfait mobile", "Netflix", etc.
   amount: number;
-  dueDay: number; // Jour du mois où la charge est prélevée (1-28)
+  dueDay: number; // Jour du mois où la charge est prélevée (1-31 ; mois plus court : dernier jour)
   isPaid?: boolean; // Ancien champ (jamais remis à zéro) : remplacé par paidPeriods
   paidPeriods?: string[]; // Clés des périodes où la charge est payée (getPeriodKey)
   category?: string; // Catégorie d'affichage / rapport
@@ -47,7 +47,7 @@ export const useFixedChargeStore = create<FixedChargeStore>((set, get) => ({
       const dataToSave = {
         ...charge,
         amount: Number(charge.amount),
-        dueDay: Math.max(1, Math.min(28, Number(charge.dueDay) || 1)),
+        dueDay: Math.max(1, Math.min(31, Number(charge.dueDay) || 1)),
         paidPeriods: charge.paidPeriods ?? [],
         // Une charge créée après son échéance peut partir du début de la période (échéance à déduire)
         createdAt: charge.createdAt ?? new Date().toISOString(),
@@ -111,7 +111,7 @@ export const useFixedChargeStore = create<FixedChargeStore>((set, get) => ({
         dataToUpdate.amount = Number(dataToUpdate.amount);
       }
       if (dataToUpdate.dueDay !== undefined) {
-        dataToUpdate.dueDay = Math.max(1, Math.min(28, Number(dataToUpdate.dueDay)));
+        dataToUpdate.dueDay = Math.max(1, Math.min(31, Number(dataToUpdate.dueDay)));
       }
 
       await updateDoc(chargeRef, dataToUpdate);
