@@ -114,7 +114,8 @@ const SettingsPage = () => {
   };
 
   // Confirmation des actions irréversibles (§9.1)
-  const CONFIRM_WORD = 'SUPPRIMER';
+  // Un mot par action, à taper exactement (majuscules, sans espace) : on tape ce qu'on fait
+  const CONFIRM_WORD = { reset: 'REINITIALISER', delete: 'SUPPRIMER' } as const;
   const [dangerAction, setDangerAction] = useState<'reset' | 'delete' | null>(null);
   const [confirmText, setConfirmText] = useState('');
   const [password, setPassword] = useState('');
@@ -154,7 +155,8 @@ const SettingsPage = () => {
   };
 
   const canConfirmDanger =
-    confirmText.trim().toUpperCase() === CONFIRM_WORD &&
+    !!dangerAction &&
+    confirmText === CONFIRM_WORD[dangerAction] &&
     (dangerAction !== 'delete' || password.length > 0);
 
   const handleNotificationToggle = async () => {
@@ -629,14 +631,21 @@ const SettingsPage = () => {
           >
             <div className="space-y-1.5">
               <label htmlFor="danger-confirm" className="block text-sm font-medium">
-                Tapez {CONFIRM_WORD} pour confirmer
+                Tapez <strong>{dangerAction ? CONFIRM_WORD[dangerAction] : ''}</strong> pour confirmer
               </label>
               <Input
                 id="danger-confirm"
                 value={confirmText}
                 onChange={e => setConfirmText(e.target.value)}
                 autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                aria-describedby="danger-confirm-aide"
               />
+              <p id="danger-confirm-aide" className="text-xs text-muted-foreground">
+                En majuscules, sans espace avant ni après.
+              </p>
             </div>
 
             {dangerAction === 'delete' && (
