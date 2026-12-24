@@ -368,7 +368,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({ isOpen, onComp
                     placeholder={amountPlaceholder()}
                     value={balanceInput}
                     onChange={e => setBalanceInput(formatAmountInput(e.target.value))}
-                    className="text-base sm:text-sm w-full h-14 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-lg font-bold text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-ring/60"
+                    className="w-full h-14 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-lg font-bold text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-ring/60"
                   />
                   <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">
                     {selectedCurrency}

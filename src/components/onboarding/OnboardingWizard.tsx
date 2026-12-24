@@ -7,7 +7,13 @@ import { useCurrencyStore, type CurrencyType } from '../../stores/currencyStore'
 import { useFixedChargeStore } from '../../stores/fixedChargeStore';
 import { usePreferencesStore, type ProfileType } from '../../stores/preferencesStore';
 import { useUserStore } from '../../stores/userStore';
-import { cleanAmountInput, formatAmountInput, formatCurrency, amountInputMode, amountPlaceholder } from '../../utils';
+import {
+  cleanAmountInput,
+  formatAmountInput,
+  formatCurrency,
+  amountInputMode,
+  amountPlaceholder,
+} from '../../utils';
 import {
   calculateFixedChargeDeduction,
   getNextFixedChargeDueDate,
@@ -154,10 +160,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
 
   return (
     <Dialog open={isOpen} onOpenChange={() => {}}>
-      <DialogContent
-        hideClose
-        className="sm:max-w-xl md:p-10"
-      >
+      <DialogContent hideClose className="sm:max-w-xl md:p-10">
         {/* Header avec Stepper */}
         <DialogHeader className="pb-4 border-b border-neutral-100 dark:border-neutral-800">
           <div className="flex items-center justify-between gap-2 mb-3">
@@ -201,10 +204,17 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
           {step === 0 && (
             <div className="space-y-4">
               <div>
-                <p id="onboardingwizard-devise-principale-groupe" className="block text-xs font-semibold text-muted-foreground mb-2">
+                <p
+                  id="onboardingwizard-devise-principale-groupe"
+                  className="block text-xs font-semibold text-muted-foreground mb-2"
+                >
                   Devise principale
                 </p>
-                <div role="group" aria-labelledby="onboardingwizard-devise-principale-groupe" className="grid grid-cols-2 gap-2">
+                <div
+                  role="group"
+                  aria-labelledby="onboardingwizard-devise-principale-groupe"
+                  className="grid grid-cols-2 gap-2"
+                >
                   {(['FCFA', 'EUR'] as CurrencyType[]).map(curr => (
                     <button
                       key={curr}
@@ -227,10 +237,17 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
               </div>
 
               <div>
-                <p id="onboardingwizard-votre-situation-actuelle-groupe" className="block text-xs font-semibold text-muted-foreground mb-2">
+                <p
+                  id="onboardingwizard-votre-situation-actuelle-groupe"
+                  className="block text-xs font-semibold text-muted-foreground mb-2"
+                >
                   Votre situation actuelle
                 </p>
-                <div role="group" aria-labelledby="onboardingwizard-votre-situation-actuelle-groupe" className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div
+                  role="group"
+                  aria-labelledby="onboardingwizard-votre-situation-actuelle-groupe"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                >
                   <button
                     type="button"
                     aria-pressed={selectedProfile === 'student'}
@@ -241,18 +258,14 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                         : 'border-border hover:bg-neutral-50 dark:hover:bg-neutral-800'
                     }`}
                   >
-                    <span className="block font-bold text-sm text-foreground">
-                      Étudiant(e)
-                    </span>
+                    <span className="block font-bold text-sm text-foreground">Étudiant(e)</span>
                     <span className="block text-[11px] text-muted-foreground mt-1 leading-snug">
                       Bourses, aides, petits jobs, gestion fine du quotidien.
                     </span>
                   </button>
 
                   <button
-
                     type="button"
-
                     aria-pressed={selectedProfile === 'young_pro'}
                     onClick={() => setSelectedProfile('young_pro')}
                     className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
@@ -275,7 +288,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
           {step === 1 && (
             <div className="space-y-4">
               <div>
-                <label htmlFor="onboardingwizard-jour-ou-debute-votre" className="block text-xs font-semibold text-muted-foreground mb-2">
+                <label
+                  htmlFor="onboardingwizard-jour-ou-debute-votre"
+                  className="block text-xs font-semibold text-muted-foreground mb-2"
+                >
                   Jour où débute votre mois budgétaire (ex: jour de paie)
                 </label>
                 <select
@@ -285,11 +301,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                   className="w-full h-12 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-input px-4 text-base sm:text-sm text-foreground font-bold cursor-pointer"
                 >
                   {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
-                    <option
-                      key={day}
-                      value={day}
-                      className="text-foreground bg-card"
-                    >
+                    <option key={day} value={day} className="text-foreground bg-card">
                       {day === 1 ? '1er du mois (classique)' : `${day} du mois`}
                     </option>
                   ))}
@@ -312,7 +324,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
           {step === 2 && (
             <div className="space-y-4">
               <div>
-                <label htmlFor="onboardingwizard-argent-total-actuellement-disponible" className="block text-xs font-semibold text-muted-foreground mb-2">
+                <label
+                  htmlFor="onboardingwizard-argent-total-actuellement-disponible"
+                  className="block text-xs font-semibold text-muted-foreground mb-2"
+                >
                   Argent total actuellement disponible (sur vos comptes et/ou en liquide)
                 </label>
                 <div className="relative">
@@ -323,7 +338,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
                     placeholder={amountPlaceholder()}
                     value={balanceInput}
                     onChange={e => setBalanceInput(formatAmountInput(e.target.value))}
-                    className="text-base sm:text-sm w-full h-14 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-lg font-bold text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-ring/60"
+                    className="w-full h-14 rounded-xl bg-neutral-100/80 dark:bg-neutral-950/60 border border-neutral-200/90 dark:border-white/10 px-4 text-lg font-bold text-foreground placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-ring/60"
                   />
                   <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">
                     {selectedCurrency}
@@ -425,7 +440,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
               </div>
 
               <div>
-                <label htmlFor="onboardingwizard-nom-du-projet-optionnel" className="block text-xs font-semibold text-muted-foreground mb-1.5">
+                <label
+                  htmlFor="onboardingwizard-nom-du-projet-optionnel"
+                  className="block text-xs font-semibold text-muted-foreground mb-1.5"
+                >
                   Nom du projet (optionnel)
                 </label>
                 <input
@@ -439,7 +457,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onCo
               </div>
 
               <div>
-                <label htmlFor="onboardingwizard-montant-cible-a-atteindre" className="block text-xs font-semibold text-muted-foreground mb-1.5">
+                <label
+                  htmlFor="onboardingwizard-montant-cible-a-atteindre"
+                  className="block text-xs font-semibold text-muted-foreground mb-1.5"
+                >
                   Montant cible à atteindre
                 </label>
                 <input
