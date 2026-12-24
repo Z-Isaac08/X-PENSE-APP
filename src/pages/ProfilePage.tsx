@@ -1,10 +1,9 @@
 import { updateEmail, updatePassword, updateProfile } from "firebase/auth";
-import { doc, updateDoc } from "firebase/firestore";
 import { Lock, LogOut, Mail, User } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
-import { db } from "../firebase";
+import { db, doc, updateDoc } from "../firebase";
 import { useAuthStore } from "../stores/authStore";
 import PageWrapper from "../components/layout/PageWrapper";
 import { Button, GlassCard, Input } from "../components/ui";

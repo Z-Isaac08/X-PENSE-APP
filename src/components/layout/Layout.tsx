@@ -11,6 +11,7 @@ import { useUserStore } from '../../stores/userStore';
 import { OnboardingGate } from '../onboarding/OnboardingGate';
 import Footer from './Footer';
 import NavBar from './NavBar';
+import { OfflineBanner } from './OfflineBanner';
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   const { user } = useUserStore();
@@ -76,6 +77,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         </a>
       )}
       {!isNoLayout && <NavBar />}
+      {!isNoLayout && <OfflineBanner />}
       <main id="contenu" tabIndex={-1} className="flex-grow h-full focus:outline-none">
         {children}
       </main>

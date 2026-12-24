@@ -15,15 +15,17 @@ export interface ProfilePreferences {
 }
 
 export const saveProfilePreferences = async (changes: ProfilePreferences) => {
-  // 1. Effet immédiat dans l'interface
+  // 1. Enregistrement dans le profil d'abord : si l'écriture échoue (hors connexion, réseau),
+  //    l'interface ne montre pas un réglage qui n'a pas été sauvegardé
+  const { user, userProfile } = useAuthStore.getState();
+  if (user) {
+    await updateDoc(doc(db, 'users', user.uid), { ...changes });
+    if (userProfile) useAuthStore.setState({ userProfile: { ...userProfile, ...changes } });
+  }
+
+  // 2. Puis effet dans l'interface
   if (changes.currency !== undefined) useCurrencyStore.getState().setCurrency(changes.currency);
   const prefs = usePreferencesStore.getState();
   if (changes.fiscalMonthStart !== undefined) prefs.setFiscalMonthStart(changes.fiscalMonthStart);
   if (changes.initialBalance !== undefined) prefs.setInitialBalance(changes.initialBalance);
-
-  // 2. Enregistrement dans le profil, pour survivre au rechargement et aux autres appareils
-  const { user, userProfile } = useAuthStore.getState();
-  if (!user) return;
-  await updateDoc(doc(db, 'users', user.uid), { ...changes });
-  if (userProfile) useAuthStore.setState({ userProfile: { ...userProfile, ...changes } });
 };
