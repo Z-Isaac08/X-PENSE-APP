@@ -25,11 +25,14 @@ export function capitalizeFirstLetter(str: string): string {
 export function formatCurrency(amount: number): string {
   const currency = useCurrencyStore.getState().currency;
   if (currency === 'EUR') {
-    return amount.toLocaleString('fr-FR', {
+    // Centimes : \u00ab 58 \u20ac \u00bb pour un montant rond, sinon toujours deux chiffres (\u00ab 57,50 \u20ac \u00bb)
+    const cents = Math.round(amount * 100) / 100;
+    const digits = Number.isInteger(cents) ? 0 : 2;
+    return cents.toLocaleString('fr-FR', {
       style: 'currency',
       currency: 'EUR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     }).replace(/[\u00a0\u202f]/g, ' ');
   }
   // En FCFA, pas de décimales : arrondi à l'entier le plus proche

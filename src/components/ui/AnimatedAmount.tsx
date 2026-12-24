@@ -73,7 +73,8 @@ export const AnimatedAmount: React.FC<AnimatedAmountProps> = ({
 
   return (
     <span className={`inline-block tabular-nums transition-transform ${trendColorClass} ${className}`}>
-      {formatCurrency(Math.round(displayValue))}
+      {/* formatCurrency arrondit selon la devise : entier en FCFA, centimes en EUR */}
+      {formatCurrency(displayValue)}
     </span>
   );
 };

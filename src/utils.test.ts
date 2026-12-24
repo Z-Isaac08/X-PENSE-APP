@@ -9,7 +9,23 @@ vi.hoisted(() => {
   };
 });
 
-import { amountInputMode, cleanAmountInput, formatAmountInput } from './utils';
+import { useCurrencyStore } from './stores/currencyStore';
+import { amountInputMode, cleanAmountInput, formatAmountInput, formatCurrency } from './utils';
+
+describe('affichage des montants', () => {
+  it('EUR : centimes conservés, deux chiffres quand il y en a', () => {
+    useCurrencyStore.setState({ currency: 'EUR' });
+    expect(formatCurrency(57.51)).toBe('57,51 €');
+    expect(formatCurrency(57.5)).toBe('57,50 €');
+    expect(formatCurrency(58)).toBe('58 €');
+    expect(formatCurrency(7.18875)).toBe('7,19 €');
+    expect(formatCurrency(1234.5)).toBe('1 234,50 €');
+  });
+  it('FCFA : entier arrondi', () => {
+    useCurrencyStore.setState({ currency: 'FCFA' });
+    expect(formatCurrency(88456.4)).toBe('88 456 FCFA');
+  });
+});
 
 describe('saisie des montants en FCFA (entiers, points pour les milliers)', () => {
   it('formate et relit sans changement par rapport à avant', () => {
