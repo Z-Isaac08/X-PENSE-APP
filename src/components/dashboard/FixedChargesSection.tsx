@@ -334,10 +334,11 @@ export const FixedChargesSection: React.FC = () => {
                   pastDueError ? 'border-danger' : 'border-border'
                 )}
               >
-                <legend className="px-1 text-sm font-semibold text-foreground">
+                {/* float + w-full : la légende reste dans le cadre au lieu de chevaucher sa bordure */}
+                <legend className="float-left w-full text-sm font-semibold leading-snug text-foreground">
                   L’échéance du {formatDay(pastDue.dueDate)} est déjà passée. Où en est ce paiement ?
                 </legend>
-                <p id="fc-past-due-aide" className="text-xs text-muted-foreground leading-relaxed">
+                <p id="fc-past-due-aide" className="clear-both pt-1 text-xs text-muted-foreground leading-relaxed">
                   Votre réponse évite de compter ce paiement zéro fois ou deux fois dans votre Reste à Vivre.
                 </p>
                 {(
