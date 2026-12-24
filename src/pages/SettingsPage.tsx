@@ -27,8 +27,9 @@ import { GlassCard } from '../components/ui/glass-card';
 import { Input } from '../components/ui/input';
 import { AccountApiError, deleteAccount, resetAllData } from '../services/accountService';
 import { saveProfilePreferences } from '../services/profileService';
-import { cleanAmountInput, formatAmountInput, amountInputMode } from '../utils';
+import { amountInputMode, cleanAmountInput, formatAmountInput, formatCurrency } from '../utils';
 import { formatPeriodLabel, getCurrentPeriod } from '../utils/period';
+import { calculateLivingAllowance } from '../utils/livingAllowanceCalculator';
 import { useBudgetStore } from '../stores/budgetStore';
 import { useCurrencyStore } from '../stores/currencyStore';
 import { useExpenseStore } from '../stores/expenseStore';
@@ -39,14 +40,13 @@ import { usePreferencesStore } from '../stores/preferencesStore';
 
 const SettingsPage = () => {
   const { currency } = useCurrencyStore();
-  const { fiscalMonthStart, notificationsEnabled, setNotificationsEnabled, initialBalance } =
-    usePreferencesStore();
-
-  // Saisie du solde au format de l'app (1.000.000), enregistrée à la sortie du champ
-  const [balanceDraft, setBalanceDraft] = useState(() => formatAmountInput(String(initialBalance || 0)));
-  useEffect(() => {
-    setBalanceDraft(formatAmountInput(String(initialBalance || 0)));
-  }, [initialBalance]);
+  const {
+    fiscalMonthStart,
+    notificationsEnabled,
+    setNotificationsEnabled,
+    initialBalance,
+    ledgerStartDate,
+  } = usePreferencesStore();
 
   const { budgets } = useBudgetStore();
   const { expenses } = useExpenseStore();
@@ -54,6 +54,64 @@ const SettingsPage = () => {
   const { transfers } = useTransferStore();
   const { fixedCharges } = useFixedChargeStore();
   const navigate = useNavigate();
+
+  // Période et solde de départ : brouillon local, rien n'est enregistré sans confirmation
+  const [periodDraft, setPeriodDraft] = useState(fiscalMonthStart || 1);
+  const [balanceDraft, setBalanceDraft] = useState(() => formatAmountInput(String(initialBalance || 0)));
+  useEffect(() => setPeriodDraft(fiscalMonthStart || 1), [fiscalMonthStart]);
+  useEffect(() => {
+    setBalanceDraft(formatAmountInput(String(initialBalance || 0)));
+  }, [initialBalance]);
+
+  const balanceValue = cleanAmountInput(balanceDraft);
+  const periodChanged = periodDraft !== (fiscalMonthStart || 1);
+  const balanceChanged = balanceValue !== (initialBalance || 0);
+  const calcDirty = periodChanged || balanceChanged;
+
+  const livingAllowanceWith = (start: number, balance: number) =>
+    calculateLivingAllowance(
+      balance,
+      getCurrentPeriod(start),
+      incomes,
+      expenses,
+      transfers,
+      fixedCharges,
+      budgets,
+      ledgerStartDate
+    ).livingAllowance;
+
+  // Confirmations des réglages qui changent le calcul ou l'affichage des montants
+  const [pending, setPending] = useState<
+    { kind: 'calc' } | { kind: 'currency'; to: 'FCFA' | 'EUR' } | null
+  >(null);
+  const [saving, setSaving] = useState(false);
+
+  const resetCalcDrafts = () => {
+    setPeriodDraft(fiscalMonthStart || 1);
+    setBalanceDraft(formatAmountInput(String(initialBalance || 0)));
+  };
+
+  const confirmPending = async () => {
+    if (!pending) return;
+    setSaving(true);
+    try {
+      if (pending.kind === 'calc') {
+        await saveProfilePreferences({
+          ...(periodChanged ? { fiscalMonthStart: periodDraft } : {}),
+          ...(balanceChanged ? { initialBalance: balanceValue } : {}),
+        });
+        toast.success('Réglages enregistrés');
+      } else {
+        await saveProfilePreferences({ currency: pending.to });
+        toast.success(pending.to === 'EUR' ? 'Devise : euro (€)' : 'Devise : franc CFA (FCFA)');
+      }
+      setPending(null);
+    } catch {
+      toast.error('Réglage non enregistré. Réessayez.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   // Confirmation des actions irréversibles (§9.1)
   const CONFIRM_WORD = 'SUPPRIMER';
@@ -234,11 +292,8 @@ const SettingsPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
               <button
                 type="button"
-                onClick={() => {
-                  saveProfilePreferences({ currency: 'FCFA' })
-                    .then(() => toast.success('Devise : franc CFA (FCFA)'))
-                    .catch(() => toast.error('Devise non enregistrée. Réessayez.'));
-                }}
+                aria-pressed={currency === 'FCFA'}
+                onClick={() => currency !== 'FCFA' && setPending({ kind: 'currency', to: 'FCFA' })}
                 className={`flex items-center justify-between p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
                   currency === 'FCFA'
                     ? 'border-primary bg-primary/10 dark:bg-primary/15 shadow-md shadow-primary/10 ring-1 ring-ring/40'
@@ -269,11 +324,8 @@ const SettingsPage = () => {
 
               <button
                 type="button"
-                onClick={() => {
-                  saveProfilePreferences({ currency: 'EUR' })
-                    .then(() => toast.success('Devise : euro (€)'))
-                    .catch(() => toast.error('Devise non enregistrée. Réessayez.'));
-                }}
+                aria-pressed={currency === 'EUR'}
+                onClick={() => currency !== 'EUR' && setPending({ kind: 'currency', to: 'EUR' })}
                 className={`flex items-center justify-between p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
                   currency === 'EUR'
                     ? 'border-primary bg-primary/10 dark:bg-primary/15 shadow-md shadow-primary/10 ring-1 ring-ring/40'
@@ -326,14 +378,9 @@ const SettingsPage = () => {
                 </label>
                 <select
                   id="settings-period-start"
-                  value={fiscalMonthStart}
+                  value={periodDraft}
                   aria-describedby="settings-period-start-aide"
-                  onChange={e => {
-                    const day = Number(e.target.value);
-                    saveProfilePreferences({ fiscalMonthStart: day }).catch(() =>
-                      toast.error('Jour de début non enregistré. Réessayez.')
-                    );
-                  }}
+                  onChange={e => setPeriodDraft(Number(e.target.value))}
                   className="w-full h-11 rounded-xl border border-input bg-card/80 px-3.5 text-base sm:text-sm text-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
@@ -343,8 +390,9 @@ const SettingsPage = () => {
                   ))}
                 </select>
                 <p id="settings-period-start-aide" className="text-xs text-muted-foreground leading-relaxed">
-                  Période actuelle : {formatPeriodLabel(getCurrentPeriod(fiscalMonthStart || 1))}. Votre
-                  Reste à Vivre ne repart pas à zéro.
+                  {periodChanged ? 'Nouvelle période' : 'Période actuelle'} :{' '}
+                  {formatPeriodLabel(getCurrentPeriod(periodDraft))}. Votre Reste à Vivre ne repart
+                  pas à zéro.
                 </p>
               </div>
 
@@ -360,14 +408,6 @@ const SettingsPage = () => {
                     aria-describedby="settings-initial-balance-aide"
                     value={balanceDraft}
                     onChange={e => setBalanceDraft(formatAmountInput(e.target.value))}
-                    onBlur={() => {
-                      const amount = cleanAmountInput(balanceDraft);
-                      setBalanceDraft(formatAmountInput(String(amount)));
-                      if (amount === initialBalance) return;
-                      saveProfilePreferences({ initialBalance: amount })
-                        .then(() => toast.success('Solde de départ enregistré'))
-                        .catch(() => toast.error('Solde de départ non enregistré. Réessayez.'));
-                    }}
                     className="pr-16 tabular-nums"
                   />
                   <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground">
@@ -375,11 +415,29 @@ const SettingsPage = () => {
                   </span>
                 </div>
                 <p id="settings-initial-balance-aide" className="text-xs text-muted-foreground leading-relaxed">
-                  L’argent dont vous disposiez le jour de votre inscription. Le corriger change votre
-                  Reste à Vivre du même écart.
+                  L’argent dont vous disposiez le jour de votre inscription. À corriger seulement en
+                  cas d’erreur : pour une rentrée ou une sortie d’argent, ajoutez plutôt un revenu ou
+                  une dépense, qui restera dans votre historique.
                 </p>
               </div>
             </div>
+
+            {calcDirty && (
+              <div
+                role="status"
+                className="mt-6 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <p className="text-sm text-muted-foreground">Modifications non enregistrées</p>
+                <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                  <Button variant="outline" className="h-11" onClick={resetCalcDrafts}>
+                    Annuler
+                  </Button>
+                  <Button className="h-11" onClick={() => setPending({ kind: 'calc' })}>
+                    Enregistrer
+                  </Button>
+                </div>
+              </div>
+            )}
           </GlassCard>
 
           {/* Carte Notifications et Alertes */}
@@ -398,8 +456,11 @@ const SettingsPage = () => {
               </div>
 
               <button
+                type="button"
+                role="switch"
+                aria-checked={notificationsEnabled}
                 onClick={handleNotificationToggle}
-                aria-label="Activer ou désactiver les notifications"
+                aria-label="Notifications système"
                 className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring/40 cursor-pointer ${
                   notificationsEnabled ? 'bg-primary' : 'bg-neutral-300 dark:bg-neutral-700'
                 }`}
@@ -469,6 +530,81 @@ const SettingsPage = () => {
           </GlassCard>
         </div>
       </div>
+
+      <Dialog open={pending !== null} onOpenChange={open => !open && !saving && setPending(null)}>
+        <DialogContent className="sm:max-w-md">
+          {pending?.kind === 'calc' && (() => {
+            const before = livingAllowanceWith(fiscalMonthStart || 1, initialBalance || 0);
+            const after = livingAllowanceWith(periodDraft, balanceValue);
+            const delta = after - before;
+            return (
+              <>
+                <DialogHeader>
+                  <DialogTitle>Enregistrer ces changements ?</DialogTitle>
+                  <DialogDescription>Vérifiez l’effet sur votre Reste à Vivre avant de confirmer.</DialogDescription>
+                </DialogHeader>
+                <dl className="divide-y divide-border rounded-xl border border-border text-sm">
+                  {periodChanged && (
+                    <div className="px-4 py-3">
+                      <dt className="text-muted-foreground">Période en cours</dt>
+                      <dd className="mt-0.5 text-foreground">
+                        {formatPeriodLabel(getCurrentPeriod(fiscalMonthStart || 1))} →{' '}
+                        <span className="font-semibold">{formatPeriodLabel(getCurrentPeriod(periodDraft))}</span>
+                      </dd>
+                    </div>
+                  )}
+                  {balanceChanged && (
+                    <div className="px-4 py-3">
+                      <dt className="text-muted-foreground">Solde de départ</dt>
+                      <dd className="mt-0.5 tabular-nums text-foreground">
+                        {formatCurrency(initialBalance || 0)} →{' '}
+                        <span className="font-semibold">{formatCurrency(balanceValue)}</span>
+                      </dd>
+                    </div>
+                  )}
+                  <div className="px-4 py-3">
+                    <dt className="text-muted-foreground">Reste à Vivre</dt>
+                    <dd className="mt-0.5 tabular-nums text-foreground">
+                      {formatCurrency(before)} → <span className="font-semibold">{formatCurrency(after)}</span>
+                      {delta !== 0 && (
+                        <span className={delta > 0 ? 'ml-2 text-success' : 'ml-2 text-danger'}>
+                          ({delta > 0 ? '+' : '−'}
+                          {formatCurrency(Math.abs(delta))})
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+              </>
+            );
+          })()}
+
+          {pending?.kind === 'currency' && (
+            <DialogHeader>
+              <DialogTitle>
+                Passer {pending.to === 'EUR' ? 'en euros (€)' : 'en francs CFA (FCFA)'} ?
+              </DialogTitle>
+              <DialogDescription>
+                Les montants ne sont pas convertis : ils gardent le même nombre et changent seulement
+                d’unité. Votre solde de départ de {formatCurrency(initialBalance || 0)} deviendra{' '}
+                {(initialBalance || 0).toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g, ' ')}{' '}
+                {pending.to === 'EUR' ? '€' : 'FCFA'}
+                {pending.to === 'FCFA' ? ', et les centimes seront arrondis' : ''}. Ne changez de devise
+                que si vous vous êtes trompé à l’inscription.
+              </DialogDescription>
+            </DialogHeader>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPending(null)} disabled={saving}>
+              Annuler
+            </Button>
+            <Button onClick={confirmPending} isLoading={saving}>
+              {pending?.kind === 'currency' ? 'Changer de devise' : 'Confirmer'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={dangerAction !== null} onOpenChange={open => !open && setDangerAction(null)}>
         <DialogContent>
